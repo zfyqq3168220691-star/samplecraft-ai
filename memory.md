@@ -4,6 +4,7 @@
 
 ## 当前状态
 
+- GitHub 私有仓库为 [samplecraft-ai](https://github.com/zfyqq3168220691-star/samplecraft-ai)，默认分支 `main`。远端审阅从 [项目交接](docs/HANDOFF.md) 开始。
 - 当前阶段：批次运营原型已跑通。今天的工作、批量导入、坏例分流、生产批准、制作与质检、批次交付可人工试用。
 - 最新验证：19 项 Python 检查和 2 条 Edge 流程通过。批次用例导入 3 条，分流 2 组，改标 1 条，返工 1 条，发布 2 条并确认等待复测。报告见 `docs/TESTING.md`。
 - 批次试用在 127.0.0.1:8043，库为 `.local/batch-trial/workspace.sqlite3`，点击「体验示例」启动 3 条合成记录。同一个浏览器记住最近样本和未提交的编辑草稿。
