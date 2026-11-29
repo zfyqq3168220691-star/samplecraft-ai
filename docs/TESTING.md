@@ -2,7 +2,7 @@
 
 从项目目录运行 `python -B -X utf8 tools/test_all.py`。测试使用本机 Python、Pillow、Node.js 和 Edge。每次创建独立测试数据库，并保存 JSON 报告、交付包与浏览器截图。
 
-本轮 S2 验证含 19 项原有 Python 测试、15 项独立实验工具测试和两条原有 Edge 流程的复跑。以下表格保留 Web 原型历史基线。 [S2 实测摘要](../experiments/routing_pilot/VERIFICATION.json)
+S2.1/S2.2 实跑共 44 项 Python 测试，其中 10 项新增，再跑两条 Edge 流程，均通过。S2 的 34 项结果仍留在验证摘要。以下表格保留 Web 原型历史基线。 [实测摘要](../experiments/routing_pilot/VERIFICATION.json)
 
 | 检查 | 本轮结果 | 验证内容 |
 |---|---:|---|

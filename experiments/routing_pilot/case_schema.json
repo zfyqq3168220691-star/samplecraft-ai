@@ -154,6 +154,7 @@
             ]
           },
           "reference_status": {
+            "description": "verified 表示参考答案已经经过独立证据核实，不表示参考答案一定正确。unverified 表示参考答案尚未获得充分核实。",
             "enum": [
               "verified",
               "unverified"
@@ -180,6 +181,11 @@
                 "type": "null"
               }
             ]
+          },
+          "unconfirmed_content": {
+            "description": "无法确认的内容或仍缺少的证据。保留原观察，不自动推断。",
+            "type": ["string", "null"],
+            "minLength": 1
           }
         },
         "allOf": [

@@ -32,5 +32,32 @@
   },
   "model_inferences_this_stage": 0,
   "paid_api_requests_this_stage": 0,
-  "abc_model_comparison": "NOT_RUN"
+  "abc_model_comparison": "NOT_RUN",
+  "s21_s22": {
+    "baseline_commit": "2a182d2b976e4f9c6ecccd8f358ea85f77e2bd24",
+    "s21": "PASS",
+    "s22": "COLLECTION_READY",
+    "data_status": "DATA_NOT_READY",
+    "s3": "BLOCKED",
+    "eligible_real_dev": 0,
+    "eligible_real_holdout": 0,
+    "minimum_real_dev": 12,
+    "minimum_real_holdout": 4,
+    "synthetic_controls_dev": 4,
+    "local_collection_initialized": true,
+    "collection_empty_build_rejected": true,
+    "local_full_test_report": ".local/qa/run-_7x8n7mz/report.json",
+    "tests": {
+      "python_total": 44,
+      "python_new": 10,
+      "python_failures": 0,
+      "python_errors": 0,
+      "edge_end_to_end_passed": 2,
+      "edge_status": "PASS"
+    },
+    "model_inferences": 0,
+    "paid_api_requests": 0,
+    "model_fees": 0,
+    "abc_model_comparison": "NOT_RUN"
+  }
 }

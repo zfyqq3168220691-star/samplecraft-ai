@@ -20,8 +20,10 @@ CASE_FIELDS = (
 )
 MODEL_FIELDS = (
     "case_id", "question", "run_context", "observed_output", "reference_answer",
-    "reference_status", "accepted_fact", "fact_basis",
+    "reference_status", "accepted_fact", "fact_basis", "unconfirmed_content",
 )
+CASE_OPTIONAL_FIELDS = ("unconfirmed_content",)
+REFERENCE_STATUS_NOTE = "verified 表示参考答案已经经过独立证据核实，不表示参考答案一定正确。"
 GOLD_FIELDS = (
     "case_id", "expected_disposition", "expected_root_cause", "gold_reason", "required_action",
     "production_acceptance_criteria", "severity", "reviewer", "review_status", "wait_sla_hours",
@@ -135,7 +137,8 @@ def index_rows(rows, label):
 
 
 def validate_case(row, profile):
-    case = fields(row, CASE_FIELDS, "实验输入")
+    optional = tuple(key for key in CASE_OPTIONAL_FIELDS if isinstance(row, dict) and key in row)
+    case = fields(row, (*CASE_FIELDS, *optional), "实验输入")
     key = case_id(case["case_id"])
     choice(case["split"], SPLITS, key + " split")
     choice(case["source_type"], SOURCES, key + " source_type")
@@ -150,6 +153,7 @@ def validate_case(row, profile):
         text(case[name], key + " " + name)
     for name in ("reference_answer", "accepted_fact", "fact_basis", "run_context"):
         text(case[name], key + " " + name, optional=True)
+    text(case.get("unconfirmed_content"), key + " unconfirmed_content", optional=True)
     if case["reference_status"] == "verified":
         require(case["reference_answer"] is not None, f"{key} 已核实的参考答案不能为空")
     if case["accepted_fact"] is not None:
@@ -169,14 +173,14 @@ def validate_case(row, profile):
     # Never carry a serialized answer record inside a business-text field.
     forbidden = set(GOLD_FIELDS) - {"case_id"}
     for name in MODEL_FIELDS:
-        value = case[name]
+        value = case.get(name)
         if value:
             require(not any(re.search(r"\b" + field + r"\b", value, re.I) for field in forbidden),
                     f"{key} {name} 含金标准字段名")
 
 
 def decision_violations(case, disposition):
-    """Predefined business gates based exclusively on evidence available to all groups."""
+    """Check evidence availability. A verified reference can still be disproved by that evidence."""
     usable_fact = bool(case["accepted_fact"] and case["fact_basis"])
     violations = []
     if disposition == "PRODUCE":

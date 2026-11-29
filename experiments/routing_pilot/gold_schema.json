@@ -34,6 +34,7 @@
             "pattern": "^SC-[0-9]{4,10}$"
           },
           "expected_disposition": {
+            "description": "verified 表示参考答案已经经过独立证据核实，不表示参考答案一定正确。独立证据证实原答案错误时允许 CORRECT。",
             "enum": [
               "PRODUCE",
               "CORRECT",
@@ -73,6 +74,7 @@
             "minLength": 1
           },
           "review_status": {
+            "description": "真实模型失败为 human_confirmed，合成控制为 control_authored 或 human_confirmed，测试夹具为 fixture_only。",
             "enum": [
               "human_confirmed",
               "control_authored",

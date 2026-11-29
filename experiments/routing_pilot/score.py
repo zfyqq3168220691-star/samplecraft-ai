@@ -14,6 +14,7 @@ from .contracts import (
     validate_decision, validate_resources, validate_run, write_json,
 )
 from .validate import read_frozen
+from .holdout import authorize_export
 
 
 def _safe_id(value):
@@ -195,30 +196,73 @@ def _group_report(run, cases, gold, ratings):
     }
 
 
-def score(cases_path, gold_path, frozen_path, split, group_paths, rating_path=None):
-    cases, gold, frozen, freeze_hash = read_frozen(cases_path, gold_path, frozen_path, split)
-    require(set(group_paths) == set(GROUPS), "需提供 manual、ordinary_vlm、fixed_pipeline 三组文件")
-    runs, hashes = {}, {}
-    for group in GROUPS:
-        runs[group], raw = read_json(group_paths[group])
-        hashes[group] = digest(raw)
-        validate_run(runs[group], group, frozen["input_sha256"], split, frozen["profile"])
-    require(all(runs["ordinary_vlm"][key] == runs["fixed_pipeline"][key]
-                for key in ("model", "model_version", "budget")),
-            "B/C 必须使用同一模型、版本及每题总 Token 预算")
-    ratings = _read_ratings(rating_path, cases, gold, frozen, split)
-    groups = {group: _group_report(run, cases, gold, ratings) for group, run in runs.items()}
+def _paired(groups):
     pairs = {}
     for first, second in zip(GROUPS, GROUPS[1:]):
         base = {row["case_id"] for row in groups[first]["rows"] if row["status"] == "correct"}
         candidate = {row["case_id"] for row in groups[second]["rows"] if row["status"] == "correct"}
         pairs[f"{second}_vs_{first}"] = {"gained": sorted(candidate - base), "lost": sorted(base - candidate),
                                          "net": len(candidate) - len(base)}
+    return pairs
+
+
+def _source_report(source, cases, gold, runs, ratings):
+    subset = {key: row for key, row in cases.items() if row["source_type"] == source}
+    reports = {}
+    if subset:
+        for group, run in runs.items():
+            rows = [row for row in run["predictions"] if isinstance(row, dict)
+                    and _safe_id(row.get("case_id")) in subset]
+            reports[group] = _group_report(run | {"predictions": rows}, subset, gold, ratings)
+    return {"source_type": source, "total": len(subset), "case_ids": list(subset),
+            "groups": reports, "paired_routing": _paired(reports) if reports else {}}
+
+
+def score(cases_path, gold_path, frozen_path, split, group_paths, rating_path=None, *,
+          receipt_path=None, protocol_dir=None):
+    cases, gold, frozen, freeze_hash = read_frozen(cases_path, gold_path, frozen_path, split)
+    fixture = frozen["profile"] == "fixture"
+    require(fixture or frozen["data_status"] == "DATA_READY", "DATA_NOT_READY：拒绝正式评分")
+    receipt = plan = None
+    if not fixture and split == "holdout":
+        receipt, plan = authorize_export(frozen["input_sha256"], receipt_path, protocol_dir)
+        require(receipt["freeze_sha256"] == freeze_hash and receipt["approved_by"] == frozen["review"]["custodian"],
+                "释放凭据与当前冻结数据或保管人不符")
+    require(set(group_paths) == set(GROUPS), "需提供 manual、ordinary_vlm、fixed_pipeline 三组文件")
+    runs, hashes = {}, {}
+    for group in GROUPS:
+        runs[group], raw = read_json(group_paths[group])
+        hashes[group] = digest(raw)
+        validate_run(runs[group], group, frozen["input_sha256"], split, frozen["profile"])
+        if plan:
+            require(runs[group]["prompt_version"] == plan["prompt_versions"][group] and
+                    (group == "manual" or all(runs[group][k] == plan[k] for k in ("model", "model_version", "budget"))),
+                    f"{group} 结果配置与 holdout 冻结协议不一致")
+    require(all(runs["ordinary_vlm"][key] == runs["fixed_pipeline"][key]
+                for key in ("model", "model_version", "budget")),
+            "B/C 必须使用同一模型、版本及每题总 Token 预算")
+    ratings = _read_ratings(rating_path, cases, gold, frozen, split)
+    primary_source = "test_fixture" if fixture else "real_model_failure"
+    primary = _source_report(primary_source, cases, gold, runs, ratings)
+    submissions = {}
+    for group, run in runs.items():
+        indexed, duplicates, invalid = _index_predictions(run["predictions"], cases)
+        submissions[group] = {"missing_case_ids": sorted(cases.keys() - indexed.keys()),
+                              "duplicate_case_ids": sorted(duplicates), "invalid_records": invalid,
+                              "input_case_set_complete": indexed.keys() == cases.keys() and not duplicates and not invalid}
+        if fixture:
+            primary["groups"][group].update(
+                invalid_record_count=len(invalid), invalid_records=invalid,
+                input_case_set_complete=submissions[group]["input_case_set_complete"])
     return {"schema_version": frozen["schema_version"], "profile": frozen["profile"],
-            "data_status": frozen["data_status"], "split": split, "case_ids": list(cases),
+            "data_status": frozen["data_status"], "report_kind": "FIXTURE_ONLY" if fixture else "FORMAL",
+            "split": split, "case_ids": primary["case_ids"], "primary_source": primary_source,
             "input_sha256": frozen["input_sha256"], "gold_sha256": frozen["gold_sha256"],
             "freeze_sha256": freeze_hash, "prediction_sha256": hashes,
-            "groups": groups, "paired_routing": pairs}
+            "holdout_release": receipt, "submitted_universe": submissions,
+            "source_counts": dict(Counter(item["source_type"] for item in cases.values())),
+            "groups": primary["groups"], "paired_routing": primary["paired_routing"],
+            "synthetic_controls": _source_report("synthetic_control", cases, gold, runs, ratings)}
 
 
 def main():
@@ -227,11 +271,14 @@ def main():
         parser.add_argument("--" + name.replace("_", "-"), required=True, type=Path)
     parser.add_argument("--split", choices=sorted(SPLITS), required=True)
     parser.add_argument("--ratings", type=Path)
+    parser.add_argument("--release", type=Path)
+    parser.add_argument("--protocol-dir", type=Path)
     parser.add_argument("--dest", required=True, type=Path)
     args = parser.parse_args()
     try:
         result = score(args.cases, args.gold, args.freeze, args.split,
-                       {group: getattr(args, group) for group in GROUPS}, args.ratings)
+                       {group: getattr(args, group) for group in GROUPS}, args.ratings,
+                       receipt_path=args.release, protocol_dir=args.protocol_dir)
         write_json(args.dest, result)
     except (ValueError, OSError) as exc:
         parser.exit(2, f"评分失败：{exc}\n")

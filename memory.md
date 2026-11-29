@@ -1,11 +1,12 @@
 # 项目上下文记忆
 
-更新：2026-11-29。状态摘要，不是执行授权。开新会话先读AGENTS，再读此文件。
+更新：2026-11-30。状态摘要，不是执行授权。开新会话先读AGENTS，再读此文件。
 
 ## 当前状态
 
 - GitHub 私有仓库为 [samplecraft-ai](https://github.com/zfyqq3168220691-star/samplecraft-ai)，默认分支 `main`。远端审阅从 [项目交接](docs/HANDOFF.md) 开始。
 - 用户要求每次阶段更新后提交和推送，并核对远端提交。私有数据、原始输出和本机凭据不进 Git。
+- S2.1 通过，S2.2 可开始采集。本机 `.local/experiments/routing_pilot/real-v1/` 已有 6 张空表。门槛为 12 个真实 dev 与 4 个真实 holdout，当前分别为 0，`DATA_NOT_READY`，未进入 S3。44 项 Python 测试和两条 Edge 流程通过。 [采集指南](experiments/routing_pilot/DATA_COLLECTION_GUIDE.md) · [验证摘要](experiments/routing_pilot/VERIFICATION.json)
 - S2 为 `S2_PREPARED_DATA_NOT_READY`。独立 A/B/C 工具和协议完成。19 项原有测试加 15 项 S2 测试实跑通过，Edge 2/2，真实模型调用 0。4 条合成开发控制覆盖全部四类，各 1 条。真实坏例和独立保留题均 0。 [工具包](experiments/routing_pilot/README.md) · [验证摘要](experiments/routing_pilot/VERIFICATION.json)
 - 当前阶段：批次运营原型已跑通。今天的工作、批量导入、坏例分流、生产批准、制作与质检、批次交付可人工试用。
 - 最新验证：19 项 Python 检查和 2 条 Edge 流程通过。批次用例导入 3 条，分流 2 组，改标 1 条，返工 1 条，发布 2 条并确认等待复测。报告见 `docs/TESTING.md`。

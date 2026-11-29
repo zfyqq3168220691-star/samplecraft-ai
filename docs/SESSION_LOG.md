@@ -41,3 +41,9 @@
 - 开始时本机及 GitHub main 均为 `b0e36ea558d9acd392204999ed2bc234ae1dba5f`。新增 [S2 工具包](../experiments/routing_pilot/README.md) 并接入全量测试入口。生产 UI、数据库、旧评分和历史成绩无改动。
 - 只读核查当前 3 个演示库的 5 条合成记录和旧实验图片与运行记录。正式可纳入真实坏例及独立保留集各 0 条。原创 4 个开发控制和盲包仅保存在本机；四种分流各 1。 [数据盘点](../experiments/routing_pilot/DATA_AUDIT.md)
 - 实跑 34 项 Python 测试，其中 15 项为 S2，Edge 流程通过 2 条。独立 CLI 在 4 条冻结夹具上比较 3 个预测文件，只核验工具行为。真实推理 0 次、付费 API 0 次。发布状态为 `S2_PREPARED_DATA_NOT_READY`。 [验证摘要](../experiments/routing_pilot/VERIFICATION.json)
+
+## 2026-11-30 · S2.1 实验修复和 S2.2 采集准备
+
+- 本机与远端基准为 `2a182d2`。统一 verified 语义，落实只计真实案例的 12/4、逐案证据和复核、保留集独立划分与保管。正式评分拒绝不就绪数据，控制样本统计独立，夹具保持 FIXTURE_ONLY。
+- 增加真实数据 CSV 初始化和构建、协议锁及保管人释放。本机 real-v1 只有 6 张空表，空输入已被拒绝。真实案例 0/12 与 0/4，S3 仍被阻断。文件访问权限与未登记近重复仍靠人工管理。 [采集指南](../experiments/routing_pilot/DATA_COLLECTION_GUIDE.md)
+- 实跑 44 项 Python 测试，新增 10，Edge 2/2。模型推理及付费调用均 0。原 Web、SQLite 数据、历史项目和旧结果未改动。 [验证摘要](../experiments/routing_pilot/VERIFICATION.json)

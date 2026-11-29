@@ -9,6 +9,7 @@
 - 最近一轮自动测试为 19 项 Python 检查、2 条 Edge 端到端流程，另回归了无生产分流和三种返回路径。真实模型效果和新版 Agent 增量为 `NOT_RUN`。 [测试基线](qa-baseline.json)
 - 历史六题实验中，固定流程和动态 Agent 均成功 3/6，Agent 净增 0。它描述旧实验。新版批次原型尤其需要验证「根据图文证据正确分流，再用最少的有效样本满足生产目标」。
 - S2 独立实验工具包已交付。人工、普通 VLM、固定工作流可使用同一评分器。S2 实跑 34 项 Python 测试及两条 Edge 流程。符合 S2 的真实模型坏例和独立保留题仍为 0，状态为 `S2_PREPARED_DATA_NOT_READY`。 [工具包](../experiments/routing_pilot/README.md) · [验证摘要](../experiments/routing_pilot/VERIFICATION.json)
+- S2.1 通过准入和保护测试，S2.2 采集表可直接使用。正式评分只用真实来源做主指标，至少 12 条真实 dev 和 4 条真实 holdout。holdout 另需冻结协议与保管人释放。44 项 Python 加两条 Edge 流程实跑通过，真实案例仍为 0/12 和 0/4。真实模型对照未运行。 [采集指南](../experiments/routing_pilot/DATA_COLLECTION_GUIDE.md)
 
 ## 到哪里看代码与设计
 
