@@ -35,3 +35,9 @@
 
 - 将项目源码、测试、设计和脱离本机可读的测试基线上传到 [samplecraft-ai](https://github.com/zfyqq3168220691-star/samplecraft-ai) 的 `main`。本机试用库、原始实验、浏览器产物和工作区备份保持在本地。
 - 用 GitHub 连接器读回 [项目交接](HANDOFF.md)。从远端独立克隆后，19 项 Python 检查和两条 Edge 流程通过。岗位协作方案保留在候选设计。
+
+## 2026-11-29 · S2 独立分流实验工具
+
+- 开始时本机及 GitHub main 均为 `b0e36ea558d9acd392204999ed2bc234ae1dba5f`。新增 [S2 工具包](../experiments/routing_pilot/README.md) 并接入全量测试入口。生产 UI、数据库、旧评分和历史成绩无改动。
+- 只读核查当前 3 个演示库的 5 条合成记录和旧实验图片与运行记录。正式可纳入真实坏例及独立保留集各 0 条。原创 4 个开发控制和盲包仅保存在本机；四种分流各 1。 [数据盘点](../experiments/routing_pilot/DATA_AUDIT.md)
+- 实跑 34 项 Python 测试，其中 15 项为 S2，Edge 流程通过 2 条。独立 CLI 在 4 条冻结夹具上比较 3 个预测文件，只核验工具行为。真实推理 0 次、付费 API 0 次。发布状态为 `S2_PREPARED_DATA_NOT_READY`。 [验证摘要](../experiments/routing_pilot/VERIFICATION.json)

@@ -5,6 +5,8 @@
 ## 当前状态
 
 - GitHub 私有仓库为 [samplecraft-ai](https://github.com/zfyqq3168220691-star/samplecraft-ai)，默认分支 `main`。远端审阅从 [项目交接](docs/HANDOFF.md) 开始。
+- 用户要求每次阶段更新后提交和推送，并核对远端提交。私有数据、原始输出和本机凭据不进 Git。
+- S2 为 `S2_PREPARED_DATA_NOT_READY`。独立 A/B/C 工具和协议完成。19 项原有测试加 15 项 S2 测试实跑通过，Edge 2/2，真实模型调用 0。4 条合成开发控制覆盖全部四类，各 1 条。真实坏例和独立保留题均 0。 [工具包](experiments/routing_pilot/README.md) · [验证摘要](experiments/routing_pilot/VERIFICATION.json)
 - 当前阶段：批次运营原型已跑通。今天的工作、批量导入、坏例分流、生产批准、制作与质检、批次交付可人工试用。
 - 最新验证：19 项 Python 检查和 2 条 Edge 流程通过。批次用例导入 3 条，分流 2 组，改标 1 条，返工 1 条，发布 2 条并确认等待复测。报告见 `docs/TESTING.md`。
 - 批次试用在 127.0.0.1:8043，库为 `.local/batch-trial/workspace.sqlite3`，点击「体验示例」启动 3 条合成记录。同一个浏览器记住最近样本和未提交的编辑草稿。
@@ -39,7 +41,7 @@
 
 ## 下一步
 
-1. 按 `docs/FIRST_SLICE.md` 和 S2 路线补齐有来源的真实失败、有效和无效对照、独立评分与图像家族划分。
+1. 按 S2 契约收集可追溯、可授权的真实坏例，人工核实金标准并按图像家族留下独立保留集，再决定 S3。
 2. 真实模型运行另核查模型能力、调用次数、Token 和费用。对照结果用于决定接入固定 AI 或动态 Agent。
 3. 开发集和未来独立保留集分开。界面范围随具体验证扩展。
 

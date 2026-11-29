@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SampleCraft S2 one group's predictions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "group",
+    "input_sha256",
+    "split",
+    "record_kind",
+    "model",
+    "model_version",
+    "prompt_version",
+    "budget",
+    "predictions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "group": {
+      "enum": [
+        "manual",
+        "ordinary_vlm",
+        "fixed_pipeline"
+      ]
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "holdout"
+      ]
+    },
+    "record_kind": {
+      "enum": [
+        "actual",
+        "fixture"
+      ]
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "budget": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input_tokens",
+            "output_tokens"
+          ],
+          "properties": {
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "predictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "disposition",
+          "root_cause",
+          "reason",
+          "next_action",
+          "production_plan",
+          "wait_hours",
+          "human",
+          "resources"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^SC-[0-9]{4,10}$"
+          },
+          "disposition": {
+            "enum": [
+              "PRODUCE",
+              "CORRECT",
+              "WAIT",
+              "REFER"
+            ]
+          },
+          "root_cause": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "next_action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "production_plan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target_error",
+                  "change_only",
+                  "positive_caption",
+                  "negative_caption",
+                  "preserve_facts",
+                  "coverage",
+                  "stop_condition",
+                  "asset_scope"
+                ],
+                "properties": {
+                  "target_error": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "change_only": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "positive_caption": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "negative_caption": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "preserve_facts": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "coverage": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "stop_condition": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "asset_scope": {
+                    "const": "provided_image_only"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wait_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "human": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "handling_seconds",
+              "edits",
+              "overturned_ai_decisions",
+              "invalid_produced",
+              "reworks"
+            ],
+            "properties": {
+              "handling_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "edits": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "overturned_ai_decisions": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "invalid_produced": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "reworks": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              }
+            }
+          },
+          "resources": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calls",
+              "input_tokens",
+              "output_tokens",
+              "elapsed_seconds",
+              "actual_fee"
+            ],
+            "properties": {
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "input_tokens": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "output_tokens": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "elapsed_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              },
+              "actual_fee": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "currency",
+                      "billing_reference"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "billing_reference": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  {
+                    "const": "UNKNOWN"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "PRODUCE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "production_plan": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target_error",
+                    "change_only",
+                    "positive_caption",
+                    "negative_caption",
+                    "preserve_facts",
+                    "coverage",
+                    "stop_condition",
+                    "asset_scope"
+                  ],
+                  "properties": {
+                    "target_error": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "change_only": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "positive_caption": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "negative_caption": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "preserve_facts": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "coverage": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "stop_condition": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "asset_scope": {
+                      "const": "provided_image_only"
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "production_plan": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "not": {
+                    "const": "WAIT"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "wait_hours": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

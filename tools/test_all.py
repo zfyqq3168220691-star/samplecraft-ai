@@ -115,7 +115,10 @@ def main():
     qa.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="run-", dir=qa))
     print(f"Report files: {directory}", flush=True)
-    suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
+    suite = unittest.TestSuite([
+        unittest.TestLoader().discover(str(ROOT / "tests")),
+        unittest.TestLoader().discover(str(ROOT / "experiments/routing_pilot/tests")),
+    ])
     layers = Counter(type(test).__name__ for test in cases_of(suite))
     if not layers:
         raise RuntimeError("No tests were discovered")

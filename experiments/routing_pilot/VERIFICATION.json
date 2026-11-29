@@ -1,0 +1,36 @@
+{
+  "baseline_commit": "b0e36ea558d9acd392204999ed2bc234ae1dba5f",
+  "status": "S2_PREPARED_DATA_NOT_READY",
+  "data_status": "DATA_NOT_READY",
+  "full_test_command": "python -B -X utf8 tools/test_all.py",
+  "local_full_test_report": ".local/qa/run-jeetc28o/report.json",
+  "tests": {
+    "python_total": 34,
+    "python_existing": 19,
+    "python_s2": 15,
+    "python_failures": 0,
+    "python_errors": 0,
+    "edge_end_to_end_passed": 2,
+    "edge_status": "PASS"
+  },
+  "offline_cli_fixture_smoke": {
+    "groups_evaluated": 3,
+    "common_case_count": 4,
+    "data_status": "FIXTURE_ONLY"
+  },
+  "data": {
+    "eligible_real_model_failures": 0,
+    "independent_holdout_cases": 0,
+    "synthetic_control_dev_cases": 4,
+    "synthetic_control_routes": {"PRODUCE": 1, "CORRECT": 1, "WAIT": 1, "REFER": 1},
+    "control_images_pixel_checks": 8,
+    "fixture_cases_excluded_from_readiness": 8,
+    "gold_fields_excluded_from_model_export": true,
+    "external_export_of_local_controls_blocked": true,
+    "automatic_family_checks": ["sha256", "family_id", "registered_lineage"],
+    "real_material_near_duplicate_review": "NOT_RUN"
+  },
+  "model_inferences_this_stage": 0,
+  "paid_api_requests_this_stage": 0,
+  "abc_model_comparison": "NOT_RUN"
+}

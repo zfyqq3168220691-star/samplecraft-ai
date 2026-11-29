@@ -8,6 +8,7 @@
 - 单条样本链路支持合成输入下的离线评分和采纳登记。批次效果对照、真实账号权限、派工和跨岗位待办仍待实现。
 - 最近一轮自动测试为 19 项 Python 检查、2 条 Edge 端到端流程，另回归了无生产分流和三种返回路径。真实模型效果和新版 Agent 增量为 `NOT_RUN`。 [测试基线](qa-baseline.json)
 - 历史六题实验中，固定流程和动态 Agent 均成功 3/6，Agent 净增 0。它描述旧实验。新版批次原型尤其需要验证「根据图文证据正确分流，再用最少的有效样本满足生产目标」。
+- S2 独立实验工具包已交付。人工、普通 VLM、固定工作流可使用同一评分器。S2 实跑 34 项 Python 测试及两条 Edge 流程。符合 S2 的真实模型坏例和独立保留题仍为 0，状态为 `S2_PREPARED_DATA_NOT_READY`。 [工具包](../experiments/routing_pilot/README.md) · [验证摘要](../experiments/routing_pilot/VERIFICATION.json)
 
 ## 到哪里看代码与设计
 
@@ -24,4 +25,4 @@
 
 FiftyOne 已有项目、批次、个人待办、审核和按失败选择下一轮标注数据。它也能使用视觉语言模型辅助预标注。Label Studio Enterprise 与 Labelbox 提供岗位、质检和返工流程。新设计的差异仍是候选，需要用相同任务比较分流准确、合格生产单准备时间、有效覆盖和返工量。 [FiftyOne 项目](https://docs.voxel51.com/enterprise/projects.html) · [FiftyOne 迭代流程](https://docs.voxel51.com/getting_started/annotation/07_iteration.html) · [Label Studio 岗位权限](https://labelstud.io/guide/label_studio_compare) · [Labelbox 审核](https://labelbox.com/guides/how-to-customize-your-annotation-review-process/)
 
-下一轮可审阅的业务切片为一张生产单在不同岗位间完成一次派工、返工、发布和移交复测。此范围待继续确认。机器配置、历史项目、试用库、原始输出和浏览器产物保存在本机。
+下一步先收集可授权的真实目标模型坏例、人工确认金标准并按图片家族留出保留集。跨岗位派工至移交复测仍是候选设计。机器配置、历史项目、试用库、原始输出和浏览器产物保存在本机。

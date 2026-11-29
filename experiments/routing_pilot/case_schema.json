@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SampleCraft S2 input manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "split",
+          "image_path",
+          "image_sha256",
+          "image_family_id",
+          "derived_from_sha256",
+          "source_type",
+          "source_reference",
+          "license",
+          "authorization",
+          "target_model",
+          "target_model_version",
+          "run_reference",
+          "question",
+          "run_context",
+          "observed_output",
+          "reference_answer",
+          "reference_status",
+          "accepted_fact",
+          "fact_basis"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^SC-[0-9]{4,10}$"
+          },
+          "split": {
+            "enum": [
+              "dev",
+              "holdout"
+            ]
+          },
+          "image_path": {
+            "type": "string",
+            "pattern": "^images/"
+          },
+          "image_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "image_family_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "derived_from_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "uniqueItems": true
+          },
+          "source_type": {
+            "enum": [
+              "real_model_failure",
+              "synthetic_control",
+              "test_fixture"
+            ]
+          },
+          "source_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorization": {
+            "enum": [
+              "local_only",
+              "external_allowed"
+            ]
+          },
+          "target_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_model_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "run_context": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_output": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_answer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_status": {
+            "enum": [
+              "verified",
+              "unverified"
+            ]
+          },
+          "accepted_fact": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fact_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "source_type": {
+                  "const": "real_model_failure"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target_model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "target_model_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "run_reference": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "target_model": {
+                  "type": "null"
+                },
+                "target_model_version": {
+                  "type": "null"
+                },
+                "run_reference": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "accepted_fact": {
+                  "type": "string"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "fact_basis": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "reference_status": {
+                  "const": "verified"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reference_answer": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SampleCraft S2 reviewer-only gold manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "gold"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "gold": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "expected_disposition",
+          "expected_root_cause",
+          "gold_reason",
+          "required_action",
+          "production_acceptance_criteria",
+          "severity",
+          "reviewer",
+          "review_status",
+          "wait_sla_hours"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^SC-[0-9]{4,10}$"
+          },
+          "expected_disposition": {
+            "enum": [
+              "PRODUCE",
+              "CORRECT",
+              "WAIT",
+              "REFER"
+            ]
+          },
+          "expected_root_cause": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gold_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required_action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "production_acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ]
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_status": {
+            "enum": [
+              "human_confirmed",
+              "control_authored",
+              "fixture_only"
+            ]
+          },
+          "wait_sla_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "expected_disposition": {
+                  "const": "PRODUCE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "production_acceptance_criteria": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "production_acceptance_criteria": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  }
+}
