@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1550" viewBox="0 0 1920 1550" role="img"><title>简化运行架构</title><desc>五个内部运行或存储单元，以及按任务路由的外部模型接口。独立评价不作为常驻服务。</desc><rect width="100%" height="100%" fill="white"/>
+<text x="45" y="68" text-anchor="start" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="38" font-weight="600">SampleCraft AI｜简化运行架构</text>
+<text x="45" y="119" text-anchor="start" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="24" font-weight="400">候选设计，未实现。运行系统只保留五个内部单元；模型按接口使用，离线评价另行触发。</text>
+<rect x="55" y="320" width="1310" height="1080" fill="none" stroke="#245f96" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="80" y="360" text-anchor="start" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="25" font-weight="600">本项目运行边界｜单人原型</text>
+<rect x="565" y="165" width="580" height="110" rx="13" fill="#eaf5ef" stroke="#245f96" stroke-width="2"/>
+<text x="855.0" y="213.0" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">负责人 / 生产者 / 复核者</text>
+<text x="855.0" y="252.0" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">按职责操作，实际操作者可以是同一人</text>
+<rect x="580" y="400" width="550" height="120" rx="13" fill="#edf4fa" stroke="#245f96" stroke-width="2"/>
+<text x="855.0" y="453.0" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">网页工作台</text>
+<text x="855.0" y="492.0" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">问题、生产单、样本、版本、效果记录</text>
+<rect x="580" y="650" width="550" height="150" rx="13" fill="#edf4fa" stroke="#245f96" stroke-width="2"/>
+<text x="855.0" y="718.0" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">单体业务后端</text>
+<text x="855.0" y="757.0" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">权限、版本、审批、审核、导入与交付</text>
+<rect x="580" y="925" width="550" height="160" rx="13" fill="#edf4fa" stroke="#245f96" stroke-width="2"/>
+<text x="855.0" y="981.5" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">一个后台任务进程</text>
+<text x="855.0" y="1020.5" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">固定AI与Agent为内部可切换策略</text>
+<text x="855.0" y="1053.5" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">持久状态、预算、失败和检查点</text>
+<rect x="100" y="1200" width="550" height="160" rx="13" fill="#edf4fa" stroke="#245f96" stroke-width="2"/>
+<text x="375.0" y="1256.5" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">SQLite 文件</text>
+<text x="375.0" y="1295.5" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">业务数据与任务队列</text>
+<text x="375.0" y="1328.5" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">单人原型无需数据库服务器</text>
+<rect x="780" y="1200" width="550" height="160" rx="13" fill="#edf4fa" stroke="#245f96" stroke-width="2"/>
+<text x="1055.0" y="1256.5" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">本地文件存储</text>
+<text x="1055.0" y="1295.5" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">原图、版本快照、交付manifest</text>
+<text x="1055.0" y="1328.5" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">实际输出与轨迹</text>
+<rect x="1440" y="685" width="420" height="230" rx="13" fill="#f1edfa" stroke="#245f96" stroke-width="2"/>
+<text x="1650.0" y="760.0" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="28" font-weight="600">外部模型接口</text>
+<text x="1650.0" y="799.0" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">按任务路由文字 / 静态图</text>
+<text x="1650.0" y="832.0" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">DeepSeek / 千问为候选</text>
+<text x="1650.0" y="865.0" text-anchor="middle" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">前端不提供API接入入口</text>
+<polyline points="855,275 855,400" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="855,400 862.0,385.0 848.0,385.0" fill="#53677b"/>
+<text x="1035" y="342" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">浏览器访问</text>
+<polyline points="855,520 855,650" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="855,650 862.0,635.0 848.0,635.0" fill="#53677b"/>
+<text x="1020" y="592" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">请求与进度 [HTTP / JSON]</text>
+<polyline points="580,725 220,725 220,1200" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="220,1200 227.0,1185.0 213.0,1185.0" fill="#53677b"/>
+<text x="360" y="857" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">写业务 / 任务入队 [SQL]</text>
+<polyline points="580,1005 450,1005 450,1155 490,1155 490,1200" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="490,1200 497.0,1185.0 483.0,1185.0" fill="#53677b"/>
+<text x="280" y="1132" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">领任务 / 写结果 [SQL]</text>
+<polyline points="1130,725 1280,725 1280,1200" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="1280,1200 1287.0,1185.0 1273.0,1185.0" fill="#53677b"/>
+<text x="1110" y="872" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">上传、预览、发布 [文件读写]</text>
+<polyline points="855,1085 855,1200" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="855,1200 862.0,1185.0 848.0,1185.0" fill="#53677b"/>
+<text x="1040" y="1152" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">素材与任务产物 [文件读写]</text>
+<polyline points="1130,1005 1405,1005 1405,800 1440,800" fill="none" stroke="#53677b" stroke-width="2.5"/>
+<polygon points="1440,800 1425.0,793.0 1425.0,807.0" fill="#53677b"/>
+<text x="1525" y="1082" text-anchor="middle" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">文字 / 静态图、工具请求与结果 [HTTPS]</text>
+<text x="75" y="1464" text-anchor="start" fill="#18334d" font-family="Microsoft YaHei,sans-serif" font-size="24" font-weight="600">独立评价：冻结输入与金标准 → 按需运行离线脚本 → 保存真实输出与评分 → 人工决定。</text>
+<text x="75" y="1512" text-anchor="start" fill="#53677b" font-family="Microsoft YaHei,sans-serif" font-size="22" font-weight="400">评价权限隔离仍保留；不自建多Agent/模型服务/队列中间件。禁止视频；本轮无产品开发或模型调用。</text>
+</svg>

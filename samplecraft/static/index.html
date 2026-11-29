@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SampleCraft AI · 生产工作台</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <strong>SampleCraft AI</strong>
+  <span>图文样本工作台</span>
+  <a id="return-workspace" href="/">← 返回今天的工作</a>
+</header>
+<main class="workspace">
+  <aside>
+    <div class="sidebar-heading"><h2>问题队列</h2><button id="new-issue">新建</button></div>
+    <nav id="issues" aria-label="问题队列"></nav>
+  </aside>
+  <article>
+    <div id="notice" role="alert" hidden></div>
+    <div id="content"></div>
+  </article>
+</main>
+</body>
+</html>

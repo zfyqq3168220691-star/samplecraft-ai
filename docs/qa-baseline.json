@@ -1,0 +1,54 @@
+{
+  "layers": {
+    "BatchWorkflowTest": 3,
+    "EvaluationIntegration": 3,
+    "HTTPIntegration": 2,
+    "QueueIntegration": 6,
+    "WorkflowTest": 5
+  },
+  "tests_run": 19,
+  "test_failures": 0,
+  "test_errors": 0,
+  "browser": {
+    "status": "PASS",
+    "browser": "Edge",
+    "uploaded": 1,
+    "reworked": 1,
+    "released": 1,
+    "offlineCompared": 2,
+    "adopted": 1,
+    "viewportChecks": [
+      1280,
+      390
+    ],
+    "batch": {
+      "imported": 3,
+      "missingRetried": 1,
+      "diagnosed": 2,
+      "corrected": 1,
+      "reworked": 1,
+      "blockedEarlyRelease": true,
+      "draftResumed": true,
+      "releasedMembers": 2,
+      "handoff": "等待复测",
+      "viewportChecks": [
+        1280,
+        390
+      ],
+      "recovery": {
+        "allGroupsRoutedWithoutProduction": true,
+        "changedDispositionReachedPlan": true,
+        "singleWorkspaceReturn": [
+          "home",
+          "diagnosis",
+          "quality"
+        ]
+      },
+      "zip_assets_and_versions_verified": true
+    },
+    "zip_asset_and_version_verified": true
+  },
+  "paid_model_requests": 0,
+  "real_model_effect": "NOT_RUN",
+  "status": "PASS"
+}
