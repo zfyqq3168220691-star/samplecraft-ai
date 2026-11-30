@@ -4,6 +4,8 @@
 
 产品与代码审阅从 [项目交接](docs/HANDOFF.md) 开始。实测记录和待验证的设计都在其中给出入口。
 
+S2.3 的人工验收从 [集中验收清单](docs/NEXT_MANUAL_ACCEPTANCE.md) 开始。本地审核工具独立于产品导航，支持公开候选审核、冻结采集问题、核对 Target Model 原答以及导出六张兼容采集表。
+
 ```powershell
 Set-Location D:/axm2/samplecraft-ai
 python -B -X utf8 -m samplecraft.admin --db .local/collab-demo/workspace.sqlite3 demo --confirm SYNTHETIC_DEMO

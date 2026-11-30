@@ -141,6 +141,12 @@ function metrics(run) {
   const tables = [];
   if (run.kind==="target_effect") {
     const summary = run.report.summary;
+    const acceptance = run.report.acceptance;
+    if (acceptance) {
+      const states={ENGINEERING_VALID:"工程合格",EXPLORATORY_IMPROVEMENT:"探索性改善",PREREGISTERED_THRESHOLDS_MET:"达到预登记数字标准"};
+      tables.push(para(states[acceptance.status]+` · ${acceptance.valid_pairs} 个完整配对`),
+        acceptance.reasons.length ? hint(acceptance.reasons.join(" · ")) : null,hint("真实业务价值仍待验证"));
+    }
     const resultBars = el("div",{class:"result-bars"},...[["基线",summary.baseline_correct],["候选",summary.candidate_correct]]
       .map(([label,correct])=>el("label",{},`${label} ${correct} / ${summary.total}`,
         el("progress",{value:correct,max:summary.total,"aria-label":`${label}正确数`}))));
@@ -186,29 +192,53 @@ function evaluationTask(task,base) {
     table(["生产质量指标","数量","分母"],[["哈希重复",task.delivery.quality.duplicate_images,task.delivery.quality.imports],
       ["退回返工",task.delivery.quality.reworks,task.delivery.quality.review_count]]),
     table(["覆盖范围","已通过独立图片","要求"],task.delivery.quality.coverage.map((x)=>[x.group,x.approved,x.minimum])))];
+  const check = (name,label)=>el("label",{},el("input",{name,type:"checkbox",value:"yes"}),label);
+  const registration = el("details",{},el("summary",{},"目标效果预登记（可选；正式采纳必需）"),
+    field("case_ids","独立评测集题目 ID，每行一个",{multiline:true,optional:true}),
+    field("scope","适用范围",{optional:true}),field("source_reference","数据来源与可核对引用",{optional:true}),
+    field("min_valid","最少有效配对",{type:"number",optional:true}),field("min_net_gain","最低正确题数净增",{type:"number",optional:true}),
+    field("max_regressions","可接受退化数",{type:"number",optional:true}),
+    selection("missing_policy","缺失处理",[["reject","存在缺失则不通过"],["count_as_incorrect","保留题目，缺失配对两组均计错"]]),
+    check("preregister","我确认尚未查看效果结果，登记即冻结门槛"));
   const create = editable ? form("create-evaluation","登记",[
     selection("kind","评价类型",[["target_effect","目标模型效果"],["production_quality","数据生产质量"]]),
     selection("mode","数据来源",task.delivery.synthetic ? [["synthetic","合成演示"]] :
       [["synthetic","合成演示"],["external","外部真实记录"]]),
-    ...Object.entries(setupLabels).map(([key,label])=>field(key,label)),
-  ],data=>apply(prefix+"/create",data)) : null;
+    ...Object.entries(setupLabels).map(([key,label])=>field(key,label)),registration,
+  ],data=>{
+    const payload={kind:data.kind,mode:data.mode,...Object.fromEntries(Object.keys(setupLabels).map((key)=>[key,data[key]]))};
+    if (data.kind==="target_effect" && data.preregister==="yes") {
+      const {case_ids,scope,source_reference,missing_policy,min_valid,min_net_gain,max_regressions}=data;
+      if ([min_valid,min_net_gain,max_regressions].some((value)=>value==="")) throw Error("请填齐三个门槛");
+      payload.protocol={case_ids:case_ids.split(/\r?\n/).map((key)=>key.trim()).filter(Boolean),scope,source_reference,missing_policy,
+        metric:"net_correct_gain",min_valid:Number(min_valid),min_net_gain:Number(min_net_gain),max_regressions:Number(max_regressions)};
+      payload.confirm_before_results=true;
+    }
+    return apply(prefix+"/create",payload);
+  }) : null;
   for (const item of task.evaluations) {
     const evaluation_id = item.id;
+    const formal = item.kind==="target_effect" && item.setup.mode==="external" && !!item.setup.protocol;
     const output = [para(item.kind === "target_effect" ? "目标模型效果" : "数据生产质量"),
       el("p",{},"评价 ID ",el("code",{},evaluation_id)),
       hint(item.setup.mode === "synthetic" ? "合成演示" : "外部报告"),
       hint(item.review ? "已人工复核" : "等待人工复核"),
       table(["配置","登记值"],Object.entries(setupLabels).map(([key,label])=>[label,item.setup[key]])),metrics(item)];
+    if (item.setup.protocol) output.splice(5,0,el("details",{},el("summary",{},"冻结的评价标准"),
+      el("pre",{},JSON.stringify(item.setup.protocol,null,2)),para(item.setup.protocol_sha256)));
+    if (item.report?.evidence) output.push(el("details",{},el("summary",{},"原始运行来源及报告摘要"),
+      el("pre",{},JSON.stringify(item.report.evidence,null,2)),para(item.report_sha256)));
     if (item.review) output.push(para("人工复核 · "+item.review.actor+" · "+item.review.notes));
     if (item.decision) output.push(para("决定 "+item.decision.decision+" · "+item.decision.reason));
     if (editable && !item.report) output.push(form("import-"+evaluation_id,"导入离线评分 JSON",[
       field("report","结果文件",{type:"file"}),
     ],async(data)=>apply(prefix+"/import",{report:await importedFile(data.report),evaluation_id})));
-    if (editable && item.report && !item.review) output.push(form("review-"+evaluation_id,"确认人工复核",[
+    if ((formal ? task.grants.manage : editable) && item.report && !item.review) output.push(form("review-"+evaluation_id,"确认人工复核",[
       field("notes","复核记录"),
-    ],data=>apply(prefix+"/review",{...data,evaluation_id})));
+      formal ? check("source_verified","我已独立比对原始运行、哈希、冻结集来源和授权") : null,
+    ],data=>apply(prefix+"/review",{...data,source_verified:data.source_verified==="yes",report_sha256:item.report_sha256,evaluation_id})));
     if (editable && item.review && !item.decision) output.push(form("decide-"+evaluation_id,"记录决定",[
-      selection("decision","结果",item.setup.mode==="external" && item.report.summary?.eligible ?
+      selection("decision","结果",formal && item.review.source_verified && item.report.acceptance?.status==="PREREGISTERED_THRESHOLDS_MET" ?
         [["ADOPT","采纳"],["DECLINE","不采纳"],["STOP","停止"]] : [["DECLINE","不采纳"],["STOP","停止"]]),
       field("reason","决策理由"),
     ],data=>apply(prefix+"/decide",{...data,evaluation_id})));

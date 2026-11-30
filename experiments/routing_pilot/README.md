@@ -44,7 +44,11 @@ python -B -X utf8 -m experiments.routing_pilot.execute run --pack <开发集盲�
 - `prepare` 核对冻结输入、12/4、原始证据和人工复核记录后，仅生成 `dev` 盲包。外部供应商另要求 `prepare --external`，对每个素材单独检查传输许可；适配层还有独立真实和外部开关与费用上限。合成控制可以用本机处理，不能使用外部传输通行证，除非具有程序规定的外部证据与授权。`--fixture` 仅接受测试夹具并且只允许本机 Mock。
 - `run` 仅接收盲包、模型配置、独立提示文件和输出目录。运行目录记录盲包哈希、实际提示哈希、模型版本与共用预算。B 最多一条请求，C 最多两条请求，S3 关闭自动重试。添加 `CANCEL` 可阻止后续请求，移除后只继续未曾开始的题。两组包含同一冻结 ID；失败结果在独立评分中仍进入分母。
 - 单题一旦留有执行目录，失败、网络结果不确定和未完成都保留，续跑不重发。`ordinary_vlm.json` 和 `fixed_pipeline.json` 是当前可用于评分的派生预测。手工 A 仍用已预冻结的 CSV 记录，按下文转换。`summary.json` 统计实际调用、失败、已知/未知资源。Mock 输出使用 `record_kind=fixture`，无法进入正式评分。
-- 执行器不接受 holdout 路径。保留集继续走冻结协议、保管人凭据和原有独立评分，只有获得后续授权才运行。 `prepare` 不是模型请求。
+- S2.3 同一执行器支持 `prepare --split holdout --freeze <freeze.json> --protocol-dir <协议目录> --release <holdout_release.json>`。`run` 同时提供三份凭据。`plan.json` 需锁定实际 `provider_sha256`，计算方式为 `execute.provider_fingerprint(ai.Provider.load(配置路径))`。实际 `ordinary_vlm.md`、`fixed_pipeline.md`、预算、模型和 Provider 指纹必须匹配；释放锚点外另存已授权盲包内容摘要。执行器不接收金标准。原 `score` 仍为独立评分入口。
+
+### S2.3 从图片开始采集
+
+`acquire import` 读取带逐图许可的本地清单；自动查验格式、SHA-256、重复和轻量感知哈希。`acquire partition` 先留出保留候选，同一疑似家族不得跨组。`human_review serve` 分离 dev 与保留人入口，人工检查来源、写中性问题、随后可回看原始回答。`acquire freeze` 锁题，`acquire run` 以单独登记的 Target Model 跑题，调用次数和批次费用先预留。`human_review export` 将完全复核的实际模型错误转为原有六表，复用 `collect` 与 12/4 准入。具体操作见 [集中验收](../../docs/NEXT_MANUAL_ACCEPTANCE.md)。
 
 ## 评分
 

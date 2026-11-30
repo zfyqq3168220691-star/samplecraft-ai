@@ -1,0 +1,123 @@
+{
+  "layers": {
+    "BatchWorkflowTest": 3,
+    "CollaborationTest": 6,
+    "EvaluationIntegration": 3,
+    "HTTPIntegration": 2,
+    "QueueIntegration": 6,
+    "ModelExecutionTest": 4,
+    "S23Test": 7,
+    "WorkflowTest": 5,
+    "CollectionAndGateTest": 10,
+    "RoutingPilotTest": 15
+  },
+  "tests_run": 61,
+  "test_failures": 0,
+  "test_errors": 0,
+  "browser": {
+    "status": "PASS",
+    "browser": "Edge",
+    "uploaded": 1,
+    "reworked": 1,
+    "released": 1,
+    "offlineCompared": 2,
+    "adopted": 1,
+    "viewportChecks": [
+      1280,
+      390
+    ],
+    "batch": {
+      "imported": 3,
+      "missingRetried": 1,
+      "diagnosed": 2,
+      "corrected": 1,
+      "reworked": 1,
+      "blockedEarlyRelease": true,
+      "draftResumed": true,
+      "releasedMembers": 2,
+      "handoff": "等待复测",
+      "viewportChecks": [
+        1280,
+        390
+      ],
+      "recovery": {
+        "allGroupsRoutedWithoutProduction": true,
+        "changedDispositionReachedPlan": true,
+        "singleWorkspaceReturn": [
+          "home",
+          "diagnosis",
+          "quality"
+        ]
+      },
+      "zip_assets_and_versions_verified": true
+    },
+    "collaboration": {
+      "roleAccounts": 4,
+      "assignedSamples": 2,
+      "scopedRework": 1,
+      "directPermissionDenied": true,
+      "evaluatedCases": 2,
+      "decision": "DECLINE",
+      "viewportChecks": [
+        1280,
+        390
+      ]
+    },
+    "candidateReview": {
+      "devVisible": 2,
+      "holdoutDenied": 1,
+      "draftPersisted": true,
+      "noAutoConfirm": true,
+      "unrunConfirmationDenied": true
+    },
+    "zip_asset_and_version_verified": true
+  },
+  "paid_model_requests": 0,
+  "real_model_effect": "NOT_RUN",
+  "status": "PASS",
+  "base_commit": "caeb0ac69a9c2b6430f8d5831fca0f981a7db555",
+  "baseline_python": 54,
+  "added_python": 7,
+  "edge_flows": 4,
+  "local_report": ".local/qa/run-4tgdbvh9/report.json",
+  "candidate_inventory": {
+    "candidates": 30,
+    "near_duplicate_pairs": 0,
+    "dev": 20,
+    "holdout": 10,
+    "datasets": {
+      "Wikimedia Commons": 5,
+      "Open Images validation": 25
+    },
+    "licenses": {
+      "CC BY-SA 4.0": 4,
+      "CC BY-SA 3.0": 1,
+      "CC BY 2.0": 25
+    },
+    "scopes": {
+      "left_right": 16,
+      "reference_resolution": 8,
+      "occlusion": 6
+    },
+    "image_bytes": 12281514,
+    "duplicates_removed": 0,
+    "external_permission_rows": 0,
+    "human_reviewed": 0
+  },
+  "historical_images_audited": 8,
+  "historical_outputs_audited": 13,
+  "real_model_requests": 0,
+  "external_model_image_transfers": 0,
+  "data_status": {
+    "dev": 0,
+    "dev_required": 12,
+    "holdout": 0,
+    "holdout_required": 4,
+    "state": "DATA_NOT_READY"
+  },
+  "experiment_status": {
+    "S3": "BLOCKED",
+    "S4": "NOT_RUN",
+    "S5": "NOT_RUN"
+  }
+}

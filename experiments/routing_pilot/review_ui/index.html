@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SampleCraft AI 图文审核</title>
+<link rel="stylesheet" href="/review.css">
+<script defer src="/review.js"></script>
+<header><strong>SampleCraft AI</strong><span>实验材料审核</span></header>
+<main>
+  <h1>图文候选审核</h1>
+  <nav aria-label="逐条审核"><button id="previous" type="button">上一条</button><span id="position"></span><button id="next" type="button">下一条</button></nav>
+  <p id="status" role="status"></p>
+  <div class="layout" id="workspace" hidden>
+    <section><h2>原图与证据</h2><img id="photo" alt="候选原图"><dl id="details"></dl><p id="missing"></p>
+      <button id="read-run" type="button" hidden>查看原始运行记录</button><pre id="run-detail" hidden></pre></section>
+    <form id="review">
+      <label>审核人<input name="reviewer" autocomplete="off"></label>
+      <fieldset><legend>目标模型运行前</legend><div id="pre"></div></fieldset>
+      <fieldset><legend>获得真实回答后</legend><div id="post"></div></fieldset>
+      <button id="save">保存审核记录</button>
+    </form>
+  </div>
+</main>
+</html>

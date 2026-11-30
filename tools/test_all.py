@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,26 @@ from samplecraft.batches import demo_records
 from samplecraft.demo import draw_image, evaluation_fixtures
 from samplecraft.store import CollaborativeWorkspace
 from samplecraft.web import server_for
+from experiments.routing_pilot import acquire, contracts, human_review
+
+
+def review_fixture(directory):
+    from PIL import Image
+
+    sources = []
+    for index in range(3):
+        rng = random.Random(index)
+        filename = f"review-image-{index}.png"
+        Image.frombytes("RGB", (64, 64), rng.randbytes(64 * 64 * 3)).save(directory / filename)
+        sources.append(dict(candidate_id=f"SC-{9201+index}", filename=filename, source_url=f"https://example.org/fixture/{index}",
+            dataset="synthetic fixture", dataset_version="test", license="fixture permission", attribution="test generator",
+            license_evidence="test creation", external_permission=None, scope="left_right", question_draft="待人工审核",
+            family_hint=f"fixture-{index}"))
+    sheet, root = directory / "review-sources.json", directory / "review-candidates"
+    contracts.write_json(sheet, sources)
+    acquire.import_images(sheet, root)
+    acquire.partition(root, ["SC-9203"])
+    return human_review.server(human_review.ReviewWorkspace(root, "dev"))
 
 
 def fixtures(directory):
@@ -43,11 +64,14 @@ def browser_check(directory):
     team_workspace = CollaborativeWorkspace(team_db)
     project, roster = demo(team_workspace)
     env = {**os.environ, "SAMPLECRAFT_LOCAL_MODEL": "", "SAMPLECRAFT_ENABLE_LIVE_MODEL": "0"}
-    with server_for(Workspace(db), 0) as app, server_for(team_workspace, 0, collaboration=True) as team:
+    review, review_token = review_fixture(directory)
+    with server_for(Workspace(db), 0) as app, server_for(team_workspace, 0, collaboration=True) as team, review:
         server = threading.Thread(target=app.serve_forever, daemon=True)
         team_server = threading.Thread(target=team.serve_forever, daemon=True)
+        review_server = threading.Thread(target=review.serve_forever, daemon=True)
         server.start()
         team_server.start()
+        review_server.start()
         try:
             with (directory / "worker.log").open("wb") as worker_log:
                 worker = subprocess.Popen(
@@ -59,7 +83,8 @@ def browser_check(directory):
                     output = subprocess.run(
                         ["node", str(ROOT / "tests/browser.mjs"),
                          f"http://127.0.0.1:{app.server_port}/", str(directory),
-                         sys.executable, str(db), edge, f"http://127.0.0.1:{team.server_port}/", str(team_db)],
+                         sys.executable, str(db), edge, f"http://127.0.0.1:{team.server_port}/", str(team_db),
+                         f"http://127.0.0.1:{review.server_port}/#{review_token}"],
                         check=True, cwd=ROOT, env={**env, "SAMPLECRAFT_TEST_TEAM": json.dumps({"project": project, "roster": roster})},
                         capture_output=True, encoding="utf-8", timeout=140,
                     )
@@ -71,6 +96,8 @@ def browser_check(directory):
             server.join()
             team.shutdown()
             team_server.join()
+            review.shutdown()
+            review_server.join()
     result = json.loads(output.stdout.strip())
     with zipfile.ZipFile(directory / "browser-delivery.zip") as artifact:
         manifest = json.loads(artifact.read("manifest.json"))

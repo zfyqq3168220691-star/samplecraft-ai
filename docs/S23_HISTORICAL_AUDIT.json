@@ -1,0 +1,1364 @@
+{
+  "images": [
+    {
+      "asset_id": "photo_01",
+      "path": "assets/photo_01.jpg",
+      "image_sha256": "cecec146af7564d8229b996b99d25289924c039bf41475b0c533909699b39351",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000096493.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 1,
+          "tag": "probe:photo_01",
+          "status": "API_ERROR_UNKNOWN_CHARGE",
+          "requested": "qwen3-vl-plus-2025-09-23",
+          "returned": null,
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 2,
+          "tag": "probe:photo_01",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 107,
+          "tag": "diagnostic_deepseek_vision:photo_01",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_02",
+      "path": "assets/photo_02.jpg",
+      "image_sha256": "e0af7f51a9a89f1c5d80a1d53a8196dc2e7bfdcde170947f4830822d533f9bb6",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000231508.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 3,
+          "tag": "probe:photo_02",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 108,
+          "tag": "diagnostic_deepseek_vision:photo_02",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_03",
+      "path": "assets/photo_03.jpg",
+      "image_sha256": "110933a17bcc31cf2b1aee13da2064db5fd74a554bf4b35d4dd7b2c4db967e14",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000555412.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 4,
+          "tag": "probe:photo_03",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 109,
+          "tag": "diagnostic_deepseek_vision:photo_03",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_04",
+      "path": "assets/photo_04.jpg",
+      "image_sha256": "7237c864fef7a8fa702e095b4b84f38631f41ba2cd7fc94d9c3d1d77c8b303fd",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000448076.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 5,
+          "tag": "probe:photo_04",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 110,
+          "tag": "diagnostic_deepseek_vision:photo_04",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_05",
+      "path": "assets/photo_05.jpg",
+      "image_sha256": "8b69da4f3b8f7657105ef920d1084d657a939a763c728e2178fc6a007a1e762f",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000331352.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 6,
+          "tag": "probe:photo_05",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 111,
+          "tag": "diagnostic_deepseek_vision:photo_05",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_06",
+      "path": "assets/photo_06.jpg",
+      "image_sha256": "b8fcea1fecb77c46986dcaf94629b90d8815c863ecfaa2925af8de74cf6fc78e",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000502737.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 7,
+          "tag": "probe:photo_06",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 112,
+          "tag": "diagnostic_deepseek_vision:photo_06",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_07",
+      "path": "assets/photo_07.jpg",
+      "image_sha256": "5be429c41a46270ced8ea13212b6f02302e00158d9a1040ea336ec5630237ed3",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000446522.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 8,
+          "tag": "probe:photo_07",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 113,
+          "tag": "diagnostic_deepseek_vision:photo_07",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    },
+    {
+      "asset_id": "photo_08",
+      "path": "assets/photo_08.jpg",
+      "image_sha256": "96c613c64bc275eabd73b24f2ffccc4b022c85df8c9384054d54d3af4e7f11a5",
+      "recorded_hash_match": true,
+      "source": "https://s3.amazonaws.com/images.cocodataset.org/val2017/000000374369.jpg",
+      "license": "http://creativecommons.org/licenses/by/2.0/",
+      "attribution": "DATASET_LICENSE_VERIFIED_AUTHOR_DISPLAY_NAME_NOT_VERIFIED",
+      "image_scope": "静态照片。适用事实需人工重新界定",
+      "target_model_failure": false,
+      "reason": "历史 seed_failure 为作者注入",
+      "status": "SYNTHETIC_CONTROL_ONLY",
+      "traced_probes": [
+        {
+          "sequence": 9,
+          "tag": "probe:photo_08",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 114,
+          "tag": "diagnostic_deepseek_vision:photo_08",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ]
+    }
+  ],
+  "structured_outputs": [
+    {
+      "record": "B_fixed_DEV01.json",
+      "group": "B_fixed",
+      "task": "DEV01",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "74ec57d2f801cc380a15d47c9a31c67179da46f817531c3b4df63711ec8b5a9f",
+      "traced_calls": [
+        {
+          "sequence": 11,
+          "tag": "B_fixed_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 12,
+          "tag": "B_fixed_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 13,
+          "tag": "B_fixed_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 14,
+          "tag": "B_fixed_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 15,
+          "tag": "B_fixed_DEV01:assemble",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 16,
+          "tag": "B_fixed_DEV01:audit",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "B_fixed_DEV02.json",
+      "group": "B_fixed",
+      "task": "DEV02",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "2b73143003c3b7f113841283f7de00b062de5801d0e51435c16746f5c3a4c874",
+      "traced_calls": [
+        {
+          "sequence": 34,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 35,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 36,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 37,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 38,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 39,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 40,
+          "tag": "B_fixed_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 41,
+          "tag": "B_fixed_DEV02:assemble",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 42,
+          "tag": "B_fixed_DEV02:audit",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "B_fixed_DEV03.json",
+      "group": "B_fixed",
+      "task": "DEV03",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "a9f4f58833d33a6eb3006813c2d2711558c123a2f50a061f5e7cac23d6f0c0f0",
+      "traced_calls": [
+        {
+          "sequence": 43,
+          "tag": "B_fixed_DEV03:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 44,
+          "tag": "B_fixed_DEV03:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 45,
+          "tag": "B_fixed_DEV03:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 46,
+          "tag": "B_fixed_DEV03:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 47,
+          "tag": "B_fixed_DEV03:assemble",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 48,
+          "tag": "B_fixed_DEV03:audit",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "B_fixed_DEV04.json",
+      "group": "B_fixed",
+      "task": "DEV04",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "151dbd758575068ecc77fed5795de5e7733e5c9b1ba7fceb27fc82e76965f0c6",
+      "traced_calls": [
+        {
+          "sequence": 64,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 65,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 66,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 67,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 68,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 69,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 70,
+          "tag": "B_fixed_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 71,
+          "tag": "B_fixed_DEV04:assemble",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 72,
+          "tag": "B_fixed_DEV04:audit",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "B_fixed_DEV05.json",
+      "group": "B_fixed",
+      "task": "DEV05",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "221c6fa7b45ba2d36a12edbd8d4f9790fd1bd2065618066050cf6ae53bc14907",
+      "traced_calls": [
+        {
+          "sequence": 73,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 74,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 75,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 76,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 77,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 78,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 79,
+          "tag": "B_fixed_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 80,
+          "tag": "B_fixed_DEV05:assemble",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 81,
+          "tag": "B_fixed_DEV05:audit",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "B_fixed_DEV06.json",
+      "group": "B_fixed",
+      "task": "DEV06",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "6383706c7ad22f70a3af851451dbe847d60af1626e9968e534085f54037765b2",
+      "traced_calls": [
+        {
+          "sequence": 92,
+          "tag": "B_fixed_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 93,
+          "tag": "B_fixed_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 94,
+          "tag": "B_fixed_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 95,
+          "tag": "B_fixed_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 96,
+          "tag": "B_fixed_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 97,
+          "tag": "B_fixed_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 98,
+          "tag": "B_fixed_DEV06:assemble",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 99,
+          "tag": "B_fixed_DEV06:audit",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_DEV01.json",
+      "group": "C_agent",
+      "task": "DEV01",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "20470a08da3201d9b76e860fdf6f712d11272e4ff6a634639d688645a3574f12",
+      "traced_calls": [
+        {
+          "sequence": 17,
+          "tag": "C_agent_DEV01:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 18,
+          "tag": "C_agent_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 19,
+          "tag": "C_agent_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 20,
+          "tag": "C_agent_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 21,
+          "tag": "C_agent_DEV01:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 22,
+          "tag": "C_agent_DEV01:step2",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 23,
+          "tag": "C_agent_DEV01:step3",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_DEV02.json",
+      "group": "C_agent",
+      "task": "DEV02",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "5cc07aac21a17c618b8ce5eb4ca03819465cd59231ead3afbe43906540332646",
+      "traced_calls": [
+        {
+          "sequence": 24,
+          "tag": "C_agent_DEV02:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 25,
+          "tag": "C_agent_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 26,
+          "tag": "C_agent_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 27,
+          "tag": "C_agent_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 28,
+          "tag": "C_agent_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 29,
+          "tag": "C_agent_DEV02:step2",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 30,
+          "tag": "C_agent_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 31,
+          "tag": "C_agent_DEV02:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 32,
+          "tag": "C_agent_DEV02:step3",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 33,
+          "tag": "C_agent_DEV02:step4",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_DEV03.json",
+      "group": "C_agent",
+      "task": "DEV03",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "0b73c980bc708d5d942dafdc98fa74bf7dfae74e2c8701c654a2b2e53526cf98",
+      "traced_calls": [
+        {
+          "sequence": 49,
+          "tag": "C_agent_DEV03:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 50,
+          "tag": "C_agent_DEV03:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 51,
+          "tag": "C_agent_DEV03:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 52,
+          "tag": "C_agent_DEV03:step2",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 53,
+          "tag": "C_agent_DEV03:step3",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_DEV04.json",
+      "group": "C_agent",
+      "task": "DEV04",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "f841752d8b0f8a9c514b67e390e20368121a666ea46a1b1018c27014f18bec8e",
+      "traced_calls": [
+        {
+          "sequence": 54,
+          "tag": "C_agent_DEV04:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 55,
+          "tag": "C_agent_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 56,
+          "tag": "C_agent_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 57,
+          "tag": "C_agent_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 58,
+          "tag": "C_agent_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 59,
+          "tag": "C_agent_DEV04:step2",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 60,
+          "tag": "C_agent_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 61,
+          "tag": "C_agent_DEV04:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 62,
+          "tag": "C_agent_DEV04:step3",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 63,
+          "tag": "C_agent_DEV04:step4",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_DEV05.json",
+      "group": "C_agent",
+      "task": "DEV05",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "71690171deb77a8c195176221ff8604045cf1b8dfe50e1f9f06a41fc60bfff01",
+      "traced_calls": [
+        {
+          "sequence": 82,
+          "tag": "C_agent_DEV05:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 83,
+          "tag": "C_agent_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 84,
+          "tag": "C_agent_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 85,
+          "tag": "C_agent_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 86,
+          "tag": "C_agent_DEV05:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 87,
+          "tag": "C_agent_DEV05:step2",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 88,
+          "tag": "C_agent_DEV05:step3",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 89,
+          "tag": "C_agent_DEV05:step4",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_DEV06.json",
+      "group": "C_agent",
+      "task": "DEV06",
+      "status": "REJECTED",
+      "original_status": "TRANSPORT_OR_JSON_ERROR_UNKNOWN_CHARGE",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "61529c3888cf2154154f9757a5f451ec61c7e24357507ddb781a620b5a8835fb",
+      "traced_calls": [
+        {
+          "sequence": 90,
+          "tag": "C_agent_DEV06:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 91,
+          "tag": "C_agent_DEV06:vision",
+          "status": "TRANSPORT_OR_JSON_ERROR_UNKNOWN_CHARGE",
+          "requested": "qwen3-vl-plus",
+          "returned": null,
+          "request_exists": true,
+          "response_exists": false
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    },
+    {
+      "record": "C_agent_recovery_DEV06.json",
+      "group": "C_agent_recovery",
+      "task": "DEV06",
+      "status": "REJECTED",
+      "original_status": "COMPLETED_DRAFT",
+      "original_source": "REAL_API_RUN",
+      "original_sha256": "e6efb1548271d0c375cc6a14c4b450695dc80d80c2c8e800f691ae7696d6065b",
+      "traced_calls": [
+        {
+          "sequence": 100,
+          "tag": "C_agent_recovery_DEV06:step1",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 101,
+          "tag": "C_agent_recovery_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 102,
+          "tag": "C_agent_recovery_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 103,
+          "tag": "C_agent_recovery_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 104,
+          "tag": "C_agent_recovery_DEV06:vision",
+          "status": "SUCCESS",
+          "requested": "qwen3-vl-plus",
+          "returned": "qwen3-vl-plus",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 105,
+          "tag": "C_agent_recovery_DEV06:step2",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        },
+        {
+          "sequence": 106,
+          "tag": "C_agent_recovery_DEV06:step3",
+          "status": "SUCCESS",
+          "requested": "deepseek-flash",
+          "returned": "deepseek-flash",
+          "request_exists": true,
+          "response_exists": true
+        }
+      ],
+      "version": "服务别名；底层快照不可核实",
+      "author_injected_input": true,
+      "eligible_as_target_failure": false,
+      "reason": "处理注入坏例的决策/生产结果；本轮范围是独立图片问答的原始错误"
+    }
+  ],
+  "ledger_events": 115,
+  "source_documents": {
+    "DATA_REVIEW.md": "e43c25fb76f34ccd87ba781efbc1bcc6a64dbf0cea92d125205d5133e38429c9",
+    "REAL_EXECUTION_RESULTS.md": "09bb03afcc6417e40f17551c1e4dcbb1e1c41539772bf8bece3c7c8924ccf65e",
+    "DEEPSEEK_VISUAL_DIAGNOSTIC.md": "b67443349a3ef05af0cd657d938cf5083679c2116ce9bf47f3ea02639602ef0d"
+  },
+  "additional_diagnostic_observation": {
+    "status": "MISSING_EVIDENCE",
+    "asset": "photo_04",
+    "reported_issue": "自由解释将可见字样识别成另一品牌",
+    "traces": [
+      {
+        "sequence": 110,
+        "tag": "diagnostic_deepseek_vision:photo_04",
+        "status": "SUCCESS",
+        "requested": "deepseek-flash",
+        "returned": "deepseek-flash",
+        "request_exists": true,
+        "response_exists": true
+      }
+    ],
+    "reason": "实际返回存在，但当前主任务排除纯文字 OCR；底层版本与作者署名缺项，不计入真实集"
+  },
+  "eligible_pending_human_review": 0,
+  "verified_real_dev": 0,
+  "verified_real_holdout": 0
+}

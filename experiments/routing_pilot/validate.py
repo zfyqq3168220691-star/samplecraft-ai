@@ -141,7 +141,7 @@ def read_frozen(cases_path, gold_path, frozen_path, split):
 
 
 def export_inputs(cases_path, input_sha256, split, profile, dest, *, external=False,
-                  receipt_path=None, protocol_dir=None):
+                  receipt_path=None, protocol_dir=None, freeze_path=None):
     # The holdout receipt attests approval without giving this process a gold path.
     sha(input_sha256, "冻结输入 SHA-256")
     cases, images, loaded_hash = load_inputs(cases_path, profile)
@@ -149,7 +149,7 @@ def export_inputs(cases_path, input_sha256, split, profile, dest, *, external=Fa
     selected = sorted(key for key, case in cases.items() if case["split"] == split)
     require(selected, f"{split} 没有可导出的案例")
     if split == "holdout" and profile == "pilot":
-        authorize_export(input_sha256, receipt_path, protocol_dir)
+        authorize_export(input_sha256, receipt_path, protocol_dir, freeze_path)
     if external:
         require(profile == "pilot" and all(cases[key]["authorization"] == "external_allowed" for key in selected),
                 "所选材料没有外部模型传输授权")
@@ -204,6 +204,7 @@ def main():
             command.add_argument("--split", choices=sorted(SPLITS), required=True)
             command.add_argument("--external", action="store_true")
             command.add_argument("--release", type=Path)
+            command.add_argument("--freeze", type=Path)
             command.add_argument("--protocol-dir", type=Path)
         if name == "check-decision":
             command.add_argument("--decision", type=Path, required=True)
@@ -215,7 +216,8 @@ def main():
             result = freeze(args.cases, args.gold, args.profile, args.dest)
         elif args.action == "export":
             result = export_inputs(args.cases, args.input_sha256, args.split, args.profile, args.dest,
-                                   external=args.external, receipt_path=args.release, protocol_dir=args.protocol_dir)
+                                   external=args.external, receipt_path=args.release, protocol_dir=args.protocol_dir,
+                                   freeze_path=args.freeze)
         else:
             result = check_decision(args.cases, args.profile, args.decision)
     except (ValueError, OSError) as exc:

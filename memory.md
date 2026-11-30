@@ -4,6 +4,8 @@
 
 ## 当前状态
 
+- S2.3 工具与自动验收就绪。候选素材、目标模型采集、独立本机审核、Holdout 执行门禁、批次采纳预登记及独立来源复核已接入。真实集合仍为 0/12 和 0/4，S3 `BLOCKED`、S4/S5 `NOT_RUN`。 [下课后集中验收](docs/NEXT_MANUAL_ACCEPTANCE.md) · [S2.3 验证](docs/S23_VERIFICATION.json)
+
 - GitHub 私有仓库为 [samplecraft-ai](https://github.com/zfyqq3168220691-star/samplecraft-ai)，默认分支 `main`。远端审阅从 [项目交接](docs/HANDOFF.md) 开始。
 - 用户要求每次阶段更新后提交和推送，并核对远端提交。私有数据、原始输出和本机凭据不进 Git。
 - S2.1 通过，S2.2 可开始采集。本机 `.local/experiments/routing_pilot/real-v1/` 已有 6 张空表。门槛为 12 个真实 dev 与 4 个真实 holdout，当前分别为 0，`DATA_NOT_READY`，未进入 S3。44 项 Python 测试和两条 Edge 流程通过。 [采集指南](experiments/routing_pilot/DATA_COLLECTION_GUIDE.md) · [验证摘要](experiments/routing_pilot/VERIFICATION.json)

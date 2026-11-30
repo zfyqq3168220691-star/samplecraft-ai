@@ -225,7 +225,7 @@ def score(cases_path, gold_path, frozen_path, split, group_paths, rating_path=No
     require(fixture or frozen["data_status"] == "DATA_READY", "DATA_NOT_READY：拒绝正式评分")
     receipt = plan = None
     if not fixture and split == "holdout":
-        receipt, plan = authorize_export(frozen["input_sha256"], receipt_path, protocol_dir)
+        receipt, plan = authorize_export(frozen["input_sha256"], receipt_path, protocol_dir, frozen_path)
         require(receipt["freeze_sha256"] == freeze_hash and receipt["approved_by"] == frozen["review"]["custodian"],
                 "释放凭据与当前冻结数据或保管人不符")
     require(set(group_paths) == set(GROUPS), "需提供 manual、ordinary_vlm、fixed_pipeline 三组文件")

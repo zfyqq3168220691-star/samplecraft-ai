@@ -4,7 +4,7 @@ import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {spawn, execFileSync} from "node:child_process";
 import path from "node:path";
 
-const [url, directory, python, db, edgePath, teamUrl, teamDb] = process.argv.slice(2);
+const [url, directory, python, db, edgePath, teamUrl, teamDb, reviewUrl] = process.argv.slice(2);
 const profile = path.join(directory, "edge-profile");
 await mkdir(profile, {recursive:true});
 const browser = spawn(edgePath, ["--headless=new", "--disable-gpu", "--no-first-run",
@@ -422,6 +422,24 @@ try {
   await shows("#team-view","决定 DECLINE");
   await shows(".heading","已完成");
   await screenshot("team-evaluation.png");
+  await send("Page.navigate",{url:reviewUrl});
+  await shows("#position","1/2");
+  await until(()=>evaluate("document.querySelector('#photo').naturalWidth===64"),"实际加载候选图片");
+  await fill("[name=reviewer]","Edge 测试审核员");
+  await fill("[name=question]","图中的对象位置是否清楚？");
+  await evaluate("document.querySelector('[name=question]').dispatchEvent(new Event('input',{bubbles:true}))");
+  await click("#next");
+  await shows("#position","2/2");
+  await click("#previous");
+  await shows("#position","1/2");
+  assert.equal(await evaluate("document.querySelector('[name=question]').value"),"图中的对象位置是否清楚？");
+  assert.equal(await evaluate("document.querySelector('[name=approve_input]').checked"),false);
+  await click("[name=human_confirmed_failure]");
+  await click("#save");
+  await shows("#status","仅实际采集");
+  const custodyStatus=await evaluate("fetch('/case/SC-9203',{headers:{'X-Review-Token':location.hash.slice(1)}}).then(r=>r.status)");
+  assert.equal(custodyStatus,404);
+  await screenshot("candidate-review.png");
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({status:"PASS", browser:"Edge", uploaded:1, reworked:1, released:1,
     offlineCompared:2, adopted:1, viewportChecks:[1280,390], batch:{imported:3, missingRetried:1,
@@ -430,7 +448,8 @@ try {
       recovery:{allGroupsRoutedWithoutProduction:true,changedDispositionReachedPlan:true,
         singleWorkspaceReturn:["home","diagnosis","quality"]}},
     collaboration:{roleAccounts:4,assignedSamples:2,scopedRework:1,directPermissionDenied:true,
-      evaluatedCases:2,decision:"DECLINE",viewportChecks:[1280,390]}}));
+      evaluatedCases:2,decision:"DECLINE",viewportChecks:[1280,390]},
+    candidateReview:{devVisible:2,holdoutDenied:1,draftPersisted:true,noAutoConfirm:true,unrunConfirmationDenied:true}}));
 } finally {
   if (ws) ws.close();
   browser.kill();

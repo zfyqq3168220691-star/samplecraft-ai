@@ -121,9 +121,13 @@ def read_json(path):
         raise ContractError(f"{path.name}：{exc}") from exc
 
 
+def encode_json(data):
+    return (json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+
+
 def write_json(path, data):
     with Path(path).open("xb") as handle:
-        handle.write((json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"))
+        handle.write(encode_json(data))
 
 
 def index_rows(rows, label):
