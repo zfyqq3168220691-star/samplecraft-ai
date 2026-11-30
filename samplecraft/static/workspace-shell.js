@@ -96,5 +96,40 @@ window.SampleCraftShell = (() => {
     }
     document.querySelector('.nav').append(account);
   }
-  return {roleNames, modules, entries, home, queueState, mount};
+  // Shared list semantics: derived exclusively from the server-authorized rows.
+  const taskStatus = task => task.blocked ? 'BLOCKED' : task.state;
+  const taskTitle = task => {
+    const title=task.task_title || task.sample?.evidence.title ||
+      (task.kind==='evaluation' ? '批次效果评价' : '图文样本 · '+task.id.slice(0,8));
+    const prefix=task.iteration_title?.replace(/ · synthetic_demo$/,'')+' · ';
+    return title.startsWith(prefix) ? title.slice(prefix.length) : title;
+  };
+  function taskAction(task) {
+    if(task.blocked) return '查看阻塞';
+    if(task.grants.execute) {
+      if(task.state==='PENDING') return '领取任务';
+      if(task.state==='REWORK') return '继续修改';
+      if(['ACCEPTED','IN_PROGRESS'].includes(task.state)) return task.kind==='evaluation' ? '继续评价' : '继续标注';
+    }
+    if(task.grants.review) {
+      if(task.state==='SUBMITTED') return '开始审核';
+      if(task.state==='QA_REVIEW') return '继续审核';
+      if(task.state==='APPROVED') return '完成质检';
+    }
+    return '查看详情';
+  }
+  function selectRows(rows, state) {
+    const query=(state.search || '').trim().toLocaleLowerCase();
+    const filtered=rows.filter(row=>(!state.status || row.status===state.status) &&
+      (!state.batch || row.batchId===state.batch) && (!query ||
+        [row.id,row.title,row.batch,row.search].join(' ').toLocaleLowerCase().includes(query)));
+    filtered.sort((a,b)=>state.sort==='work' ? (a.workRank ?? 9)-(b.workRank ?? 9) || String(b.updated).localeCompare(String(a.updated)) :
+      state.sort==='oldest' ? String(a.updated).localeCompare(String(b.updated)) :
+      state.sort==='title' ? a.title.localeCompare(b.title,'zh-CN') : String(b.updated).localeCompare(String(a.updated)));
+    const size=[10,20,50].includes(Number(state.size)) ? Number(state.size) : 10;
+    const pages=Math.max(1,Math.ceil(filtered.length/size));
+    const page=Math.min(Math.max(1,Number(state.page)||1),pages);
+    return {total:filtered.length,page,pages,size,rows:filtered.slice((page-1)*size,page*size)};
+  }
+  return {roleNames, modules, entries, home, queueState, mount,taskStatus,taskTitle,taskAction,selectRows};
 })();

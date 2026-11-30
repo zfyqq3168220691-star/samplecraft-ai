@@ -90,7 +90,7 @@ def overview(workspace):
                ORDER BY t.created_at DESC"""
         ).fetchall()
         return [{"id": row["id"], "title": row["title"], "kind": row["kind"],
-                 "total": row["item_count"], "pending": row["pending_count"],
+                 "total": row["item_count"], "pending": row["pending_count"], "created_at": row['created_at'],
                  **_status(row, row["delivery_id"], row["item_count"], row["pending_count"],
                            row["has_production"])} for row in rows]
 

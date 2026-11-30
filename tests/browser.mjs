@@ -522,6 +522,46 @@ try {
   await screenshot('experience-operations.png'); await logout();
   await experienceLogin('production');
   await click('#team-nav [data-module=annotation]'); await shows('h1','标注任务');
+  await has('.data-table tbody [data-task-id]');
+  assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),10);
+  await fill('#task-list-search','IMPOSSIBLE_TASK_NEGATIVE_CONTROL');
+  await shows('.list-empty','没有匹配');
+  assert.equal(await evaluate("document.querySelectorAll('.data-table tbody [data-task-id]').length"),0);
+  await fill('#task-list-search','');
+  const reworkTask=Object.entries(experience.record.tasks).find(([key,state])=>state==='REWORK')[0];
+  await click('.status-tabs [data-status=REWORK]');
+  await fill('#task-list-search',reworkTask);
+  assert.equal(await evaluate("document.querySelectorAll('.data-table tbody [data-task-id]').length"),1);
+  const beforePreview=await teamFetch('/api/tasks/'+reworkTask);
+  await click(`[data-preview-id='${reworkTask}']`);
+  await shows('.preview-content','本次返工要求');
+  await until(()=>evaluate("document.querySelector('.preview-image')?.naturalWidth>0"),'preview image loads');
+  assert.equal(await evaluate("document.querySelectorAll('.task-preview form, .task-preview textarea').length"),0);
+  const afterPreview=await teamFetch('/api/tasks/'+reworkTask);
+  assert.equal(afterPreview.state,beforePreview.state);assert.equal(afterPreview.history.length,beforePreview.history.length);
+  await screenshot('task-list-preview.png');
+  await click(`[data-task-id='${reworkTask}']`);await shows('h1',beforePreview.sample.evidence.title);
+  await click('.heading a'); await shows('h1','标注任务');
+  assert.equal(await evaluate("document.querySelector('#task-list-search').value"),reworkTask);
+  assert.equal(await evaluate("document.querySelector('.status-tabs [aria-pressed=true]').dataset.status"),'REWORK');
+  await has('.preview-close'); await click('.preview-close');
+  assert.equal(await evaluate("document.querySelector('.task-preview').hidden"),true);
+  await fill('#task-list-search','');await click('.status-tabs [data-status=""]');
+  await click('.list-pagination button:last-child');
+  assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),5);
+  await fill('.list-pagination select','20');
+  assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),15);
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"),true);
+  await screenshot('task-list-mobile.png');
+  await send('Emulation.setDeviceMetricsOverride',{width:1600,height:1050,deviceScaleFactor:1,mobile:false});
+  await click('.status-tabs [data-status=REWORK]');
+  await click(`[data-preview-id='${reworkTask}']`);await shows('.preview-content','本次返工要求');
+  assert.equal(await evaluate("document.querySelector('.task-preview').getBoundingClientRect().left >= document.querySelector('.data-panel').getBoundingClientRect().right"),true);
+  assert.equal(await evaluate("document.querySelector('.preview-footer').getBoundingClientRect().bottom <= window.innerHeight"),true);
+  await screenshot('task-list-wide.png');await click('.preview-close');
+  await click('.status-tabs [data-status=""]');
+  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:1050,deviceScaleFactor:1,mobile:false});
   const editableTask=Object.entries(experience.record.tasks).find(([key,state])=>state==='IN_PROGRESS')[0];
   await click(`[data-task-id='${editableTask}']`); await has('#submit-sample');
   await fill('#submit-sample [name=caption]','PRIVATE_EDGE_DRAFT'); await click('#save-private-draft');
@@ -539,7 +579,7 @@ try {
   await screenshot('experience-qa.png'); await logout();
   await experienceLogin('model');
   await click('#team-nav [data-module=effects]'); await shows('h1','效果对比');
-  assert.equal(await evaluate("document.querySelectorAll('.module-list .card').length"),1);
+  assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),1);
   await screenshot('experience-model.png'); await logout();
   await experienceLogin('project_admin');
   assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=accounts]')"),false);
@@ -565,7 +605,9 @@ try {
       evaluatedCases:2,decision:"DECLINE",viewportChecks:[1280,390]},
     candidateReview:{devVisible:2,holdoutDenied:1,draftPersisted:true,noAutoConfirm:true,unrunConfirmationDenied:true},
     experience:{accounts:6,assets:experienceAssets,nonEmptyWorkflowStates:true,modelReportVisible:true,projectManagerDataDenied:true},
-    accountCenter:{nicknamePersisted:true,avatarLoaded:true,privateDraftSaved:true,platformAdminSeparated:true}}));
+    accountCenter:{nicknamePersisted:true,avatarLoaded:true,privateDraftSaved:true,platformAdminSeparated:true},
+    taskLists:{authorizedTasks:15,firstPage:10,secondPage:5,filtered:1,emptyNegativeControl:true,
+      previewReadOnly:true,previewImageLoaded:true,returnPreservesFilters:true,wideSplitView:true,mobileNoPageOverflow:true}}));
 } finally {
   if (ws) ws.close();
   browser.kill();

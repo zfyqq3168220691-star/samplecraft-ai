@@ -7,7 +7,7 @@
 ```powershell
 Set-Location D:/axm2/samplecraft-ai
 python -B -X utf8 -m samplecraft.admin --db .local/experience-demo/workspace.sqlite3 experience --confirm SYNTHETIC_DEMO
-python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8046
+python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8047
 ```
 
 第一次需要独立新库，输出六个随机账号口令，请仅保存在本机。已有普通项目不会自动注入资料。重复 experience 命令返回同一轮清单，不重复生产或重置账号。

@@ -10,6 +10,10 @@ const states = {PENDING:"待接收",ACCEPTED:"已接收",IN_PROGRESS:"进行中"
 const sampleFields = {caption:"正确描述",contrast:"反例描述",fact:"标注事实",evidence:"图中证据位置"};
 const priorities = {normal:"普通优先级",high:"高优先级"};
 let rendering = 0;
+let listOwner = '';
+const listStates = new Map();
+const listLabels = {...states,PENDING:'待领取',REWORK:'待修改',APPROVED:'待结单',BLOCKED:'已阻塞'};
+const briefLabels = {objective:'生产目标',vary:'允许变化',preserve:'保持不变',stop_condition:'验收条件',approved_by:'批准记录',coverage:'覆盖要求'};
 
 function el(tag, attrs={}, ...children) {
   const node = document.createElement(tag);
@@ -87,12 +91,16 @@ function workQueues(project, tasks) {
   const taskList = (items) => items.length ?
     el("ul",{class:"team-queue"},...items.map((task)=>el("li",{},
       el("div",{},el("a",{href:taskUrl(project,task),"data-task-id":task.id},
-        task.iteration_title + " · " + (task.kind === "sample" ? "样本制作与质检" : "批次效果评价")),
-        hint(task.blocked || task.notes || task.assignee_name)),el("span",{class:"tag"},states[task.state])))) :
+        SampleCraftShell.taskTitle(task)),
+        hint(task.iteration_title)),el("span",{class:"status-badge","data-status":SampleCraftShell.taskStatus(task)},
+          listLabels[SampleCraftShell.taskStatus(task)])))) :
     hint("暂无任务");
   const queues = [["待我处理","action"],["被退回或阻塞","blocked"],["等待他人","waiting"],["最近完成","done"]]
     .map(([name,key])=>[name,t=>SampleCraftShell.queueState(t)===key]);
-  return el("div",{class:"stack"},...queues.map(([name,accept])=>card(name,taskList(filtered.filter(accept)))));
+  return el("div",{class:"stack"},...queues.map(([name,accept])=>{
+    const items=filtered.filter(accept);
+    return card(name+' · '+items.length,taskList(items));
+  }));
 }
 
 function recentHistory(task) {
@@ -108,7 +116,7 @@ function sampleTask(task, base) {
     Object.entries(sampleFields).map(([key,label])=>[label,last.payload[key]])) : null;
   const panels = [card("原图与生产要求",el("img",{class:"task-image",src:"/api/issues/"+sample.id+"/image",alt:"原始图片"}),
     table(["项目","内容"],[["模型原答",sample.evidence.observed_output],["确认事实",sample.evidence.accepted_fact],
-      ["证据",sample.evidence.fact_basis],...Object.entries(sample.brief || {}).map(([key,val])=>[key,showValue(val)])]))];
+      ["证据",sample.evidence.fact_basis],...Object.entries(sample.brief || {}).map(([key,val])=>[briefLabels[key] || key,typeof val==='object' ? JSON.stringify(val) : showValue(val)])]))];
   const contents = [submitted,review?.decision === "REWORK" ? hint("返工要求 · "+review.reason) : null];
   if (task.grants.execute && task.state === "IN_PROGRESS" && !task.blocked) {
     const fields = last ? review.fields : Object.keys(sampleFields);
@@ -289,11 +297,158 @@ function moduleHeading(title,description) {
   return el("div",{class:"heading"},el("h1",{},title),hint(description));
 }
 
-function taskCards(project,rows,empty="暂无对应任务。") {
-  return rows.length ? el("div",{class:"module-list"},...rows.map(task=>card(task.iteration_title,
-    hint((task.kind==="sample" ? "图文样本" : "批次评价")+" · "+states[task.state]+" · "+
-      (task.blocked ? "阻塞 · "+task.blocked : task.notes || "查看任务要求后继续处理")),
-    el("a",{href:taskUrl(project,task),class:"button","data-task-id":task.id},"打开任务")))) : card("任务列表",hint(empty));
+function displayDate(value) {
+  const date=new Date(value);
+  return Number.isNaN(date.getTime()) ? '未记录' : new Intl.DateTimeFormat('zh-CN',{
+    month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(date);
+}
+
+function stateBadge(status,label) {
+  return el('span',{class:'status-badge','data-status':status},label || listLabels[status] || status);
+}
+
+// A single list vocabulary for tasks and batches. Preview never performs a business mutation.
+function recordList(project,key,records,{preview,empty='暂无对应记录。',second='所属批次',first='任务',dateTitle='更新时间',filterBatch=true}={}) {
+  const storageKey=['samplecraft-list-v1',listOwner,project.id,key].join(':');
+  let state=listStates.get(storageKey);
+  if(!state) {
+    let saved={};
+    try { saved=JSON.parse(sessionStorage.getItem(storageKey) || '{}'); } catch {}
+    state={status:'',batch:'',search:'',sort:key==='overview'?'work':'newest',size:10,page:1,...saved};
+    listStates.set(storageKey,state);
+  }
+  const save=()=>{try { sessionStorage.setItem(storageKey,JSON.stringify(state)); } catch {}};
+  const root=el('div',{class:'list-workspace','data-list-key':key});
+  const panel=el('section',{class:'data-panel','aria-label':'任务列表'});
+  const tabs=el('div',{class:'status-tabs','aria-label':'按状态筛选'});
+  const search=el('input',{type:'search',id:'task-list-search',placeholder:'搜索任务编号、名称或批次','aria-label':'搜索任务'});
+  search.value=state.search;
+  const batches=[...new Map(records.map(row=>[row.batchId,row.batch])).entries()];
+  const batch=el('select',{id:'task-list-batch','aria-label':second},el('option',{value:''},'全部批次'),
+    ...batches.map(([id,title])=>el('option',{value:id},title)));
+  batch.value=batches.some(([id])=>id===state.batch) ? state.batch : ''; state.batch=batch.value;
+  const sort=el('select',{id:'task-list-sort','aria-label':'任务排序'},
+    ...(key==='overview'?[el('option',{value:'work'},'优先待办')]:[]),
+    el('option',{value:'newest'},'最近更新'),el('option',{value:'oldest'},'最早更新'),el('option',{value:'title'},'名称排序'));
+  sort.value=state.sort;
+  const toolbar=el('div',{class:'list-toolbar'},search,batch,sort);
+  batch.hidden=!filterBatch;
+  const grid=el('table',{class:'data-table'},el('thead',{},el('tr',{},
+    ...[first,second,'状态',dateTitle,'操作'].map(label=>el('th',{scope:'col'},label)))));
+  const body=el('tbody'); grid.append(body);
+  const footer=el('div',{class:'list-pagination','aria-label':'列表分页'});
+  const aside=el('aside',{class:'task-preview',hidden:'','aria-label':'任务预览'});
+  panel.append(tabs,toolbar,el('div',{class:'data-table-scroll'},grid),footer); root.append(panel,aside);
+  let ticket=0;
+  const close=()=>{
+    const selected=state.selected; state.selected=null; save(); ticket++;
+    aside.hidden=true; aside.replaceChildren(); root.classList.remove('has-preview');
+    body.querySelectorAll('tr').forEach(row=>row.classList.remove('is-selected'));
+    body.querySelectorAll('[data-preview-id]').forEach(button=>button.setAttribute('aria-expanded','false'));
+    body.querySelector(`[data-preview-id="${selected}"]`)?.focus();
+  };
+  const open=async row=>{
+    state.selected=row.id; save(); const current=++ticket;
+    root.classList.add('has-preview'); aside.hidden=false;
+    const dismiss=btn('×'); dismiss.className='preview-close'; dismiss.setAttribute('aria-label','关闭任务预览'); dismiss.onclick=close;
+    const heading=el('div',{class:'preview-heading'},el('h2',{},'任务预览'),dismiss);
+    const content=el('div',{class:'preview-content'},hint('正在读取获准访问的任务资料…'));
+    const previous=btn('上一条'),next=btn('下一条');
+    const visible=SampleCraftShell.selectRows(records,state).rows, index=visible.findIndex(item=>item.id===row.id);
+    previous.disabled=index<=0; next.disabled=index<0 || index===visible.length-1;
+    previous.onclick=()=>open(visible[index-1]); next.onclick=()=>open(visible[index+1]);
+    const action=el('a',{class:'button primary',href:row.href},row.action);
+    action.onclick=()=>{state.scrollY=window.scrollY;save();};
+    aside.replaceChildren(heading,content,el('div',{class:'preview-footer'},el('div',{class:'actions'},previous,next),action));
+    dismiss.focus({preventScroll:true});
+    body.querySelectorAll('tr').forEach(tr=>tr.classList.toggle('is-selected',tr.dataset.rowId===row.id));
+    body.querySelectorAll('[data-preview-id]').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.previewId===row.id)));
+    aside.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();close();}};
+    try {
+      const detail=await preview(row);
+      if(current===ticket && state.selected===row.id && root.isConnected) content.replaceChildren(...detail);
+    } catch(error) {
+      if(current===ticket && root.isConnected) content.replaceChildren(hint('预览未能加载：'+error.message),
+        para('请重试或从任务操作进入详情。'));
+    }
+  };
+  const update=(key,value)=>{state[key]=value; state.page=1; draw();};
+  const draw=()=>{
+    if(state.status && !records.some(row=>row.status===state.status)) state.status='';
+    const result=SampleCraftShell.selectRows(records,state); state.page=result.page; save();
+    tabs.replaceChildren(...['',...new Set(records.map(row=>row.status))].map(status=>{
+      const count=status ? records.filter(row=>row.status===status).length : records.length;
+      const label=status ? records.find(row=>row.status===status).statusLabel || listLabels[status] || status : '全部';
+      const control=btn(label+' '+count); control.dataset.status=status; control.setAttribute('aria-pressed',String(state.status===status));
+      control.onclick=()=>update('status',status); return control;
+    }));
+    body.replaceChildren(...result.rows.map(row=>{
+      const title=preview ? btn(row.title) : el('a',{href:row.href},row.title);
+      title.className='record-title'; title.title=row.title;
+      if(preview) {title.dataset.previewId=row.id; title.setAttribute('aria-expanded',String(state.selected===row.id)); title.onclick=()=>open(row);}
+      const image=row.image ? el('img',{class:'record-thumb',src:row.image,alt:'',loading:'lazy'}) : el('span',{class:'record-type','aria-hidden':'true'},row.kind==='evaluation'?'评':'批');
+      const action=el('a',{href:row.href,class:'row-action',...(row.task ? {'data-task-id':row.id} : {})},row.action);
+      action.onclick=()=>{state.scrollY=window.scrollY;save();};
+      return el('tr',{'data-row-id':row.id,class:state.selected===row.id?'is-selected':''},
+        el('td',{},el('div',{class:'record-identity'},image,el('div',{},title,el('span',{class:'record-meta'},row.subtitle),
+          el('span',{class:'record-batch-mobile'},row.batch)))),
+        el('td',{},el('span',{class:'record-batch',title:row.batch},row.batch)),
+        el('td',{},stateBadge(row.status,row.statusLabel)),el('td',{},el('time',{datetime:row.updated || '',title:row.updated || '未记录'},displayDate(row.updated))),
+        el('td',{},action));
+    }));
+    if(!result.rows.length) body.append(el('tr',{},el('td',{colspan:5,class:'list-empty'},
+      records.length?'没有匹配的任务，请调整筛选条件。':empty)));
+    const previous=btn('上一页'),next=btn('下一页'); previous.disabled=result.page===1; next.disabled=result.page===result.pages;
+    previous.onclick=()=>{state.page--;draw();}; next.onclick=()=>{state.page++;draw();};
+    const size=el('select',{'aria-label':'每页条数'},...[10,20,50].map(n=>el('option',{value:n},'每页 '+n+' 条')));
+    size.value=String(result.size); size.onchange=()=>update('size',Number(size.value));
+    footer.replaceChildren(el('span',{class:'list-total',role:'status'},'共 '+result.total+' 项'+(records.length!==result.total?' / 全部 '+records.length+' 项':'')),
+      size,previous,el('span',{},result.page+' / '+result.pages),next);
+    if(state.selected && !result.rows.some(row=>row.id===state.selected)) close();
+  };
+  search.oninput=()=>update('search',search.value); search.onchange=search.oninput;
+  batch.onchange=()=>update('batch',batch.value); sort.onchange=()=>update('sort',sort.value);
+  draw();
+  root.onkeydown=event=>{if(event.key==='Escape' && state.selected){event.preventDefault();close();}};
+  const selected=records.find(row=>row.id===state.selected);
+  requestAnimationFrame(()=>{
+    if(!root.isConnected) return;
+    if(selected && preview) open(selected);
+    if(state.scrollY) window.scrollTo(0,state.scrollY);
+  });
+  return root;
+}
+
+function taskCards(project,rows,empty='暂无对应任务。',key=moduleKey()) {
+  const records=rows.map(task=>({id:task.id,task,kind:task.kind,title:SampleCraftShell.taskTitle(task),
+    workRank:({action:0,blocked:1,waiting:2,done:3})[SampleCraftShell.queueState(task)],
+    subtitle:task.id.slice(0,8).toUpperCase()+(task.version?' · V'+task.version:''),
+    batch:task.iteration_title,batchId:task.iteration_id,status:SampleCraftShell.taskStatus(task),
+    updated:task.updated_at || task.history?.at(-1)?.created_at || task.created_at,
+    image:task.issue_id?'/api/issues/'+task.issue_id+'/image':null,href:taskUrl(project,task),action:SampleCraftShell.taskAction(task)}));
+  return recordList(project,key,records,{empty,preview:async row=>{
+    const task=await request('/api/tasks/'+row.id);
+    if(task.project_id!==project.id) throw Error('任务不属于当前项目');
+    const sample=task.sample,last=sample?.samples.at(-1),review=sample?.reviews.find(item=>item.version===last?.version);
+    const contents=[el('h3',{},sample?.evidence.title || row.title),el('div',{class:'actions'},
+      hint(row.subtitle),stateBadge(SampleCraftShell.taskStatus(task)))];
+    if(sample) {
+      contents.push(el('img',{class:'preview-image',src:'/api/issues/'+sample.id+'/image',alt:'原始图片'}));
+      if(task.blocked) contents.push(el('div',{class:'preview-warning'},el('strong',{},'当前阻塞'),para(task.blocked)));
+      if(review?.decision==='REWORK') contents.push(el('div',{class:'preview-warning'},el('strong',{},'本次返工要求'),
+        para(review.reason),hint('可修改：'+review.fields.map(key=>sampleFields[key]).join('、')+'；其他字段保持不变。')));
+      contents.push(el('h4',{},'已确认内容'),table(['项目','内容'],[
+        ['认可事实',sample.evidence.accepted_fact || '待核实'],['事实依据',sample.evidence.fact_basis || '待补充']]));
+      contents.push(el('details',{},el('summary',{},'生产要求'),table(['要求','内容'],
+        Object.entries(briefLabels).filter(([key])=>sample.brief?.[key] && key!=='coverage').map(([key,label])=>[label,sample.brief[key]]))),
+      el('details',{},el('summary',{},'来源与历史版本'),para('来源：'+sample.evidence.source),para('许可：'+sample.evidence.license),
+        para('已提交版本：'+sample.samples.length),hint('预览不会领取、修改或提交任务。')));
+    } else {
+      contents.push(para(task.delivery?.members+' 个冻结样本'),hint('交付时间：'+displayDate(task.delivery?.created_at)),
+        para('已有 '+(task.evaluations?.length || 0)+' 条评价记录'),hint('配置、报告与采纳操作请进入评价详情。'));
+    }
+    return contents;
+  }});
 }
 
 async function operationsModule(key,project,rows) {
@@ -303,10 +458,11 @@ async function operationsModule(key,project,rows) {
     delivery:["批次交付","核对覆盖、质检和参考修订，冻结版本；需要时再安排效果评价。","delivery","检查批次交付"],
   };
   const [title,description,step,label]=options[key];
-  const list=rows.length ? el("div",{class:"module-list"},...rows.map(row=>card(row.title,
-    hint(row.label+" · "+row.total+" 条记录"+(row.pending ? " · "+row.pending+" 组待分流" : "")),
-    link(row.total===0 ? "导入记录" : label,operationsUrl(project)+"#/iteration/"+row.id+"/"+(row.total===0 ? "import" : step))))) :
-    card("开始工作",hint("当前项目尚无批次。新建迭代并导入有来源的图文材料。"));
+  const list=recordList(project,key,rows.map(row=>({id:row.id,title:row.title,
+    subtitle:row.total+' 条记录'+(row.pending?' · '+row.pending+' 组待分流':''),
+    batch:row.total+' 条',batchId:'all',status:row.step,statusLabel:row.label,updated:row.updated_at || row.created_at,
+    action:row.total===0?'导入记录':label,href:operationsUrl(project)+'#/iteration/'+row.id+'/'+(row.total===0?'import':step)})),
+    {first:'批次',second:'记录数量',dateTitle:'创建时间',filterBatch:false,empty:'当前项目尚无批次，请新建迭代并导入有来源的图文材料。'});
   const intake=key==="triage" ? card("新建迭代",form("new-iteration","创建并导入",[
     field("title","迭代名称"),
   ],async(data)=>{
@@ -316,7 +472,7 @@ async function operationsModule(key,project,rows) {
     const result=await request("/api/iteration-demo",{});
     location.assign(operationsUrl(project)+"#/iteration/"+result.id);
   }),hint("内置材料为合成练习，不计入真实坏例。")) : null;
-  return [moduleHeading(title,description),el("div",{class:"stack"},intake,list)];
+  return [moduleHeading(title,description),list,intake ? el('details',{class:'intake-panel'},el('summary',{},'＋ 新建迭代 / 体验示例'),intake) : null].filter(Boolean);
 }
 
 async function taskModule(key,project,tasks) {
@@ -374,9 +530,10 @@ async function resourceModule(key,project,tasks,status) {
     contents.push(hint("仅展示当前项目中你有权处理的原图与交付。素材类型和事实依据请逐条核对。"));
     if (rows.length) contents.push(el("div",{class:"asset-grid"},...rows.map(row=>card(row.evidence.title,
       el("img",{src:"/api/issues/"+row.id+"/image",alt:row.evidence.title,loading:"lazy"}),
-      para("模型原答 · "+row.evidence.observed_output),para("参考事实 · "+(row.evidence.accepted_fact || "待核实")),
-      hint("来源 · "+row.evidence.source),hint("许可 · "+row.evidence.license),
-      hint("依据 · "+(row.evidence.fact_basis || "待补充")),link("查看关联工作",row.href)))));
+      para("参考事实 · "+(row.evidence.accepted_fact || "待核实")),
+      el('details',{},el('summary',{},'原答、来源与依据'),para('模型原答 · '+row.evidence.observed_output),
+        hint("来源 · "+row.evidence.source),hint("许可 · "+row.evidence.license),hint("依据 · "+(row.evidence.fact_basis || "待补充"))),
+      link("查看关联工作",row.href)))));
     else contents.push(card("原始材料",hint("暂无获准访问的图文材料。分配任务后可在此查看。")));
   } else if (key==="standards") {
     const labels={objective:"生产目标",vary:"覆盖变化",preserve:"保持不变",stop_condition:"验收条件"};
@@ -418,8 +575,12 @@ function overview(project,data,status) {
   const batchList=status.length ? el("ul",{class:"team-queue"},...status.map(row=>el("li",{},
     project.roles.includes("operations") ? el("a",{href:operationsUrl(project)+"#/iteration/"+row.id},row.title) : el("span",{},row.title),
     el("span",{class:"tag"},row.label)))) : hint("暂无关联批次");
-  return [moduleHeading("工作总览","先处理待办，或进入下方模块继续工作。"),modules,
-    el("div",{class:"two-columns"},workQueues(project,data),card("关联批次",batchList))];
+  const queues=[['待我处理','action'],['退回或阻塞','blocked'],['等待他人','waiting'],['最近完成','done']];
+  const counts=el('div',{class:'queue-counts'},...queues.map(([label,state])=>
+    el('div',{},el('span',{},label),el('strong',{},String(data.filter(task=>SampleCraftShell.queueState(task)===state).length)))));
+  return [moduleHeading("工作总览","先查看待办，再进入具体任务处理。"),counts,
+    taskCards(project,data,'尚无分配的任务，请从岗位模块开始或等待负责人安排。','overview'),
+    el('details',{class:'overview-more'},el('summary',{},'岗位入口与关联批次'),modules,card('关联批次',batchList))];
 }
 
 async function manage(project,user,key="manage") {
@@ -476,6 +637,7 @@ async function render() {
   const project = projects.find((row)=>row.id===selected) || projects[0];
   if (stamp !== rendering) return;
   const user = session.user;
+  listOwner=user.id;
   const current=moduleKey();
   SampleCraftShell.mount(session,projects,project,current);
   const permitted=['profile','account-settings'].includes(current) || SampleCraftShell.entries(project,user).some(entry=>entry.key===current);

@@ -84,14 +84,20 @@ def allowed(conn, task, actor):
 
 def available(conn, actor, project):
     identity.require_role(conn, actor, project, *identity.ROLES)
-    sql = """SELECT t.*, i.title AS iteration_title, COALESCE(u.username,'') AS assignee_name
+    sql = """SELECT t.*, i.title AS iteration_title, COALESCE(u.username,'') AS assignee_name,
+        s.evidence AS _source_evidence,
+        COALESCE((SELECT MAX(version) FROM sample_version v WHERE v.issue_id=t.issue_id),0) AS version,
+        COALESCE((SELECT MAX(created_at) FROM task_event e WHERE e.task_id=t.id),t.created_at) AS updated_at
         FROM collab_task t JOIN iteration i ON i.id=t.iteration_id JOIN account u ON u.id=t.assignee
+        LEFT JOIN issue s ON s.id=t.issue_id
         WHERE t.project_id=? ORDER BY CASE t.priority WHEN 'high' THEN 0 ELSE 1 END,t.created_at"""
     rows = []
     for row in conn.execute(sql, (project,)):
         task = dict(row)
+        evidence = task.pop('_source_evidence')
         grants = allowed(conn, task, actor)
         if any(grants.values()):
+            task['task_title'] = (json.loads(evidence)['title'] if evidence else '批次效果评价')
             from .access import decide, redact_task
             rows.append(redact_task(task | {"grants": grants},actor,decide(conn,actor,'task',task['id'],'read')))
     return rows
