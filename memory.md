@@ -4,6 +4,8 @@
 
 ## 当前状态
 
+- 已将「共享业务模块＋岗位专属工作台」设计保存至 [岗位模块方案](docs/ROLE_WORKFLOW.md)：四岗位各 3 个工作模块、5 个共享模块、3 层数据边界与首页队列。仅文档更新，模块组织为设计建议，未实施新导航或业务功能。
+
 - 已核查 FiftyOne Enterprise、Label Studio Enterprise、Encord 官方岗位与工作流资料，新增 [四岗位业务泳道图和模块映射](docs/ROLE_WORKFLOW.md)。图示当前链路，明确 REFER 调查派工等尚未接通环节，未新增业务功能。
 
 - S2.3 工具与自动验收就绪。候选素材、目标模型采集、独立本机审核、Holdout 执行门禁、批次采纳预登记及独立来源复核已接入。真实集合仍为 0/12 和 0/4，S3 `BLOCKED`、S4/S5 `NOT_RUN`。 [下课后集中验收](docs/NEXT_MANUAL_ACCEPTANCE.md) · [S2.3 验证](docs/S23_VERIFICATION.json)
