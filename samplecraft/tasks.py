@@ -87,6 +87,7 @@ def available(conn, actor, project):
     sql = """SELECT t.*, i.title AS iteration_title, COALESCE(u.username,'') AS assignee_name,
         s.evidence AS _source_evidence,
         COALESCE((SELECT MAX(version) FROM sample_version v WHERE v.issue_id=t.issue_id),0) AS version,
+        EXISTS(SELECT 1 FROM task_event e WHERE e.task_id=t.id AND e.to_state='REWORK') AS has_rework,
         COALESCE((SELECT MAX(created_at) FROM task_event e WHERE e.task_id=t.id),t.created_at) AS updated_at
         FROM collab_task t JOIN iteration i ON i.id=t.iteration_id JOIN account u ON u.id=t.assignee
         LEFT JOIN issue s ON s.id=t.issue_id

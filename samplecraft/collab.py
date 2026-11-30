@@ -8,7 +8,7 @@ from contextlib import closing
 from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs, urlsplit
 
-from . import ai, batch_results, batches, identity, tasks, access, resources
+from . import ai, batch_results, batches, identity, tasks, access, resources, catalog
 from .core import WorkflowError, require_text, verify_image
 
 ID = r"([a-f0-9]{32})"
@@ -110,6 +110,22 @@ class CollaborativeAPI:
                 _admin(user)
                 rows = conn.execute("SELECT id,username,enabled,admin FROM account ORDER BY username")
                 return handler.json_response(200, [dict(row) for row in rows])
+            match=re.fullmatch(f'/api/projects/{ID}/catalog/(assets|deliveries)',path)
+            if match:
+                params={key:value[0] for key,value in parse_qs(urlsplit(handler.path).query).items()}
+                return handler.json_response(200,catalog.project_page(conn,actor,match[1],match[2],params))
+            match=re.fullmatch(f'/api/projects/{ID}/guidelines',path)
+            if match:
+                return handler.json_response(200,catalog.guidelines(conn,actor,match[1]))
+            match=re.fullmatch(f'/api/projects/{ID}/releases/{ID}',path)
+            if match:
+                params={key:value[0] for key,value in parse_qs(urlsplit(handler.path).query).items()}
+                return handler.json_response(200,catalog.release_page(conn,actor,match[1],match[2],params))
+            match=re.fullmatch(f'/api/issues/{ID}/(versions|version-pair)',path)
+            if match:
+                params={key:value[0] for key,value in parse_qs(urlsplit(handler.path).query).items()}
+                result=catalog.versions(conn,actor,match[1],params) if match[2]=='versions' else catalog.compare(conn,actor,match[1],params)
+                return handler.json_response(200,result)
             match = re.fullmatch(f"/api/projects/{ID}/(members|managers|workers|tasks|audit|status)", path)
             if match:
                 project, action = match.groups()

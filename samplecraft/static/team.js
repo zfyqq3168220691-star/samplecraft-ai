@@ -12,7 +12,7 @@ const priorities = {normal:"普通优先级",high:"高优先级"};
 let rendering = 0;
 let listOwner = '';
 const listStates = new Map();
-const listLabels = {...states,PENDING:'待领取',REWORK:'待修改',APPROVED:'待结单',BLOCKED:'已阻塞'};
+const listLabels = {...states,PENDING:'待接收',REWORK:'待修改',APPROVED:'待结单',BLOCKED:'已阻塞'};
 const briefLabels = {objective:'生产目标',vary:'允许变化',preserve:'保持不变',stop_condition:'验收条件',approved_by:'批准记录',coverage:'覆盖要求'};
 
 function el(tag, attrs={}, ...children) {
@@ -73,8 +73,8 @@ function apply(path, payload={}) { return request(path,payload).then(render); }
 const projectUrl = (project, suffix="") => "/"+(project ? "?project="+encodeURIComponent(project.id) : "")+suffix;
 const operationsUrl = (project) => "/operations?project="+encodeURIComponent(project.id);
 const taskUrl = (project,task) => projectUrl(project,"&from="+encodeURIComponent(moduleKey())+"#task/"+task.id);
-const moduleKey = () => location.hash.startsWith("#task/") ?
-  new URLSearchParams(location.search).get("from") || "overview" : location.hash.slice(1) || "overview";
+const moduleKey = () => SampleCraftShell.canonicalModule(location.hash.startsWith("#task/") ?
+  new URLSearchParams(location.search).get("from") || "overview" : location.hash.slice(1) || "overview");
 
 function login() {
   account.replaceChildren(); nav.replaceChildren();
@@ -82,25 +82,6 @@ function login() {
   view.replaceChildren(el("h1",{},"登录协作工作台"),card("账号登录",form("login","登录",[
     field("username","账号"),field("password","密码",{type:"password"}),
   ],async(data)=>{await request("/api/login",data); await render();})));
-}
-
-function workQueues(project, tasks) {
-  const filtered = tasks;
-  if (!filtered.length) return card("任务进度",hint(project.roles.includes("operations") ?
-    "尚无已分派任务。可先进入坏例分流，再批准生产要求并安排标注与质检。" : "尚无分配给你的任务，请等待负责人安排。"));
-  const taskList = (items) => items.length ?
-    el("ul",{class:"team-queue"},...items.map((task)=>el("li",{},
-      el("div",{},el("a",{href:taskUrl(project,task),"data-task-id":task.id},
-        SampleCraftShell.taskTitle(task)),
-        hint(task.iteration_title)),el("span",{class:"status-badge","data-status":SampleCraftShell.taskStatus(task)},
-          listLabels[SampleCraftShell.taskStatus(task)])))) :
-    hint("暂无任务");
-  const queues = [["待我处理","action"],["被退回或阻塞","blocked"],["等待他人","waiting"],["最近完成","done"]]
-    .map(([name,key])=>[name,t=>SampleCraftShell.queueState(t)===key]);
-  return el("div",{class:"stack"},...queues.map(([name,accept])=>{
-    const items=filtered.filter(accept);
-    return card(name+' · '+items.length,taskList(items));
-  }));
 }
 
 function recentHistory(task) {
@@ -259,7 +240,7 @@ function evaluationTask(task,base) {
   return el("div",{class:"stack"},...contents);
 }
 
-function taskScreen(task,project,members) {
+function taskScreen(task,project,members,siblings=[]) {
   const base = "/api/tasks/"+task.id;
   const selectable = (role,name) => selection(name,name==="reviewer"?"质检人":"执行人",
       members.filter((m)=>m.enabled && m.role===role).map((m)=>[m.id,m.username]));
@@ -290,7 +271,14 @@ function taskScreen(task,project,members) {
     para(states[task.state]+" · "+priorities[task.priority]),hint(task.notes || "无交接说明")),
   el("div",{class:"stack"},controls.length ? card("当前可操作",...controls) : null,
     task.kind === "sample" ? sampleTask(task,base) : evaluationTask(task,base),
+    task.sample ? card('版本历史',versionHistory(project,task.issue_id)) : null,
     card("任务记录",recentHistory(task))));
+  const next=siblings.find(row=>row.id!==task.id && row.kind===task.kind &&
+    ['todo','returned','recheck'].includes(SampleCraftShell.taskBucket(row)));
+  if(next && !['todo','returned','recheck'].includes(SampleCraftShell.taskBucket(task))) {
+    view.append(card('继续工作',para('本条已进入后续流程，可继续处理下一项。'),
+      el('a',{id:'next-work-task',class:'button primary',href:taskUrl(project,next)},'处理下一条 · '+SampleCraftShell.taskTitle(next))));
+  }
 }
 
 function moduleHeading(title,description) {
@@ -308,15 +296,18 @@ function stateBadge(status,label) {
 }
 
 // A single list vocabulary for tasks and batches. Preview never performs a business mutation.
-function recordList(project,key,records,{preview,empty='暂无对应记录。',second='所属批次',first='任务',dateTitle='更新时间',filterBatch=true}={}) {
-  const storageKey=['samplecraft-list-v1',listOwner,project.id,key].join(':');
+function recordList(project,key,records,{preview,empty='暂无对应记录。',second='所属批次',first='任务',dateTitle='更新时间',filterBatch=true,
+  groups=null,defaultStatus='',compact=false}={}) {
+  const storageKey=['samplecraft-list-v2',listOwner,project.id,key].join(':');
   let state=listStates.get(storageKey);
   if(!state) {
     let saved={};
     try { saved=JSON.parse(sessionStorage.getItem(storageKey) || '{}'); } catch {}
-    state={status:'',batch:'',search:'',sort:key==='overview'?'work':'newest',size:10,page:1,...saved};
+    state={status:defaultStatus,batch:'',search:'',sort:key==='overview'?'work':'newest',size:10,page:1,...saved};
     listStates.set(storageKey,state);
   }
+  state=Object.assign({status:defaultStatus,batch:'',search:'',sort:'newest',size:10,page:1},state);
+  listStates.set(storageKey,state);
   const save=()=>{try { sessionStorage.setItem(storageKey,JSON.stringify(state)); } catch {}};
   const root=el('div',{class:'list-workspace','data-list-key':key});
   const panel=el('section',{class:'data-panel','aria-label':'任务列表'});
@@ -332,6 +323,14 @@ function recordList(project,key,records,{preview,empty='暂无对应记录。',s
     el('option',{value:'newest'},'最近更新'),el('option',{value:'oldest'},'最早更新'),el('option',{value:'title'},'名称排序'));
   sort.value=state.sort;
   const toolbar=el('div',{class:'list-toolbar'},search,batch,sort);
+  if(groups) {
+    const history=el('select',{id:'task-list-history','aria-label':'历史与跟进'},
+      ...[['','常用任务'],['all','全部记录'],['done','已完成记录'],['attention','异常待协调'],['waiting','等待他人']]
+        .map(([value,label])=>el('option',{value},label)));
+    history.value=['done','attention','waiting'].includes(state.status)?state.status:state.status===''?'all':'';
+    history.onchange=()=>update('status',history.value==='all'?'':history.value || defaultStatus);
+    toolbar.append(history);
+  }
   batch.hidden=!filterBatch;
   const grid=el('table',{class:'data-table'},el('thead',{},el('tr',{},
     ...[first,second,'状态',dateTitle,'操作'].map(label=>el('th',{scope:'col'},label)))));
@@ -374,14 +373,16 @@ function recordList(project,key,records,{preview,empty='暂无对应记录。',s
   };
   const update=(key,value)=>{state[key]=value; state.page=1; draw();};
   const draw=()=>{
-    if(state.status && !records.some(row=>row.status===state.status)) state.status='';
+    if(!groups && state.status && !records.some(row=>row.status===state.status)) state.status='';
     const result=SampleCraftShell.selectRows(records,state); state.page=result.page; save();
-    tabs.replaceChildren(...['',...new Set(records.map(row=>row.status))].map(status=>{
+    tabs.replaceChildren(...(groups || ['',...new Set(records.map(row=>row.status))].map(status=>[status,null])).map(([status,name])=>{
       const count=status ? records.filter(row=>row.status===status).length : records.length;
-      const label=status ? records.find(row=>row.status===status).statusLabel || listLabels[status] || status : '全部';
+      const label=name || (status ? records.find(row=>row.status===status)?.statusLabel || listLabels[status] || status : '全部');
       const control=btn(label+' '+count); control.dataset.status=status; control.setAttribute('aria-pressed',String(state.status===status));
       control.onclick=()=>update('status',status); return control;
     }));
+    const history=toolbar.querySelector('#task-list-history');
+    if(history) history.value=groups?.some(([id])=>id===state.status)?'':state.status || 'all';
     body.replaceChildren(...result.rows.map(row=>{
       const title=preview ? btn(row.title) : el('a',{href:row.href},row.title);
       title.className='record-title'; title.title=row.title;
@@ -393,7 +394,7 @@ function recordList(project,key,records,{preview,empty='暂无对应记录。',s
         el('td',{},el('div',{class:'record-identity'},image,el('div',{},title,el('span',{class:'record-meta'},row.subtitle),
           el('span',{class:'record-batch-mobile'},row.batch)))),
         el('td',{},el('span',{class:'record-batch',title:row.batch},row.batch)),
-        el('td',{},stateBadge(row.status,row.statusLabel)),el('td',{},el('time',{datetime:row.updated || '',title:row.updated || '未记录'},displayDate(row.updated))),
+        el('td',{},stateBadge(row.badgeStatus || row.status,row.statusLabel)),el('td',{},el('time',{datetime:row.updated || '',title:row.updated || '未记录'},displayDate(row.updated))),
         el('td',{},action));
     }));
     if(!result.rows.length) body.append(el('tr',{},el('td',{colspan:5,class:'list-empty'},
@@ -409,6 +410,7 @@ function recordList(project,key,records,{preview,empty='暂无对应记录。',s
   search.oninput=()=>update('search',search.value); search.onchange=search.oninput;
   batch.onchange=()=>update('batch',batch.value); sort.onchange=()=>update('sort',sort.value);
   draw();
+  if(compact) {tabs.hidden=true; toolbar.hidden=true; footer.hidden=true;}
   root.onkeydown=event=>{if(event.key==='Escape' && state.selected){event.preventDefault();close();}};
   const selected=records.find(row=>row.id===state.selected);
   requestAnimationFrame(()=>{
@@ -419,14 +421,17 @@ function recordList(project,key,records,{preview,empty='暂无对应记录。',s
   return root;
 }
 
-function taskCards(project,rows,empty='暂无对应任务。',key=moduleKey()) {
+function taskCards(project,rows,empty='暂无对应任务。',key=moduleKey(),options={}) {
   const records=rows.map(task=>({id:task.id,task,kind:task.kind,title:SampleCraftShell.taskTitle(task),
     workRank:({action:0,blocked:1,waiting:2,done:3})[SampleCraftShell.queueState(task)],
     subtitle:task.id.slice(0,8).toUpperCase()+(task.version?' · V'+task.version:''),
-    batch:task.iteration_title,batchId:task.iteration_id,status:SampleCraftShell.taskStatus(task),
+    batch:task.iteration_title,batchId:task.iteration_id,status:SampleCraftShell.taskBucket(task),badgeStatus:SampleCraftShell.taskStatus(task),
+    statusLabel:task.grants.review && !task.grants.execute ?
+      ({PENDING:'等待标注',ACCEPTED:'等待标注',IN_PROGRESS:'标注中',REWORK:'等待返工',SUBMITTED:task.has_rework?'待复审':'待审核'})[task.state] || listLabels[task.state] :
+      listLabels[SampleCraftShell.taskStatus(task)],
     updated:task.updated_at || task.history?.at(-1)?.created_at || task.created_at,
     image:task.issue_id?'/api/issues/'+task.issue_id+'/image':null,href:taskUrl(project,task),action:SampleCraftShell.taskAction(task)}));
-  return recordList(project,key,records,{empty,preview:async row=>{
+  return recordList(project,key,records,{empty,groups:options.compact?null:SampleCraftShell.workGroups(key),defaultStatus:'todo',...options,preview:async row=>{
     const task=await request('/api/tasks/'+row.id);
     if(task.project_id!==project.id) throw Error('任务不属于当前项目');
     const sample=task.sample,last=sample?.samples.at(-1),review=sample?.reviews.find(item=>item.version===last?.version);
@@ -454,8 +459,8 @@ function taskCards(project,rows,empty='暂无对应任务。',key=moduleKey()) {
 async function operationsModule(key,project,rows) {
   const options = {
     triage:["坏例分流","导入并核实原图与原答，确认补生产、修参考答案、待补证或转交。","diagnosis","开始分流"],
-    planning:["生产派工","批准生产要求后安排标注与独立质检，跟进任务阻塞。","plan","查看生产计划"],
-    delivery:["批次交付","核对覆盖、质检和参考修订，冻结版本；需要时再安排效果评价。","delivery","检查批次交付"],
+    planning:["生产管理","批准生产要求后安排标注与独立质检，跟进任务阻塞。","plan","查看生产计划"],
+    delivery:["交付管理","核对覆盖、质检和参考修订，冻结版本；需要时再安排效果评价。","delivery","检查批次交付"],
   };
   const [title,description,step,label]=options[key];
   const list=recordList(project,key,rows.map(row=>({id:row.id,title:row.title,
@@ -472,115 +477,178 @@ async function operationsModule(key,project,rows) {
     const result=await request("/api/iteration-demo",{});
     location.assign(operationsUrl(project)+"#/iteration/"+result.id);
   }),hint("内置材料为合成练习，不计入真实坏例。")) : null;
-  return [moduleHeading(title,description),list,intake ? el('details',{class:'intake-panel'},el('summary',{},'＋ 新建迭代 / 体验示例'),intake) : null].filter(Boolean);
+  return [moduleHeading(title,description),list,
+    key==='delivery'?el('section',{class:'release-section'},el('h2',{},'发布记录'),catalogView(project,'deliveries')):null,
+    intake ? el('details',{class:'intake-panel'},el('summary',{},'＋ 新建迭代 / 体验示例'),intake) : null].filter(Boolean);
 }
 
 async function taskModule(key,project,tasks) {
-  let rows=tasks;
-  const own=task=>task.kind==="sample" && task.grants.execute;
-  const review=task=>task.kind==="sample" && task.grants.review;
-  const model=task=>task.kind==="evaluation" && task.grants.execute;
   const options = {
-    annotation:["标注任务","接收分配给你的任务，按生产要求完成图文正反例。",own],
-    editor:["样本编辑","选择待接或制作中的任务，打开原图、事实依据与当前样本。",t=>own(t) && ["PENDING","ACCEPTED","IN_PROGRESS","REWORK"].includes(t.state)],
-    rework:["返工处理","按质检指定的字段修改，保留其他事实，并提交新版本。",t=>own(t) && t.state==="REWORK"],
-    "qa-tasks":["质检任务","查看分配给你的审核任务。标注尚未提交时等待对方完成。",review],
-    inspection:["质量审核","领取已提交任务，核对事实、对照和保持项，再批准或退回。",t=>review(t) && ["SUBMITTED","QA_REVIEW","APPROVED"].includes(t.state)],
-    "revision-review":["退回复审","查看曾退回的任务，区分等待返工与已经重新提交的内容。",review],
-    receive:["交付接收","按需接收冻结数据包，确认如何使用本次交付。",t=>model(t) && ["PENDING","ACCEPTED"].includes(t.state)],
-    protocols:["评价协议","在看到结果前登记用途、基线、指标和验收条件。",model],
-    effects:["效果对比","查看已导入报告的改善、退化与缺失，记录适用范围和决定。",model],
+    annotation:['标注任务','接收、制作和返工在同一任务内完成。',t=>t.kind==='sample' && t.grants.execute],
+    'qa-tasks':['质检任务','先处理已提交样本；返工重新提交后进入待复审。',t=>t.kind==='sample' && t.grants.review],
+    evaluation:['评测任务','打开任务后接收交付、登记协议并查看评价结果。',t=>t.kind==='evaluation' && t.grants.execute],
   };
-  const [title,description,accept]=options[key]; rows=rows.filter(accept);
-  if (["revision-review","effects"].includes(key)) {
-    rows=await Promise.all(rows.map(t=>request("/api/tasks/"+t.id)));
-    rows=rows.filter(t=>key==="effects" ? t.evaluations.some(e=>e.report) :
-      t.history.some(e=>e.to_state==="REWORK"));
+  const [title,description,accept]=options[key],rows=tasks.filter(accept);
+  const query=new URLSearchParams(location.search);
+  const legacy=({rework:'returned',effects:'done','revision-review':'recheck'})[location.hash.slice(1)];
+  const initial=query.has('queue')?query.get('queue'):legacy;
+  if(initial!==undefined && initial!==null) {
+    const storageKey=['samplecraft-list-v2',listOwner,project.id,key].join(':');
+    let state=listStates.get(storageKey);if(!state){try{state=JSON.parse(sessionStorage.getItem(storageKey)||'{}');}catch{state={};}}
+    listStates.set(storageKey,{...state,status:['todo','returned','recheck','submitted','done','attention','waiting',''].includes(initial)?initial:'todo',page:1});
+    query.delete('queue');history.replaceState(null,'',location.pathname+'?'+query.toString()+'#'+key);
   }
   return [moduleHeading(title,description),taskCards(project,rows)];
 }
 
-async function resourceModule(key,project,tasks,status) {
-  const samples=new Map(), plans=[], deliveries=[];
-  if (project.roles.includes("operations")) {
-    const batches=await Promise.all(status.map(row=>request("/api/iterations/"+row.id)));
-    for (const batch of batches) {
-      if (batch.plan) plans.push({title:batch.title,brief:batch.plan,
-        approved:batch.approved_at,href:operationsUrl(project)+"#/iteration/"+batch.id+"/plan"});
-      for (const item of batch.items) samples.set(item.issue_id,{id:item.issue_id,
-        href:operationsUrl(project)+"#/iteration/"+batch.id+"/diagnosis"});
-      if (batch.delivery) deliveries.push({title:batch.title,...batch.delivery,
-        href:operationsUrl(project)+"#/iteration/"+batch.id+"/delivery"});
-    }
-    const singles=await request("/api/issues");
-    for (const issue of singles.issues) samples.set(issue.id,{id:issue.id,href:"/single?project="+project.id+"#"+issue.id});
-    const records=await Promise.all([...samples.values()].map(async row=>({...row,...await request("/api/issues/"+row.id)})));
-    for (const row of records) samples.set(row.id,row);
-  } else {
-    const details=await Promise.all(tasks.map(async t=>({...t,...await request("/api/tasks/"+t.id)})));
-    for (const task of details) {
-      if (task.sample) samples.set(task.sample.id,{...task.sample,href:taskUrl(project,task)});
-      if (task.delivery) deliveries.push({title:task.iteration_title || "冻结交付",...task.delivery,href:taskUrl(project,task)});
+function compactTable(headers,rows,cls='') {
+  return el('div',{class:'summary-scroll'},el('table',{class:'compact-table '+cls},
+    el('thead',{},el('tr',{},...headers.map(label=>el('th',{scope:'col'},label)))),
+    el('tbody',{},...rows.map(row=>el('tr',{},...row.map(value=>el('td',{},value instanceof Node?value:showValue(value))))))));
+}
+
+function summaryPage(project,endpoint,{headers,cells,className='',search=true,onPage}={}) {
+  const key=['summary-page',listOwner,project.id,endpoint].join(':');
+  let state;try{state=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}
+  state=state || {page:1,size:10,q:''};
+  const root=el('div',{class:'summary-page'}),content=el('div',{class:'summary-body'},hint('正在读取资料…'));
+  const controls=el('div',{class:'list-pagination'}),toolbar=el('div',{class:'list-toolbar'});
+  if(search) {
+    const input=el('input',{type:'search',placeholder:'搜索名称或编号','aria-label':'搜索资料'}); input.value=state.q;
+    let timer;
+    const change=()=>{clearTimeout(timer);timer=setTimeout(()=>{state.q=input.value;state.page=1;load();},180);};
+    input.oninput=change;input.onchange=change;toolbar.append(input);root.append(toolbar);
+  }
+  root.append(content,controls);let stamp=0;
+  async function load() {
+    const current=++stamp;
+    try {
+      const result=await request(endpoint+(endpoint.includes('?')?'&':'?')+new URLSearchParams(state));
+      if(current!==stamp || !root.isConnected) return;
+      state.page=result.page;
+      sessionStorage.setItem(key,JSON.stringify(state));
+      content.replaceChildren(result.rows.length?compactTable(headers,result.rows.map(row=>cells(row,result)),className):hint('暂无匹配记录。'));
+      const previous=btn('上一页'),next=btn('下一页'),size=el('select',{'aria-label':'资料每页条数'},
+        ...[10,20,50].map(n=>el('option',{value:n},'每页 '+n+' 条')));
+      previous.disabled=result.page<=1;next.disabled=result.page>=result.pages;size.value=String(state.size);
+      previous.onclick=()=>{state.page--;load();};next.onclick=()=>{state.page++;load();};size.onchange=()=>{state.size=Number(size.value);state.page=1;load();};
+      controls.replaceChildren(el('span',{class:'list-total'},'共 '+result.total+' 条'),size,previous,el('span',{},result.page+' / '+result.pages),next);
+      onPage?.(result);
+    } catch(error) {
+      if(current===stamp && root.isConnected) content.replaceChildren(hint('读取失败：'+error.message),perform('retry-summary','重试',load));
     }
   }
-  const rows=[...samples.values()];
-  const titles={assets:"数据资产",standards:"标注规范",versions:"版本记录"};
-  const contents=[];
-  if (key==="assets") {
-    contents.push(hint("仅展示当前项目中你有权处理的原图与交付。素材类型和事实依据请逐条核对。"));
-    if (rows.length) contents.push(el("div",{class:"asset-grid"},...rows.map(row=>card(row.evidence.title,
-      el("img",{src:"/api/issues/"+row.id+"/image",alt:row.evidence.title,loading:"lazy"}),
-      para("参考事实 · "+(row.evidence.accepted_fact || "待核实")),
-      el('details',{},el('summary',{},'原答、来源与依据'),para('模型原答 · '+row.evidence.observed_output),
-        hint("来源 · "+row.evidence.source),hint("许可 · "+row.evidence.license),hint("依据 · "+(row.evidence.fact_basis || "待补充"))),
-      link("查看关联工作",row.href)))));
-    else contents.push(card("原始材料",hint("暂无获准访问的图文材料。分配任务后可在此查看。")));
-  } else if (key==="standards") {
-    const labels={objective:"生产目标",vary:"覆盖变化",preserve:"保持不变",stop_condition:"验收条件"};
-    const requirements=plans.length ? plans : rows.filter(row=>row.brief).map(row=>({title:row.evidence.title,
-      brief:row.brief,approved:row.brief.approved_by,href:row.href}));
-    contents.push(card("执行原则",para("以原图及已核实事实为依据。正反例只改变目标变量；遇到证据不足或规范冲突时交回负责人确认。"),
-      hint("下方为当前保存的生产要求，按关联任务执行。")));
-    for (const item of requirements) contents.push(card(item.title,
-      hint(item.approved ? "已批准生产要求" : "生产要求草稿，尚未批准"),
-      table(["要求","内容"],Object.entries(labels).map(([field,label])=>[label,item.brief[field] || "未填写"])),
-      link("查看关联工作",item.href)));
-    if (!requirements.length) contents.push(card("生产要求",hint("暂无获准访问的生产要求，等待负责人确认与分派。")));
-  } else {
-    for (const row of rows) contents.push(card(row.evidence.title,
-      row.samples.length ? table(["版本","正确描述","反例描述","审核结果"],row.samples.map(sample=>[
-        "V"+sample.version,sample.payload.caption,sample.payload.contrast,
-        ({APPROVE:"通过",REWORK:"退回"})[row.reviews.find(r=>r.version===sample.version)?.decision] || "待审核"])) : hint("尚未提交样本版本。"),
-      link("查看关联工作",row.href)));
-  }
-  if (key!=="standards" && deliveries.length) contents.push(card("冻结交付",...deliveries.map(row=>
-    el("div",{},link(row.title,row.href),hint(row.created_at+" · "+row.id)))));
-  if (!contents.length) contents.push(card("版本记录",hint("暂无获准访问的样本或交付版本。")));
-  return [moduleHeading(titles[key],"原始材料、生产成果和评价资料按权限关联，已批准的历史版本保留。"),el("div",{class:"stack"},...contents)];
+  requestAnimationFrame(()=>{if(root.isConnected) load();});
+  return root;
+}
+
+function catalogView(project,kind) {
+  const release=kind==='deliveries';
+  return summaryPage(project,'/api/projects/'+project.id+'/catalog/'+kind,{
+    headers:release?['交付编号 / 批次','样本数量','状态','操作']:['样本','所属批次','当前进度','交付引用','操作'],
+    className:'catalog-table',cells:row=>{
+      if(release) return [el('div',{},el('strong',{},row.id.slice(0,8).toUpperCase()),hint(row.title)),row.members,
+        stateBadge('COMPLETED','已发布'),link('查看清单',projectUrl(project,'#release/'+row.id))];
+      const title=el('div',{class:'record-identity'},el('img',{class:'record-thumb',src:'/api/issues/'+row.id+'/image',alt:'',loading:'lazy'}),
+        el('div',{},el('strong',{},row.title),hint(row.id.slice(0,8).toUpperCase()+' · '+(row.observation_kind==='synthetic_demo'?'合成演示':'来源已登记'))));
+      return [title,row.batch || '独立记录',row.state?stateBadge(row.blocked?'BLOCKED':row.state):'待分流 / 派工',
+        row.delivery_id?el('a',{href:projectUrl(project,'#release/'+row.delivery_id)},row.delivery_id.slice(0,8).toUpperCase()):'尚未交付',
+        link('查看样本',projectUrl(project,'#sample/'+row.id))];
+    }});
+}
+
+function versionHistory(project,issue) {
+  const result=el('div',{class:'version-diff',hidden:''});
+  const left=el('input',{type:'number',min:'1',value:'1','aria-label':'对比版本A'});
+  const right=el('input',{type:'number',min:'1',value:'2','aria-label':'对比版本B'});
+  const endpoint='/api/issues/'+issue;
+  const compare=async(a,b)=>{
+    const pair=await request(endpoint+'/version-pair?'+new URLSearchParams({from:a,to:b}));
+    result.hidden=false;
+    result.replaceChildren(el('h3',{},'V'+pair.from+' → V'+pair.to),compactTable(['字段','修改前','修改后','变化'],pair.fields.map(field=>[
+      sampleFields[field.field] || field.field,field.before,field.after,field.changed?'已修改':'保持不变']),'diff-table'));
+  };
+  return el('div',{},summaryPage(project,endpoint+'/versions',{
+    search:false,className:'version-table',headers:['版本','修改字段','审核结果','操作'],cells:row=>[
+      'V'+row.version,row.version===1?'首次提交':row.changed_fields.map(field=>sampleFields[field] || field).join('、'),
+      ({APPROVE:'已通过',REWORK:'已退回'})[row.decision] || '待审核',row.version>1?
+        perform('compare-version-'+row.version,'对比上一版',()=>compare(row.version-1,row.version)):'初始版本']}),
+    el('div',{class:'version-compare-controls'},fieldGroup('版本 A',left),fieldGroup('版本 B',right),
+      perform('compare-selected-versions','对比所选版本',()=>compare(left.value,right.value))),result);
+}
+
+function fieldGroup(label,input) {return el('label',{},label,input);}
+
+async function sampleScreen(project,issue,stamp) {
+  const scope=await request('/api/projects/'+project.id+'/catalog/assets?q='+issue);
+  if(!scope.rows.some(row=>row.id===issue)) throw Error('样本不属于当前项目');
+  const sample=await request('/api/issues/'+issue),last=sample.samples.at(-1);
+  if(stamp!==rendering) return;
+  view.replaceChildren(link('返回项目数据',projectUrl(project,'#assets')),moduleHeading(sample.evidence.title,'原始资料与已提交的样本版本，按授权查看。'),
+    el('div',{class:'task-layout'},card('原图与来源',el('img',{class:'task-image',src:'/api/issues/'+issue+'/image',alt:'原始图片'}),
+      para('来源：'+sample.evidence.source),para('许可：'+sample.evidence.license)),card('当前内容',
+      table(['项目','内容'],[['模型原答',sample.evidence.observed_output],['认可事实',sample.evidence.accepted_fact],['事实依据',sample.evidence.fact_basis],
+        ['当前提交版本',last?'V'+last.version:'尚未提交']]))),card('版本历史',versionHistory(project,issue)));
+}
+
+function releaseScreen(project,key) {
+  const meta=el('div',{class:'release-meta'});
+  view.replaceChildren(link('返回交付记录',projectUrl(project,project.roles.includes('operations')?'#delivery':'#deliveries')),
+    moduleHeading('交付清单','以下成员及版本来自发布时冻结的清单。'),meta,
+    summaryPage(project,'/api/projects/'+project.id+'/releases/'+key,{search:false,headers:['样本','冻结版本','图片哈希'],className:'release-members',
+      cells:row=>[row.title,'V'+row.version,el('code',{},row.sha256.slice(0,16)+'…')],
+      onPage:result=>meta.replaceChildren(para(result.title),hint('交付编号：'+result.id),hint('冻结清单 SHA-256：'+result.sha256),
+        link('下载冻结数据包','/api/iterations/'+result.batch_id+'/zip'))}));
+}
+
+async function standardsView(project) {
+  const guidelines=await request('/api/projects/'+project.id+'/guidelines');
+  return [moduleHeading('项目规范','查看本任务适用的生产要求与验收条件；当前展示已保存的批次要求。'),
+    hint('共通原则：依据原图与已核实事实制作；证据不足或要求冲突时交回负责人确认。'),
+    compactTable(['批次','状态','要求'],guidelines.map(row=>[row.title,row.approved_at?'已批准':'草稿',
+      el('details',{},el('summary',{},'查看要求'),...['objective','vary','preserve','stop_condition'].map(key=>
+        el('p',{},el('strong',{},briefLabels[key]+'：'),row.plan[key] || '未填写')))]),'guidelines-table')];
 }
 
 function overview(project,data,status) {
-  const tiles=SampleCraftShell.entries(project,{admin:false}).filter(entry=>
-    !["overview","manage","members","accounts","ai-space","model-config","assets","standards","versions"].includes(entry.key));
-  const labels={triage:"导入材料，核对事实和处理去向",planning:"确认要求，安排标注与独立质检",delivery:"核对完成情况，冻结并交付",
-    annotation:"接收并查看全部标注任务",editor:"继续正在制作的样本",rework:"按审核意见局部修改",
-    "qa-tasks":"查看审核任务及提交进度",inspection:"处理已提交的样本", "revision-review":"跟进返工与重新提交",
-    receive:"接收需要评价的交付",protocols:"先登记用途与验收条件",effects:"比较结果并记录决定"};
-  const batchCounts={triage:status.filter(row=>["import","diagnosis"].includes(row.step)).length,
-    planning:status.filter(row=>["plan","quality"].includes(row.step)).length,delivery:status.length};
-  const countLabels={triage:" 个批次待导入或核对",planning:" 个批次待确认或跟进",delivery:" 个批次可查看交付进度"};
-  const modules=el("div",{class:"module-grid"},...tiles.map(entry=>el("a",{class:"module-tile",href:projectUrl(project,"#"+entry.key)},
-    el("strong",{},entry.label),el("span",{},labels[entry.key]),
-    entry.key in batchCounts ? el("span",{},batchCounts[entry.key]+countLabels[entry.key]) : null)));
-  const batchList=status.length ? el("ul",{class:"team-queue"},...status.map(row=>el("li",{},
-    project.roles.includes("operations") ? el("a",{href:operationsUrl(project)+"#/iteration/"+row.id},row.title) : el("span",{},row.title),
-    el("span",{class:"tag"},row.label)))) : hint("暂无关联批次");
-  const queues=[['待我处理','action'],['退回或阻塞','blocked'],['等待他人','waiting'],['最近完成','done']];
-  const counts=el('div',{class:'queue-counts'},...queues.map(([label,state])=>
-    el('div',{},el('span',{},label),el('strong',{},String(data.filter(task=>SampleCraftShell.queueState(task)===state).length)))));
-  return [moduleHeading("工作总览","先查看待办，再进入具体任务处理。"),counts,
-    taskCards(project,data,'尚无分配的任务，请从岗位模块开始或等待负责人安排。','overview'),
-    el('details',{class:'overview-more'},el('summary',{},'岗位入口与关联批次'),modules,card('关联批次',batchList))];
+  const isOps=project.roles.includes('operations');
+  const key=project.roles.includes('production')?'annotation':project.roles.includes('qa')?'qa-tasks':'evaluation';
+  const own=data.filter(task=>key==='annotation'?task.kind==='sample' && task.grants.execute:
+    key==='qa-tasks'?task.kind==='sample' && task.grants.review:task.kind==='evaluation' && task.grants.execute);
+  const groups=isOps?[['triage','待核材料'],['planning','生产跟进'],['delivery','交付记录']]:SampleCraftShell.workGroups(key);
+  const rowsFor=group=>isOps?status.filter(row=>group==='triage'?['import','diagnosis'].includes(row.step):
+    group==='planning'?['plan','quality'].includes(row.step):row.step==='delivery'):
+    own.filter(task=>SampleCraftShell.taskBucket(task)===group);
+  const homeKey=['home-choice',listOwner,project.id,key].join(':');
+  const selected=listStates.get(homeKey) || {group:groups.find(([group])=>rowsFor(group).length)?.[0] || groups[0][0]};
+  listStates.set(homeKey,selected);
+  const choices=el('div',{class:'queue-counts selectable-counts'}),outlet=el('div',{class:'home-tasks'});
+  const title=moduleHeading('工作总览','选择待办入口，先处理需要你行动的工作。');
+  const root=el('div',{class:'home-workspace'},choices,outlet);
+  function draw() {
+    choices.replaceChildren(...groups.map(([group,label])=>{
+      const button=btn('');button.className='queue-choice';button.dataset.homeQueue=group;
+      button.setAttribute('aria-pressed',String(selected.group===group));
+      button.append(el('span',{},label),el('strong',{},String(rowsFor(group).length)),el('small',{},'查看并继续处理 →'));
+      button.onclick=()=>{selected.group=group;draw();};return button;
+    }));
+    const group=selected.group,rows=rowsFor(group),label=groups.find(([id])=>id===group)?.[1] || '';
+    const target=isOps?group:key;
+    const href=isOps?projectUrl(project,'#'+target):projectUrl(project,'&queue='+group+'#'+target);
+    const heading=el('div',{class:'home-list-heading'},el('h2',{},label+' · '+rows.length+' 项'),
+      el('a',{href,class:'view-all-tasks'},'查看完整列表 →'));
+    const list=isOps?recordList(project,'home-'+group,rows.slice(0,5).map(row=>({
+      id:row.id,title:row.title,subtitle:row.total+' 条记录',batch:row.pending+' 组待分流',batchId:'all',
+      status:row.step,statusLabel:row.label,updated:row.created_at,href:operationsUrl(project)+'#/iteration/'+row.id+'/'+row.step,
+      action:'继续处理'})),{first:'批次',second:'待核事项',compact:true,empty:'当前没有此类事项。'}):
+      taskCards(project,rows.slice(0,5),'当前没有此类任务。','home-'+group,{compact:true,defaultStatus:''});
+    outlet.replaceChildren(heading,list);
+    if(rows.length>5) outlet.append(hint('首页展示前 5 项，完整列表保留搜索、分页和历史查询。'));
+  }
+  draw();
+  const attention=own.filter(task=>SampleCraftShell.taskBucket(task)==='attention').length;
+  return [title,root,!isOps && attention?el('a',{class:'attention-link',href:projectUrl(project,'&queue=attention#'+key)},
+    attention+' 项任务需要协调，查看阻塞或拒绝原因 →'):null].filter(Boolean);
 }
 
 async function manage(project,user,key="manage") {
@@ -639,16 +707,21 @@ async function render() {
   const user = session.user;
   listOwner=user.id;
   const current=moduleKey();
-  SampleCraftShell.mount(session,projects,project,current);
+  SampleCraftShell.mount(session,projects,project,current.startsWith('sample/')?'assets':current.startsWith('release/')?
+    (project?.roles.includes('operations')?'delivery':'deliveries'):current);
   const permitted=['profile','account-settings'].includes(current) || SampleCraftShell.entries(project,user).some(entry=>entry.key===current);
   const task = /^#task\/([a-f0-9]{32})$/.exec(location.hash);
   if (task && project) {
     const data = await request("/api/tasks/"+task[1]);
     if (data.project_id !== project.id) throw Error("请先选择任务所属项目");
-    const members = data.grants.manage ? await request("/api/projects/"+project.id+"/workers") : [];
-    if (stamp === rendering) taskScreen(data,project,members);
+    const [members,siblings] = await Promise.all([data.grants.manage ? request("/api/projects/"+project.id+"/workers") : [],
+      request('/api/projects/'+project.id+'/tasks')]);
+    if (stamp === rendering) taskScreen(data,project,members,siblings);
     return;
   }
+  const sample=/^#sample\/([a-f0-9]{32})$/.exec(location.hash),release=/^#release\/([a-f0-9]{32})$/.exec(location.hash);
+  if(sample && project?.roles.includes('operations')) {await sampleScreen(project,sample[1],stamp);return;}
+  if(release && project && project.roles.some(role=>['operations','model'].includes(role))) {releaseScreen(project,release[1]);return;}
   if (!permitted) {
     view.replaceChildren(moduleHeading("无法访问","当前工作身份没有此功能权限。"),link("返回工作总览",projectUrl(project,"#overview")));
     return;
@@ -696,11 +769,18 @@ async function render() {
         hint('管理权限不会自动开放业务资料。')));
     return;
   }
+  if(current==='assets' || current==='deliveries') {
+    view.replaceChildren(moduleHeading(current==='assets'?'项目数据':'交付数据',current==='assets'?
+      '管理原图、来源、处理进度和交付引用；打开样本后查看内容与版本。':'只展示获准接收的冻结交付，查看清单和固定版本。'),
+      catalogView(project,current));return;
+  }
+  if(current==='standards') {
+    const contents=await standardsView(project);if(stamp===rendering) view.replaceChildren(...contents);return;
+  }
   const [data,status] = await Promise.all([request("/api/projects/"+project.id+"/tasks"),request("/api/projects/"+project.id+"/status")]);
   if (stamp !== rendering) return;
   let contents;
   if (["triage","planning","delivery"].includes(current)) contents=await operationsModule(current,project,status);
-  else if (["assets","standards","versions"].includes(current)) contents=await resourceModule(current,project,data,status);
   else if (current==="overview") contents=overview(project,data,status);
   else contents=await taskModule(current,project,data);
   if (stamp===rendering) view.replaceChildren(...contents);

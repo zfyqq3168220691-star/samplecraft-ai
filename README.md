@@ -4,9 +4,12 @@
 
 产品与代码审阅从 [项目交接](docs/HANDOFF.md) 开始。实测记录和待验证的设计都在其中给出入口。
 
-任务列表改版已落地：统一表格、状态与批次筛选、搜索、分页、右侧只读预览和返回恢复。工作总览默认优先待办，手机可直接看到状态与操作。 [改版范围及实际截图](docs/TASK_LIST_REDESIGN.md) · [本轮验收](docs/TASK_LIST_VERIFICATION.json)
+岗位工作流改版已完成：首页可选待办卡片、三类常用任务筛选、编辑/返工与审核/复审归入任务详情；项目数据和交付记录后端分页，样本内查看版本表及字段对比。80 项 Python、原 6 类 Edge 加列表/岗位改版场景通过，4 种业务身份共 21 次菜单访问。新版体验端口 **8048**，原账号及数据保留。 [改版范围](docs/ROLE_WORKFLOW_RESTRUCTURE.md) · [实际验收](docs/ROLE_WORKFLOW_VERIFICATION.json)
 
-最新阶段补齐完整合成体验数据、平台/项目管理与业务身份分离、私人草稿与左下角账号中心，并准备 Assistant/Copilot 的统一知识权限。 [体验数据与六账号](docs/DEMO_DATA.md) · [权限矩阵和迁移](docs/ACCESS_CONTROL.md) · [AI 工作空间准备](docs/AI_KNOWLEDGE_ARCHITECTURE.md)
+
+前轮任务列表改版：统一表格、状态与批次筛选、搜索、分页、右侧只读预览和返回恢复。工作总览默认优先待办，手机可直接看到状态与操作。 [改版范围及实际截图](docs/TASK_LIST_REDESIGN.md) · [本轮验收](docs/TASK_LIST_VERIFICATION.json)
+
+此前阶段补齐完整合成体验数据、平台/项目管理与业务身份分离、私人草稿与左下角账号中心，并准备 Assistant/Copilot 的统一知识权限。 [体验数据与六账号](docs/DEMO_DATA.md) · [权限矩阵和迁移](docs/ACCESS_CONTROL.md) · [AI 工作空间准备](docs/AI_KNOWLEDGE_ARCHITECTURE.md)
 
 岗位如何分工和交接，见 [四岗位业务逻辑图与竞品借鉴](docs/ROLE_WORKFLOW.md)。
 
@@ -17,10 +20,10 @@ S2.3 的人工验收从 [集中验收清单](docs/NEXT_MANUAL_ACCEPTANCE.md) 开
 ```powershell
 Set-Location D:/axm2/samplecraft-ai
 python -B -X utf8 -m samplecraft.admin --db .local/experience-demo/workspace.sqlite3 experience --confirm SYNTHETIC_DEMO
-python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8047
+python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8048
 ```
 
-`experience` 初次创建独立体验库并一次性输出六个测试账号和随机密码，口令请留在本机。打开 [岗位工作台](http://127.0.0.1:8047/)，用 `demo-operations` 登录即可看到预置的 20 条合成材料和不同阶段任务。四个业务账号仍为 demo-operations、demo-production、demo-qa、demo-model；管理另用 demo-project_admin 和 demo-platform_admin。左下角账号菜单支持个人资料与退出切换。 [体验与恢复](docs/DEMO_DATA.md)
+`experience` 初次创建独立体验库并一次性输出六个测试账号和随机密码，口令请留在本机。打开 [岗位工作台](http://127.0.0.1:8048/)，用 `demo-operations` 登录即可看到预置的 20 条合成材料和不同阶段任务。四个业务账号仍为 demo-operations、demo-production、demo-qa、demo-model；管理另用 demo-project_admin 和 demo-platform_admin。左下角账号菜单支持个人资料与退出切换。 [体验与恢复](docs/DEMO_DATA.md)
 
 独立正式本机库使用 `python -B -X utf8 -m samplecraft.admin --db .local/team/workspace.sqlite3 init --username 管理员用户名`。用户名使用字母或数字开头的英文标识，密码由终端安全读取。默认 `python -B -X utf8 -m samplecraft.start` 启动该库。旧数据库的保全、回退与导入见 [迁移说明](docs/COLLABORATION.md#数据库迁移与回退)。
 

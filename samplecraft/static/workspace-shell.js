@@ -3,16 +3,16 @@
 window.SampleCraftShell = (() => {
   const roleNames = {operations:"数据运营负责人", production:"数据标注专员", qa:"数据质检专员", model:"模型评测人员"};
   const modules = {
-    operations:[["triage","坏例分流"],["planning","生产派工"],["delivery","批次交付"]],
-    production:[["annotation","标注任务"],["editor","样本编辑"],["rework","返工处理"]],
-    qa:[["qa-tasks","质检任务"],["inspection","质量审核"],["revision-review","退回复审"]],
-    model:[["receive","交付接收"],["protocols","评价协议"],["effects","效果对比"]],
+    operations:[["triage","坏例分流"],["planning","生产管理"],["delivery","交付管理"],["assets","项目数据"]],
+    production:[["annotation","标注任务"]],
+    qa:[["qa-tasks","质检任务"]],
+    model:[["evaluation","评测任务"],["deliveries","交付数据"]],
   };
-  const shared = [["assets","数据资产"],["standards","标注规范"],["versions","版本记录"]];
+  const shared = [["standards","项目规范"]];
   function entries(project, user) {
     const result = [{key:"overview",label:"工作总览",section:"岗位工作"}];
     for (const role of project?.roles || []) for (const [key,label] of modules[role] || []) {
-      result.push({key,label,section:roleNames[role]});
+      if(!result.some(item=>item.key===key)) result.push({key,label,section:roleNames[role]});
     }
     if (project?.roles.length) result.push(...shared.map(([key,label])=>({key,label,section:"共享资料"})));
     result.push({key:"ai-space",label:"AI空间",section:"SampleCraft AI"});
@@ -107,7 +107,7 @@ window.SampleCraftShell = (() => {
   function taskAction(task) {
     if(task.blocked) return '查看阻塞';
     if(task.grants.execute) {
-      if(task.state==='PENDING') return '领取任务';
+      if(task.state==='PENDING') return '接收任务';
       if(task.state==='REWORK') return '继续修改';
       if(['ACCEPTED','IN_PROGRESS'].includes(task.state)) return task.kind==='evaluation' ? '继续评价' : '继续标注';
     }
@@ -117,6 +117,27 @@ window.SampleCraftShell = (() => {
       if(task.state==='APPROVED') return '完成质检';
     }
     return '查看详情';
+  }
+  const canonicalModule = key => ({editor:'annotation',rework:'annotation',inspection:'qa-tasks',
+    'revision-review':'qa-tasks',receive:'evaluation',protocols:'evaluation',effects:'evaluation',versions:'deliveries'})[key] || key;
+  function taskBucket(task) {
+    if(task.blocked || task.state==='DECLINED') return 'attention';
+    if(task.state==='COMPLETED') return 'done';
+    if(task.grants.execute) {
+      if(task.state==='REWORK') return 'returned';
+      if(['PENDING','ACCEPTED','IN_PROGRESS'].includes(task.state)) return 'todo';
+      return 'submitted';
+    }
+    if(task.grants.review) {
+      if(['SUBMITTED','QA_REVIEW'].includes(task.state)) return task.has_rework ? 'recheck' : 'todo';
+      if(task.state==='APPROVED') return 'todo';
+    }
+    return 'waiting';
+  }
+  function workGroups(key) {
+    if(key==='qa-tasks') return [['todo','待审核'],['recheck','待复审'],['done','已处理']];
+    if(key==='evaluation') return [['todo','待评测'],['done','已完成']];
+    return [['todo','待处理'],['returned','待返工'],['submitted','已提交']];
   }
   function selectRows(rows, state) {
     const query=(state.search || '').trim().toLocaleLowerCase();
@@ -131,5 +152,5 @@ window.SampleCraftShell = (() => {
     const page=Math.min(Math.max(1,Number(state.page)||1),pages);
     return {total:filtered.length,page,pages,size,rows:filtered.slice((page-1)*size,page*size)};
   }
-  return {roleNames, modules, entries, home, queueState, mount,taskStatus,taskTitle,taskAction,selectRows};
+  return {roleNames, modules, entries, home, queueState, mount,taskStatus,taskTitle,taskAction,selectRows,canonicalModule,taskBucket,workGroups};
 })();

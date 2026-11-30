@@ -6,7 +6,7 @@ const context={window:{}};
 vm.runInNewContext(readFileSync("samplecraft/static/workspace-shell.js","utf8"),context);
 const shell=context.window.SampleCraftShell;
 const keys=roles=>Array.from(shell.entries({id:"test",roles},{admin:false}),row=>row.key);
-const common=["overview","assets","standards","versions"];
+const common=["overview","standards"];
 for (const role of ["operations","production","qa","model"]) {
   const actual=keys([role]);
   assert.equal(new Set(actual).size,actual.length);
@@ -17,7 +17,13 @@ for (const role of ["operations","production","qa","model"]) {
   for (const item of shell.entries({roles:[role]},{admin:false})) assert.equal(item.label.length,4,item.label);
 }
 const combined=keys(["production","qa"]);
-assert(combined.includes("annotation") && combined.includes("inspection"));
+assert(combined.includes("annotation") && combined.includes("qa-tasks"));
+assert(!combined.includes('editor') && !combined.includes('rework') && !combined.includes('versions'));
+assert(!keys(['production']).includes('assets'));
+assert(keys(['operations']).includes('assets'));
+assert(keys(['model']).includes('deliveries'));
+assert.equal(shell.canonicalModule('rework'),'annotation');
+assert.equal(shell.canonicalModule('inspection'),'qa-tasks');
 assert(!combined.includes("triage") && !combined.includes("manage"));
 assert.deepEqual(Array.from(shell.entries(null,{admin:true}),x=>x.key),["overview","ai-space","accounts"]);
 assert(!keys(['operations']).includes('members'));

@@ -4,10 +4,13 @@
 
 ## 当前状态
 
-- 用户批准列表示意图后的界面改版已实现：统一任务/批次表格、搜索筛选分页、授权只读预览与返回恢复，总览优先待办，手机直接显示状态和动作；数据资产长资料折叠。76 项 Python、原 6 类 Edge 加新增列表场景通过，真实推理 0。预览端口改为 **8047**，同一体验库和六账号；旧 8046 服务保留。 [范围和实际截图](docs/TASK_LIST_REDESIGN.md) · [验证](docs/TASK_LIST_VERIFICATION.json)。原复杂批次内表单、完整资产列表切换及真实用户体验仍待后续。
+- 岗位工作流改版已完成：首页可选待办卡片、三类常用任务筛选、编辑/返工与审核/复审归入任务详情；项目数据和交付记录后端分页，样本内查看版本表及字段对比。80 项 Python、原 6 类 Edge 加列表/岗位改版场景通过，4 种业务身份共 21 次菜单访问。新版体验端口 **8048**，原账号及数据保留。 [改版范围](docs/ROLE_WORKFLOW_RESTRUCTURE.md) · [实际验收](docs/ROLE_WORKFLOW_VERIFICATION.json) 仅工程改版；真实dev0/12、holdout0/4、S3 BLOCKED、S4/S5 NOT_RUN、真实模型请求0。
+
+
+- 前轮列表示意图改版已实现：统一任务/批次表格、搜索筛选分页、授权只读预览与返回恢复，总览优先待办，手机直接显示状态和动作；数据资产长资料折叠。76 项 Python、原 6 类 Edge 加新增列表场景通过，真实推理 0。预览端口改为 **8047**，同一体验库和六账号；旧 8046 服务保留。 [范围和实际截图](docs/TASK_LIST_REDESIGN.md) · [验证](docs/TASK_LIST_VERIFICATION.json)。原复杂批次内表单、完整资产列表切换及真实用户体验仍待后续。
 
 - 最新阶段完成完整合成体验、统一授权和账号中心。平台管理员、独立项目管理员、四业务身份分离；运营不能管理成员，私人对话/草稿默认 owner 可见，质检盲审去除结构化制作人标识。迁移到 v5 前备份，旧项目仅创建者初始管理，原成员保留。 [权限](docs/ACCESS_CONTROL.md)
-- 新体验库 `.local/experience-demo/workspace.sqlite3` 有 6 账号、5 批次、20 图文、18 任务、3 交付、2 评价；恢复只新建轮次，旧用户数据不删除。当前预览 **8047**，四业务密码沿用旧说明，新管理凭据见忽略文件 `.local/experience-demo/test-accounts.txt`。此前停止旧服务的命令被自动审批拒绝（blocked by policy），旧服务保留，不作为本轮验收入口。六账号实际登录退出验证通过。 [体验指南](docs/DEMO_DATA.md)
+- 新体验库 `.local/experience-demo/workspace.sqlite3` 有 6 账号、5 批次、20 图文、18 任务、3 交付、2 评价；恢复只新建轮次，旧用户数据不删除。当前预览 **8048**，四业务密码沿用旧说明，新管理凭据见忽略文件 `.local/experience-demo/test-accounts.txt`。此前停止旧服务的命令被自动审批拒绝（blocked by policy），旧服务保留，不作为本轮验收入口。前轮六账号实际登录退出验证通过；本轮8048已核对HTTP200及team.js哈希与磁盘一致。 [体验指南](docs/DEMO_DATA.md)
 - 最终实跑 74 项 Python、6 类 Edge 场景、33 次业务菜单访问，原流程与实验门禁保留。 [验收](docs/BUSINESS_ACCESS_VERIFICATION.json) · [审计](docs/BUSINESS_ACCESS_AUDIT.md)
 - Assistant/Copilot、平台/项目双层知识及私有对话已确认架构；本轮只有资源契约、受控文本查询、对话存储与只读工具接口，无完整聊天 UI、真实推理或向量 RAG。 [后续边界](docs/AI_KNOWLEDGE_ARCHITECTURE.md)。真实数据和 S3–S5 状态未变，调用预算仍无新授权。
 

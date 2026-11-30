@@ -26,4 +26,12 @@ assert.equal(lists.taskAction({...task,state:'SUBMITTED',grants:{review:true}}),
 assert.equal(lists.taskStatus({...task,blocked:'缺少证据'}),'BLOCKED');
 assert.equal(lists.taskAction({...task,blocked:'缺少证据'}),'查看阻塞');
 assert.notEqual(lists.taskTitle({...task,task_title:null}),lists.taskTitle({...task,id:'abcdefghmore',task_title:null}));
+assert.equal(lists.taskBucket(task),'returned');
+assert.equal(lists.taskBucket({...task,state:'IN_PROGRESS'}),'todo');
+assert.equal(lists.taskBucket({...task,state:'SUBMITTED'}),'submitted');
+assert.equal(lists.taskBucket({...task,grants:{review:true}}),'waiting');
+assert.equal(lists.taskBucket({...task,state:'SUBMITTED',grants:{review:true},has_rework:1}),'recheck');
+assert.equal(lists.taskBucket({...task,state:'SUBMITTED',grants:{review:true},has_rework:0}),'todo');
+assert.equal(lists.taskBucket({...task,blocked:'缺规范'}),'attention');
+assert.equal(lists.workGroups('annotation').length,3);
 console.log('PASS: 24 rows, search, combined filters, pagination, empty negative control, immutable inputs, role-specific actions');
