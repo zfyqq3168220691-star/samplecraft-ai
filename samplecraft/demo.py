@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from .core import Workspace
+from .core import Workspace, digest
 
 
 EVIDENCE = {
@@ -48,11 +48,38 @@ def draw_image(path):
     image.save(path)
 
 
+def evaluation_fixtures(directory):
+    cases = []
+    for index, (key, direction) in enumerate((("A", "left"), ("B", "right"))):
+        image = Image.new("RGB", (240, 200), "#ede7da")
+        draw = ImageDraw.Draw(image)
+        x1, x2 = (45, 185) if index == 0 else (185, 45)
+        draw.ellipse((x1-16, 60, x1+16, 98), fill="#ea553c")
+        draw.rectangle((x2-22, 120, x2+22, 152), fill="#2c3e7d")
+        draw.text((10, 174), "SYNTHETIC TEST ONLY", fill="#2c3e7d")
+        asset = directory / f"holdout-{key}.png"
+        image.save(asset)
+        cases.append({"id": key, "label": direction, "family": f"synthetic-evaluation-{key}",
+                      "asset_sha256": digest(asset.read_bytes())})
+    suite = {"mode": "synthetic", "cases": cases}
+    predictions = {"mode": "synthetic_demo", "baseline_config": "base", "candidate_config": "candidate",
+                   "baseline": {"A": "right", "B": "right"}, "candidate": {"A": "left", "B": "right"}}
+    (directory / "suite.json").write_text(json.dumps(suite), encoding="utf-8")
+    (directory / "predictions.json").write_text(json.dumps(predictions), encoding="utf-8")
+    (directory / "batch-predictions.json").write_text(json.dumps(predictions | {"mode": "synthetic"}), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="新目录，用于保存一次演示")
+    parser.add_argument("--evaluation-fixtures", action="store_true", help="仅生成独立合成评价资料")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
+    if args.evaluation_fixtures:
+        evaluation_fixtures(args.output)
+        print(json.dumps({"output": str(args.output.resolve()), "mode": "SYNTHETIC_DEMO", "model_calls": 0,
+                          "dataset_sha256": digest((args.output / "suite.json").read_bytes())}, ensure_ascii=False))
+        return
     image = args.output / "source.png"
     draw_image(image)
     workspace = Workspace(args.output / "workspace.sqlite3")

@@ -11,6 +11,7 @@ const brief = {
   objective:"本批次要解决的问题", vary:"需要覆盖的变化", preserve:"必须保留的事实", stop_condition:"验收或停止条件",
 };
 const storagePrefix = "samplecraft-batch:";
+const teamProject = location.pathname === "/operations" ? new URLSearchParams(location.search).get("project") : null;
 let navigation = 0;
 
 function node(tag, attrs = {}, ...children) {
@@ -34,13 +35,7 @@ function report(error) {
 }
 
 async function request(path, value) {
-  const response = await fetch(path, value === undefined ? {} : {
-    method:"POST", headers:{"Content-Type":"application/json", "X-SampleCraft":"1"},
-    body:JSON.stringify(value),
-  });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error || "操作未完成，请重试");
-  return data;
+  return SampleCraftSession.send(path,value);
 }
 
 const url = (id, step) => "#/iteration/" + id + (step ? "/" + step : "");
@@ -88,6 +83,10 @@ function renderNav(batch, current) {
   document.querySelector("#open-single-workspace").href = batch ?
     "/single?back=" + encodeURIComponent(url(batch.id, current)) : "/single";
   nav.replaceChildren(node("a", {href:"#home", class:!current ? "selected" : ""}, "今天的工作"));
+  if (teamProject) {
+    document.querySelector("#open-single-workspace").href = "/single?project=" + encodeURIComponent(teamProject);
+    nav.append(node("a",{href:"/?project="+encodeURIComponent(teamProject)},"岗位工作台"));
+  }
   if (!batch) return;
   nav.append(node("div", {class:"nav-label"}, "当前迭代"));
   for (const [key, label] of Object.entries(steps)) {
@@ -217,6 +216,7 @@ function itemEvidence(batch, item, group) {
   const title = e.title + " · " + item.source_key;
   const parts = [node("div", {class:"evidence"},
     node("img", {src:"/api/issues/" + item.issue_id + "/image", alt:e.title, loading:"lazy"}), pairs)];
+  if (teamProject) parts.push(SampleCraftSession.proposal("/api/issues/" + item.issue_id + "/ai-proposal", true));
   if (item.corrected_fact) {
     parts.push(node("p", {}, "更正后 ", node("strong", {}, item.corrected_fact)), hint(item.correction_basis));
   } else if (group.disposition === "CORRECT") {
@@ -345,11 +345,11 @@ function planPanel(batch) {
     await request(endpoint(batch.id,"plan"),plan);
     await render();
   });
-  const approveForm = batch.plan ? form("approve-plan", [
+  const approveForm = batch.plan ? form("approve-plan", teamProject ? [hint("审核人由当前登录账号记录。")]: [
     input("actor", "批准人", {value:load("operator") || ""}),
   ], "批准已保存的计划并开始制作", async (data) => {
     await request(endpoint(batch.id,"approve"), Object.fromEntries(data));
-    remember("operator", data.get("actor"));
+    if (!teamProject) remember("operator", data.get("actor"));
     location.hash = url(batch.id,"quality");
   }) : null;
   if (approveForm) draft.addEventListener("input", () => {
@@ -371,6 +371,15 @@ function qualityPanel(batch) {
   const r = batch.readiness;
   const rows = batch.items.filter((item) => Object.hasOwn(batch.plan.coverage,item.group_name));
   const last = load("sample:" + batch.id);
+  if (teamProject) {
+    const cards = rows.map((item) => {
+      const task = batch.tasks.find((entry) => entry.issue_id === item.issue_id);
+      return card(item.evidence.title, task ? link("查看 " + task.state, "/?project=" + teamProject + "#task/" + task.id)
+        : assignment(batch, "sample", item.issue_id));
+    });
+    return node("div",{class:"stack"},card("制作与质检", hint(r.approved + " / " + r.total + " 样本已通过"),
+      link("检查版本并交付",url(batch.id,"delivery"),true)), ...cards);
+  }
   const next = rows.find((item) => item.issue_id === last && item.review_decision !== "APPROVE") ||
     rows.find((item) => item.review_decision !== "APPROVE");
   const editor = (item) => "/single#" + item.issue_id;
@@ -385,9 +394,30 @@ function qualityPanel(batch) {
     r.ready ? null : link("查看发布条件", url(batch.id,"delivery")));
 }
 
+function assignment(batch, kind, issueId) {
+  const available = (role, key) => node("label", {}, role === "qa" ? "质检人" : "接收人",
+    node("select",{name:key,required:""},node("option",{value:""},"选择账号"),
+      ...batch.members.filter((m) => m.role === role && m.enabled).map(
+        (m) => node("option",{value:m.id},m.username))));
+  return form("assign-" + (issueId || "evaluation"), [
+    available(kind === "sample" ? "production" : "model", "assignee"),
+    kind === "sample" ? available("qa", "reviewer") : null,
+    input("notes","交接说明"),
+  ],kind === "sample" ? "分派制作" : "移交模型评测",async (data)=>{
+    await request(endpoint(batch.id,"tasks"),{...Object.fromEntries(data),kind,issue_id:issueId || null});
+    await render();
+  });
+}
+
 function deliveryPanel(batch) {
   if (!batch.approved_at) return card("版本交付", hint("完成生产批准后可以查看验收进度。"));
   const r = batch.readiness;
+  const sampleLink = (item) => {
+    const text = item.evidence.title;
+    if (!teamProject) return node("a",{href:"/single#"+item.issue_id},text);
+    const task = batch.tasks.find((entry)=>entry.issue_id===item.issue_id);
+    return node("a",{href:task ? "/?project="+teamProject+"#task/"+task.id : url(batch.id,"quality")},text);
+  };
   const content = [
     node("ul",{class:"coverage"},...r.coverage.map((row) =>
       node("li",{},node("strong",{},row.group),tag(row.approved + " / " + row.minimum + " 张独立图片",
@@ -400,12 +430,17 @@ function deliveryPanel(batch) {
   if (approved.length) content.push(node("details", {class:"version-members"},
     node("summary", {}, (batch.delivery ? "交付成员" : "待发布成员预览") + "（" + approved.length + "）"),
     node("ul", {class:"iteration-list"}, ...approved.map((item) =>
-      node("li", {}, node("div", {}, node("a",{href:"/single#"+item.issue_id},item.evidence.title),
+      node("li", {}, node("div", {}, sampleLink(item),
         hint(item.source_key + " · " + item.evidence.source)), tag("V" + item.version))))));
   if (batch.delivery) {
     content.push(hint("交付编号 " + batch.delivery.id.slice(0,8) + " · " + r.total + " 条审核通过样本"),
       link("下载批次 ZIP", endpoint(batch.id,"zip"), true,"download-batch"));
-    if (batch.handoff) content.push(node("p",{id:"handoff-note"},batch.handoff));
+    if (teamProject) {
+      const task = batch.tasks.find((entry) => entry.kind === "evaluation");
+      if (task) content.push(link("查看效果评价","/?project="+teamProject+"#task/"+task.id,true),
+        ...batch.evaluation_history.map((run)=>hint(run.experiment_id + " · " + (run.decision || "等待确认"))));
+      else content.push(assignment(batch,"evaluation"));
+    } else if (batch.handoff) content.push(node("p",{id:"handoff-note"},batch.handoff));
     else content.push(form("handoff", [input("note", "后续安排", {multiline:true,
       attrs:{placeholder:"例如：等待模型负责人确认候选配置后安排独立复测"}})],
       "登记为等待复测", async (data) => {
@@ -413,8 +448,14 @@ function deliveryPanel(batch) {
       }));
   } else if (!r.ready) {
     content.push(node("p",{id:"release-blocked"},"暂不可发布。请完成指定样本并满足覆盖要求。"),
-      node("ul",{},...r.blockers.map((item) => node("li",{},node("a",{href:"/single#"+item.issue_id},
-        batch.items.find((sample) => sample.issue_id === item.issue_id).evidence.title + " · " + item.label)))));
+      node("ul",{},...r.blockers.map((item) => node("li",{},sampleLink(
+        batch.items.find((sample) => sample.issue_id === item.issue_id))," · " + item.label))));
+  } else if (teamProject && r.corrections_pending) {
+    content.push(node("p",{id:"release-blocked"},"完成参考答案更正后才能发布。"));
+  } else if (teamProject && batch.items.some((item) =>
+      Object.hasOwn(batch.plan.coverage,item.group_name) && !batch.tasks.some((task)=>task.issue_id===item.issue_id && task.state==="COMPLETED"))) {
+    content.push(node("p",{id:"release-blocked"},"请等待所有计划样本完成独立质检任务。"),
+      link("查看制作与质检",url(batch.id,"quality")));
   } else {
     content.push(hint("发布将冻结当前成员、样本版本与素材清单。"),
       action("冻结并发布批次", "publish-batch", async () => {
@@ -440,6 +481,11 @@ async function render() {
     return;
   }
   const batch = await request(endpoint(match[1]));
+  if (teamProject) {
+    const base = "/api/projects/" + teamProject;
+    [batch.members,batch.tasks] = await Promise.all([request(base+"/members"),request(base+"/tasks")]);
+    batch.tasks = batch.tasks.filter((task) => task.iteration_id === batch.id);
+  }
   if (serial !== navigation) return;
   const current = match[2] || batch.step;
   if (!match[2]) history.replaceState(null, "", url(batch.id,current));

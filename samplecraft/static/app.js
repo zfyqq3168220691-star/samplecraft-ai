@@ -4,7 +4,8 @@ const notice = document.querySelector("#notice");
 const returnLink = document.querySelector("#return-workspace");
 const returnHash = new URLSearchParams(location.search).get("back");
 const fromIteration = /^#\/iteration\/[a-f0-9]{32}\/(import|diagnosis|plan|quality|delivery)$/.test(returnHash || "");
-const homeTarget = fromIteration ? "/" + returnHash : "/";
+const project = new URLSearchParams(location.search).get("project");
+const homeTarget = project ? "/operations?project=" + encodeURIComponent(project) : (fromIteration ? "/" + returnHash : "/");
 const labels = {
   title: "问题标题", observed_output: "模型原答", accepted_fact: "图片里的正确答案", fact_basis: "在图中哪里能看出来",
   family: "图片家族", source: "来源", license: "许可", model: "模型", run_reference: "原运行引用",
@@ -78,13 +79,7 @@ function details(data, keys) {
   return list;
 }
 async function api(path, data) {
-  const response = await fetch(path, data === undefined ? {} : {
-    method: "POST", headers: {"Content-Type":"application/json","X-SampleCraft":"1"},
-    body: JSON.stringify(data),
-  });
-  const value = await response.json();
-  if (!response.ok) throw Error(value.error || "请求失败");
-  return value;
+  return SampleCraftSession.send(path,data);
 }
 function imageEncoded(file) {
   return new Promise((resolve, reject) => {

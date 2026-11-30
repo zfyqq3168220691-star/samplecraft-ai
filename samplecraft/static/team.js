@@ -1,0 +1,325 @@
+"use strict";
+const view = document.querySelector("#team-view");
+const notice = document.querySelector("#batch-notice");
+const nav = document.querySelector("#team-nav");
+const account = document.querySelector("#account");
+const request = SampleCraftSession.send;
+const roles = {operations:"运营",production:"制作",qa:"质检",model:"模型与评测"};
+const states = {PENDING:"待接收",ACCEPTED:"已接收",IN_PROGRESS:"进行中",SUBMITTED:"已提交",
+  QA_REVIEW:"审核中",APPROVED:"已通过",REWORK:"已退回",COMPLETED:"已完成",DECLINED:"已拒绝"};
+const sampleFields = {caption:"正确描述",contrast:"反例描述",fact:"标注事实",evidence:"图中证据位置"};
+const priorities = {normal:"普通优先级",high:"高优先级"};
+let filter = "";
+let rendering = 0;
+
+function el(tag, attrs={}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name,value] of Object.entries(attrs)) if (value !== undefined) node.setAttribute(name,value);
+  node.append(...children.filter((child) => child != null));
+  return node;
+}
+const btn = (label) => el("button",{type:"button"},label);
+const link = (label, href, id) => el("a",{href,id,class:"button"},label);
+const para = (value) => el("p",{},value);
+const hint = (value) => el("p",{class:"hint"},value);
+const card = (title,...contents) => el("section",{class:"card"},el("h2",{},title),...contents);
+const showValue = (value) => value === null || value === undefined ? "未获得" : String(value);
+const methods = {manual:"A · 人工 / 模板",ordinary_vlm:"B · 普通 VLM",fixed_pipeline:"C · 固定 AI 流程"};
+const table = (headers, rows) => el("table",{class:"metric-table"},
+  el("thead",{},el("tr",{},...headers.map((x)=>el("th",{scope:"col"},x)))),
+  el("tbody",{},...rows.map((row)=>el("tr",{},...row.map((x)=>el("td",{},showValue(x)))))));
+
+function failure(error) {
+  notice.hidden = false;
+  notice.textContent = error.message || String(error);
+}
+function perform(id, label, callback) {
+  const button = btn(label);
+  button.id = id;
+  button.onclick = () => run(button,callback);
+  return button;
+}
+async function run(control, callback) {
+  notice.hidden = true;
+  control.disabled = true;
+  try { await callback(); } catch (error) { failure(error); }
+  finally { control.disabled = false; }
+}
+function field(name, label, options={}) {
+  const control = el(options.multiline ? "textarea" : "input", {name,type:options.type || "text",
+    required:options.optional ? undefined : "", autocomplete:options.type === "password" ? "current-password" : undefined});
+  if (options.type !== "file") control.value = options.value || "";
+  return el("label", {}, label, control);
+}
+function selection(name,label,choices,value) {
+  const control = el("select",{name,required:""},
+    ...choices.map(([key,label])=>el("option",{value:key},label)));
+  if (value !== undefined) control.value = value;
+  return el("label",{},label,control);
+}
+function form(id, label, fields, callback) {
+  const control = el("button",{type:"submit",class:"primary"},label);
+  const frame = el("form",{id},...fields,el("div",{},control));
+  frame.onsubmit = (event) => {
+    event.preventDefault();
+    run(control,()=>callback(Object.fromEntries(new FormData(frame))));
+  };
+  return frame;
+}
+function apply(path, payload={}) { return request(path,payload).then(render); }
+const projectUrl = (project, suffix="") => "/?project="+encodeURIComponent(project.id)+suffix;
+const operationsUrl = (project) => "/operations?project="+encodeURIComponent(project.id);
+const taskUrl = (project,task) => projectUrl(project,"#task/"+task.id);
+
+function login() {
+  account.replaceChildren(); nav.replaceChildren();
+  view.replaceChildren(el("h1",{},"登录协作工作台"),card("账号登录",form("login","登录",[
+    field("username","账号"),field("password","密码",{type:"password"}),
+  ],async(data)=>{await request("/api/login",data); await render();})));
+}
+
+function workQueues(project, tasks) {
+  const filtered = tasks.filter((task) => !filter || (filter === "operations" && task.grants.manage) ||
+    (filter === "qa" && task.grants.review) || (filter === task.role && task.grants.execute));
+  const taskList = (items) => items.length ?
+    el("ul",{class:"team-queue"},...items.map((task)=>el("li",{},
+      el("div",{},el("a",{href:taskUrl(project,task),"data-task-id":task.id},
+        task.iteration_title + " · " + (task.kind === "sample" ? "样本制作与质检" : "批次效果评价")),
+        hint(task.blocked || task.notes || task.assignee_name)),el("span",{class:"tag"},states[task.state])))) :
+    hint("暂无任务");
+  const queues = [
+    ["我的待接任务",t=> t.grants.execute && t.state==="PENDING"],
+    ["我的进行中",t=>t.grants.execute && ["ACCEPTED","IN_PROGRESS","SUBMITTED"].includes(t.state)],
+    ["待我审核",t=>t.grants.review && ["SUBMITTED","QA_REVIEW","APPROVED"].includes(t.state)],
+    ["退回与阻塞",t=>t.blocked || ["REWORK","DECLINED"].includes(t.state)],
+    ["已完成",t=>t.state==="COMPLETED"],
+  ];
+  return el("div",{class:"stack"},...queues.map(([name,accept])=>card(name,taskList(filtered.filter(accept)))),
+    project.roles.includes("operations") ? card("项目任务",taskList(filtered)) : null);
+}
+
+function recentHistory(task) {
+  return el("details",{},el("summary",{},"操作历史"),table(["时间","账号","动作","变更后"],
+    task.history.map((step)=>[step.created_at,step.username,step.action,states[step.to_state]])));
+}
+
+function sampleTask(task, base) {
+  const sample = task.sample;
+  const last = sample.samples.at(-1);
+  const review = sample.reviews.find((row)=>row.version===last?.version);
+  const submitted = last ? table(["字段","当前 V"+last.version],
+    Object.entries(sampleFields).map(([key,label])=>[label,last.payload[key]])) : null;
+  const panels = [card("原图与生产要求",el("img",{class:"task-image",src:"/api/issues/"+sample.id+"/image",alt:"原始图片"}),
+    table(["项目","内容"],[["模型原答",sample.evidence.observed_output],["确认事实",sample.evidence.accepted_fact],
+      ["证据",sample.evidence.fact_basis],...Object.entries(sample.brief || {}).map(([key,val])=>[key,showValue(val)])]))];
+  const contents = [submitted,review?.decision === "REWORK" ? hint("返工要求 · "+review.reason) : null];
+  if (task.grants.execute && task.state === "IN_PROGRESS" && !task.blocked) {
+    const fields = last ? review.fields : Object.keys(sampleFields);
+    contents.push(SampleCraftSession.proposal(base+"/ai-proposal"));
+    contents.push(form("submit-sample","提交质检",fields.map((key)=>field(key,sampleFields[key],
+      {multiline:true,value:last?.payload[key] || sample.evidence[key==="fact" ? "accepted_fact" : key==="evidence" ? "fact_basis" : ""]})),
+      (payload)=>apply(base+"/submit",{payload,base_version:last?.version})));
+  }
+  if (task.grants.review && task.state === "QA_REVIEW" && !task.blocked) {
+    contents.push(form("approve-sample","批准",[field("reason","审核理由")],
+      (data)=>apply(base+"/review",{...data,version:last.version,decision:"APPROVE",fields:[]})),
+    form("rework-sample","退回返工",[selection("scope","可修改字段",Object.entries(sampleFields)),
+      field("reason","返工理由")],data=>apply(base+"/review",
+      {reason:data.reason,version:last.version,decision:"REWORK",fields:[data.scope]})));
+  }
+  panels.push(card("样本版本",...contents));
+  return el("div",{class:"task-layout"},...panels);
+}
+
+async function importedFile(file) {
+  if (!file || file.size === 0 || file.size > 6 * 1024 * 1024) throw Error("请选择不超过 6 MB 的 JSON 报告");
+  return JSON.parse(await file.text());
+}
+
+function metrics(run) {
+  if (!run.report) return hint("等待导入报告。");
+  const tables = [];
+  if (run.kind==="target_effect") {
+    const summary = run.report.summary;
+    const resultBars = el("div",{class:"result-bars"},...[["基线",summary.baseline_correct],["候选",summary.candidate_correct]]
+      .map(([label,correct])=>el("label",{},`${label} ${correct} / ${summary.total}`,
+        el("progress",{value:correct,max:summary.total,"aria-label":`${label}正确数`}))));
+    tables.push(resultBars,table(["指标","分子","分母"],[
+      ["基线正确",summary.baseline_correct,summary.total],["候选正确",summary.candidate_correct,summary.total],
+      ["改善",summary.improvements,summary.total],["退化",summary.regressions,summary.total],
+      ["缺失预测",summary.incomplete,summary.total],
+    ]),el("details",{},el("summary",{},"逐题改善、退化和缺失"),table(["案例","基线","候选","缺失"],
+      run.report.rows.map((row)=>[row.case_id,row.baseline_ok?"正确":"错误",row.candidate_ok?"正确":"错误",row.incomplete?"是":"否"]))));
+  } else {
+    const comparison = run.report.routing_report;
+    tables.push(table(["方法","正确","分母","严重错误","缺失","无效"],Object.entries(comparison.groups).map(
+      ([key,group])=>[methods[key],group.correct,group.total,group.severe_cases,group.missing,group.invalid])));
+    for (const [key,group] of Object.entries(comparison.groups)) {
+      const quality = group.plan_quality;
+      const rows = group.rows || [];
+      tables.push(el("details",{},el("summary",{},methods[key]+" · 核验与人工工作量"),
+        quality ? para(`人工评分 ${quality.rated} / ${quality.expected_produce}。已评分均值 ${showValue(quality.rated_mean_out_of_10)} / 10。`) : null,
+        table(["分流","正确","金标准分母","预测分母"],Object.entries(group.by_disposition || {}).map(
+          ([route,x])=>[route,x.correct,x.expected,x.predicted])),
+        table(["人工指标","已知合计","已知样本","未记录样本"],Object.entries(group.human_cost || {}).map(
+          ([metric,entry])=>[metric,entry.known_sum,entry.known_cases,entry.unknown_cases])),
+        table(["严重问题","次数"],Object.entries(group.severe_flags || {})),
+        rows.length ? table(["开发题","分流结果","生产计划人工核验","得分"],rows.map(
+          (row)=>[row.case_id,row.status,row.plan_status,row.plan_score])) : null));
+    }
+  }
+  tables.push(para("原始记录 " + run.report.run_reference),hint("资源记录"),
+    el("pre",{},JSON.stringify(run.report.resources || Object.fromEntries(Object.entries(run.report.routing_report.groups)
+      .map(([key,row])=>[key,row.model_cost || "UNKNOWN"])),null,2)));
+  return el("div",{},...tables);
+}
+
+function evaluationTask(task,base) {
+  const prefix = base + "/evaluation";
+  const editable = task.grants.execute && !task.blocked && ["IN_PROGRESS","COMPLETED"].includes(task.state);
+  const setupLabels = {dataset_sha256:"冻结评测输入 SHA‑256",experiment_id:"实验编号",intervention:"干预方式",
+    baseline_config:"基线标识",candidate_config:"候选标识",model:"模型",model_version:"模型版本",prompt_version:"提示版本"};
+  const contents = [card("冻结的批次交付",para(task.delivery.id),para("清单 SHA-256 " + task.delivery.sha256),
+    para(task.delivery.members+" 个样本 · "+task.delivery.created_at),
+    link("下载批次 ZIP","/api/iterations/"+task.iteration_id+"/zip"),
+    hint(task.delivery.quality.source),
+    table(["生产质量指标","数量","分母"],[["哈希重复",task.delivery.quality.duplicate_images,task.delivery.quality.imports],
+      ["退回返工",task.delivery.quality.reworks,task.delivery.quality.review_count]]),
+    table(["覆盖范围","已通过独立图片","要求"],task.delivery.quality.coverage.map((x)=>[x.group,x.approved,x.minimum])))];
+  const create = editable ? form("create-evaluation","登记",[
+    selection("kind","评价类型",[["target_effect","目标模型效果"],["production_quality","数据生产质量"]]),
+    selection("mode","数据来源",task.delivery.synthetic ? [["synthetic","合成演示"]] :
+      [["synthetic","合成演示"],["external","外部真实记录"]]),
+    ...Object.entries(setupLabels).map(([key,label])=>field(key,label)),
+  ],data=>apply(prefix+"/create",data)) : null;
+  for (const item of task.evaluations) {
+    const evaluation_id = item.id;
+    const output = [para(item.kind === "target_effect" ? "目标模型效果" : "数据生产质量"),
+      el("p",{},"评价 ID ",el("code",{},evaluation_id)),
+      hint(item.setup.mode === "synthetic" ? "合成演示" : "外部报告"),
+      hint(item.review ? "已人工复核" : "等待人工复核"),
+      table(["配置","登记值"],Object.entries(setupLabels).map(([key,label])=>[label,item.setup[key]])),metrics(item)];
+    if (item.review) output.push(para("人工复核 · "+item.review.actor+" · "+item.review.notes));
+    if (item.decision) output.push(para("决定 "+item.decision.decision+" · "+item.decision.reason));
+    if (editable && !item.report) output.push(form("import-"+evaluation_id,"导入离线评分 JSON",[
+      field("report","结果文件",{type:"file"}),
+    ],async(data)=>apply(prefix+"/import",{report:await importedFile(data.report),evaluation_id})));
+    if (editable && item.report && !item.review) output.push(form("review-"+evaluation_id,"确认人工复核",[
+      field("notes","复核记录"),
+    ],data=>apply(prefix+"/review",{...data,evaluation_id})));
+    if (editable && item.review && !item.decision) output.push(form("decide-"+evaluation_id,"记录决定",[
+      selection("decision","结果",item.setup.mode==="external" && item.report.summary?.eligible ?
+        [["ADOPT","采纳"],["DECLINE","不采纳"],["STOP","停止"]] : [["DECLINE","不采纳"],["STOP","停止"]]),
+      field("reason","决策理由"),
+    ],data=>apply(prefix+"/decide",{...data,evaluation_id})));
+    contents.push(card(item.setup.experiment_id,...output));
+  }
+  if (create) contents.push(el("details",{class:"card",open:task.evaluations.length ? undefined : ""},
+    el("summary",{},"登记评价"),create));
+  return el("div",{class:"stack"},...contents);
+}
+
+function taskScreen(task,project,members) {
+  const base = "/api/tasks/"+task.id;
+  const selectable = (role,name) => selection(name,name==="reviewer"?"质检人":"执行人",
+      members.filter((m)=>m.enabled && m.role===role).map((m)=>[m.id,m.username]));
+  const controls = [];
+  const simple = (action,label) => perform(action,label,()=>apply(base+"/"+action));
+  if (task.blocked) {
+    controls.push(para("阻塞 · "+task.blocked));
+    if(task.grants.manage) controls.push(form("unblock","解除阻塞",[field("reason","原因")],
+      data=>apply(base+"/unblock",data)));
+  } else {
+    if (task.grants.execute && task.state === "PENDING") controls.push(simple("accept","接单"),
+      form("decline","拒绝任务",[field("reason","原因")],data=>apply(base+"/decline",data)));
+    if (task.grants.execute && ["ACCEPTED","REWORK"].includes(task.state)) controls.push(simple("start","开始执行"));
+    if (task.grants.review && task.state === "SUBMITTED") controls.push(simple("begin-review","领取质检"));
+    if (task.grants.review && task.state === "APPROVED") controls.push(simple("complete","完成质检"));
+    if (task.grants.manage && !["COMPLETED","DECLINED"].includes(task.state)) controls.push(
+      form("block","标记阻塞",[field("reason","原因")],data=>apply(base+"/block",data)));
+    if (task.grants.manage && !task.submitted_at && ["PENDING","DECLINED","ACCEPTED","IN_PROGRESS"].includes(task.state)) {
+      controls.push(form("reassign","重新分派",[selectable(task.role,"assignee"),
+        task.kind==="sample"?selectable("qa","reviewer"):null,field("reason","原因")],
+      data=>apply(base+"/reassign",data)));
+    }
+  }
+  view.replaceChildren(el("div",{class:"heading"},link("返回工作台",projectUrl(project)),
+    el("h1",{},task.kind === "sample" ? task.sample.evidence.title : "批次效果评价"),
+    para(states[task.state]+" · "+priorities[task.priority]),hint(task.notes || "无交接说明")),
+  el("div",{class:"stack"},controls.length ? card("当前可操作",...controls) : null,
+    task.kind === "sample" ? sampleTask(task,base) : evaluationTask(task,base),
+    card("任务记录",recentHistory(task))));
+}
+
+async function manage(project,user) {
+  const screens = [];
+  if (user.admin) {
+    const users = await request("/api/accounts");
+    screens.push(card("用户管理",form("new-account","创建账号",[
+      field("username","账号"),field("password","初始密码",{type:"password"}),],data=>apply("/api/accounts",data)),
+    ...users.filter((u)=>u.id!==user.id).map((u)=>perform("user-"+u.id,
+      u.username+" · "+(u.enabled?"停用":"启用"),()=>apply("/api/accounts/"+u.id+"/status",{enabled:!u.enabled}))),
+    form("new-project","新建项目",[field("name","项目名称")],async(data)=>{
+      const added=await request("/api/projects",data);location.href=projectUrl(added,"#manage");
+    })));
+  }
+  if (project?.roles.includes("operations")) {
+    const base = "/api/projects/"+project.id;
+    const [members,audit] = await Promise.all([request(base+"/members"),request(base+"/audit")]);
+    screens.push(card("成员和岗位",form("new-member","添加岗位",[
+      field("username","已创建的账号"),selection("role","岗位",Object.entries(roles)),
+    ],data=>apply(base+"/members",data)),table(["账号","岗位","状态"],
+      members.map((m)=>[m.username,roles[m.role],m.enabled?"启用":"停用"]))),
+    card("操作审计",table(["时间","账号","动作","记录 ID"],
+      audit.map((row)=>[row.created_at,row.username,row.action,row.object_id]))));
+  }
+  view.replaceChildren(el("h1",{},"项目与管理"),el("div",{class:"stack"},...screens));
+}
+
+async function render() {
+  const stamp = ++rendering;
+  const session = await SampleCraftSession.session();
+  if (!session) { login(); return; }
+  const projects = await request("/api/projects");
+  const selected = new URLSearchParams(location.search).get("project");
+  const project = projects.find((row)=>row.id===selected) || projects[0];
+  if (stamp !== rendering) return;
+  const user = session.user;
+  account.replaceChildren(para(user.username),perform("logout","退出",async()=>{await request("/api/logout",{}); location.href="/";}));
+  nav.replaceChildren(...projects.map((item)=>el("a",{href:projectUrl(item),class:item===project?"selected":""},item.name)));
+  if (project?.roles.includes("operations")) nav.append(el("a",{id:"operations",href:operationsUrl(project)},"数据运营"));
+  if (project?.roles.includes("model")) nav.append(el("a",{href:projectUrl(project,"#model-config")},"模型配置"));
+  if (user.admin || project?.roles.includes("operations")) nav.append(el("a",{href:project?projectUrl(project,"#manage"):"#manage"},"项目与管理"));
+  const task = /^#task\/([a-f0-9]{32})$/.exec(location.hash);
+  if (task && project) {
+    const data = await request("/api/tasks/"+task[1]);
+    if (data.project_id !== project.id) throw Error("请先选择任务所属项目");
+    const members = data.grants.manage ? await request("/api/projects/"+project.id+"/members") : [];
+    if (stamp === rendering) taskScreen(data,project,members);
+    return;
+  }
+  if (location.hash==="#manage") { await manage(project,user); return; }
+  if (location.hash==="#model-config" && project?.roles.includes("model")) {
+    const {configuration} = await request("/api/model-config");
+    if (stamp === rendering) view.replaceChildren(el("h1",{},"模型配置"),card("本机推理",
+      configuration ? table(["设置","当前值"],Object.entries(configuration)) : hint("当前尚无本机模型配置。"),
+      hint("由启动服务的管理员在服务端配置。本页只显示模型和预算信息。")));
+    return;
+  }
+  if (!project) {
+    if(user.admin) await manage(project,user);
+    else view.replaceChildren(el("h1",{},"工作台"),hint("等待运营为你添加项目和岗位。"));
+    return;
+  }
+  const [data,status] = await Promise.all([request("/api/projects/"+project.id+"/tasks"),request("/api/projects/"+project.id+"/status")]);
+  if (stamp !== rendering) return;
+  const selector = selection("role","岗位筛选",[["","所有已授权岗位"],...project.roles.map((role)=>[role,roles[role]])],filter);
+  selector.classList.add("role-select");
+  selector.querySelector("select").onchange = (event)=>{filter=event.target.value; render().catch(failure);};
+  view.replaceChildren(el("div",{class:"heading"},el("h1",{},"我的工作"),hint(project.name+" · "+project.roles.map((role)=>roles[role]).join(" / "))),
+    selector,el("div",{class:"two-columns"},workQueues(project,data),card("当前批次",
+      status.length ? table(["批次","状态"],status.map((r)=>[r.title,r.label])) : hint("暂无批次"))));
+}
+
+addEventListener("hashchange",()=>{notice.hidden=true;render().catch(failure);});
+render().catch(failure);

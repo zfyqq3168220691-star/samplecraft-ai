@@ -4,7 +4,7 @@ import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {spawn, execFileSync} from "node:child_process";
 import path from "node:path";
 
-const [url, directory, python, db, edgePath] = process.argv.slice(2);
+const [url, directory, python, db, edgePath, teamUrl, teamDb] = process.argv.slice(2);
 const profile = path.join(directory, "edge-profile");
 await mkdir(profile, {recursive:true});
 const browser = spawn(edgePath, ["--headless=new", "--disable-gpu", "--no-first-run",
@@ -278,13 +278,159 @@ try {
   await click("#continue-to-plan");
   await has("#save-plan");
   await screenshot("demo-recovered-plan.png");
+  const team = JSON.parse(process.env.SAMPLECRAFT_TEST_TEAM);
+  delete process.env.SAMPLECRAFT_TEST_TEAM;
+  const roster = Object.fromEntries(team.roster.map((item)=>[item.role,item]));
+  const home = teamUrl+"?project="+team.project;
+  const login = async(role) => {
+    await fill("#login [name=username]",roster[role].username);
+    await fill("#login [name=password]",roster[role].password);
+    await submit("login");
+    await shows("#account",roster[role].username);
+    await shows("h1","我的工作");
+  };
+  const logout = async()=>{
+    await click("#logout");
+    await has("#login [name=username]");
+  };
+  const teamFetch = (api)=>evaluate(`SampleCraftSession.send(${JSON.stringify(api)})`);
+  const openTask = (task)=>until(async()=>{
+    const expected = `[data-task-id="${task.id}"]`;
+    if (!await evaluate(`!!document.querySelector(${JSON.stringify(expected)})`)) return false;
+    await click(expected);
+    return true;
+  },"open task "+task.id);
+  await send("Page.navigate",{url:home});
+  await login("operations");
+  await click("#operations");
+  await click("#demo");
+  await has("#diagnose-0");
+  const teamBatchId=await evaluate("location.hash.split('/')[2]");
+  const teamBatchApi="/api/iterations/"+teamBatchId;
+  let teamBatch=await teamFetch(teamBatchApi);
+  for (const [index,group] of teamBatch.groups.entries()) {
+    const go=group.name===teamBatch.items[0].group_name ? "PRODUCE" : "REFER";
+    await fill(`#diagnose-${index} select`,go);
+    await fill(`#diagnose-${index} input`,"按原图证据分流");
+    const formStatus = await evaluate(`(()=>{const f=document.querySelector('#diagnose-${index}');return [f.checkValidity(),Array.from(new FormData(f))]})()`);
+    assert.deepEqual(formStatus,[true,[["decision",go],["reason","按原图证据分流"]]]);
+    await submit("diagnose-"+index);
+    await until(async()=> {
+      const msg=await evaluate("document.querySelector('#batch-notice:not([hidden])')?.textContent");
+      if(msg) throw Error(msg);
+      return (await teamFetch(teamBatchApi)).groups[index].disposition===go;
+    },"队列已分流 / "+index);
+  }
+  await click("a[href$='/plan']");
+  await fill("#save-plan [name=coverage-0]","2");
+  await submit("save-plan");
+  await has("#approve-plan");
+  await submit("approve-plan");
+  const issueIds=teamBatch.items.filter((item)=>item.group_name===teamBatch.items[0].group_name).map((item)=>item.issue_id);
+  const tasksApi="/api/projects/"+team.project+"/tasks";
+  for (const issue of issueIds) {
+    const form="assign-"+issue;
+    await fill(`#${form} [name=assignee]`,roster.production.id);
+    await fill(`#${form} [name=reviewer]`,roster.qa.id);
+    await fill(`#${form} [name=notes]`,"核对左右关系及原始图文");
+    await submit(form);
+    await until(async()=> (await teamFetch(tasksApi)).some(task=>task.issue_id===issue),"派工已保存");
+  }
+  const sampleTasks=await teamFetch(tasksApi);
+  await send("Page.navigate",{url:home});
+  await shows("h1","我的工作");
+  await screenshot("team-operations.png");
+  await logout();
+  await login("production");
+  assert.equal(await evaluate(`fetch('${teamBatchApi}').then(r=>r.status)`),403);
+  for(const [index, task] of sampleTasks.entries()) {
+    await openTask(task);
+    await click("#accept");
+    await click("#start");
+    await fill("#submit-sample [name=caption]",index===0 ? "方块在圆形的右侧" : "方块在圆形的左侧");
+    await fill("#submit-sample [name=contrast]","方块在圆形旁边");
+    await submit("submit-sample");
+    await shows(".heading","已提交");
+    await send("Page.navigate",{url:home});
+    await shows("h1","我的工作");
+  }
+  await logout();
+  await login("qa");
+  await openTask(sampleTasks[0]);
+  await click("#begin-review");
+  await fill("#rework-sample [name=scope]","contrast");
+  await fill("#rework-sample [name=reason]","反例需改变明确的左右关系");
+  await submit("rework-sample");
+  await shows(".heading","已退回");
+  await logout();
+  await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await login("production");
+  await openTask(sampleTasks[0]);
+  await click("#start");
+  await has("#submit-sample [name=contrast]");
+  assert.equal(await evaluate("!!document.querySelector('#submit-sample [name=caption]')"),false);
+  assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"),true);
+  await screenshot("team-rework-mobile.png");
+  await fill("#submit-sample [name=contrast]","方块在圆形左侧");
+  await submit("submit-sample");
+  await shows(".heading","已提交");
+  await logout();
+  await send("Emulation.setDeviceMetricsOverride",{width:1280,height:1050,deviceScaleFactor:1,mobile:false});
+  await login("qa");
+  for (const task of sampleTasks) {
+    await openTask(task);
+    await click("#begin-review");
+    await fill("#approve-sample [name=reason]","已人工对照原图与对照说明");
+    await submit("approve-sample");
+    await click("#complete");
+    await shows(".heading","已完成");
+    await send("Page.navigate",{url:home});
+    await shows("h1","我的工作");
+  }
+  await logout();
+  await login("operations");
+  await send("Page.navigate",{url:teamUrl+"operations?project="+team.project+"#/iteration/"+teamBatchId+"/delivery"});
+  await click("#publish-batch");
+  await has("#download-batch");
+  await fill("#assign-evaluation [name=assignee]",roster.model.id);
+  await fill("#assign-evaluation [name=notes]","请用独立合成测试集验证接收流程");
+  await submit("assign-evaluation");
+  const handoff=await until(async()=> (await teamFetch(tasksApi)).find(task=>task.kind==="evaluation"),"评测任务");
+  await send("Page.navigate",{url:home});
+  await shows("h1","我的工作");
+  await logout();
+  await login("model");
+  await openTask(handoff);
+  await click("#accept");
+  await click("#start");
+  const exampleSuite=await readFile(path.join(directory,"suite.json"));
+  const evaluationSetup={dataset_sha256:createHash("sha256").update(exampleSuite).digest("hex"),experiment_id:"Edge 合成复测",
+    intervention:"合成对照",baseline_config:"base",candidate_config:"candidate",model:"test-fixture",
+    model_version:"test-v1",prompt_version:"test-prompt-v1"};
+  for (const [name, value] of Object.entries(evaluationSetup)) await fill(`#create-evaluation [name=${name}]`,value);
+  await submit("create-evaluation");
+  const reviewRun=await until(async()=> (await teamFetch("/api/tasks/"+handoff.id)).evaluations[0],"已登记评价");
+  execFileSync(python,["-B","-X","utf8","-m","samplecraft.batch_results","--db",teamDb,
+    "--id",reviewRun.id,"--suite",path.join(directory,"suite.json"),"--predictions",path.join(directory,"batch-predictions.json"),
+    "--reference","Edge isolated fixture","--out",path.join(directory,"team-report.json")],{windowsHide:true});
+  await setFiles(`#import-${reviewRun.id} input[type=file]`,["team-report.json"]);
+  await submit("import-"+reviewRun.id);
+  await fill(`#review-${reviewRun.id} [name=notes]`,"复核两条合成输入及冻结版本");
+  await submit("review-"+reviewRun.id);
+  await fill(`#decide-${reviewRun.id} [name=reason]`,"合成结果仅用于测试");
+  await submit("decide-"+reviewRun.id);
+  await shows("#team-view","决定 DECLINE");
+  await shows(".heading","已完成");
+  await screenshot("team-evaluation.png");
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({status:"PASS", browser:"Edge", uploaded:1, reworked:1, released:1,
     offlineCompared:2, adopted:1, viewportChecks:[1280,390], batch:{imported:3, missingRetried:1,
       diagnosed:2, corrected:1, reworked:1, blockedEarlyRelease:true,draftResumed:true,
       releasedMembers:2,handoff:"等待复测",viewportChecks:[1280,390],
       recovery:{allGroupsRoutedWithoutProduction:true,changedDispositionReachedPlan:true,
-        singleWorkspaceReturn:["home","diagnosis","quality"]}}}));
+        singleWorkspaceReturn:["home","diagnosis","quality"]}},
+    collaboration:{roleAccounts:4,assignedSamples:2,scopedRework:1,directPermissionDenied:true,
+      evaluatedCases:2,decision:"DECLINE",viewportChecks:[1280,390]}}));
 } finally {
   if (ws) ws.close();
   browser.kill();

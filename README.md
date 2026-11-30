@@ -1,15 +1,20 @@
 # SampleCraft AI
 
-图文数据生产与质量迭代工作台。批次运营原型包含「今天的工作」、评测文件导入、坏例诊断、生产计划、制作与质检、版本交付。可独立打开单条样本工作台。
+面向视觉 AI 数据团队的本地协作工作台。从静态图文坏例导入、分流与派工，走到样本制作、独立质检、冻结交付及批次效果评价。
 
 产品与代码审阅从 [项目交接](docs/HANDOFF.md) 开始。实测记录和待验证的设计都在其中给出入口。
 
 ```powershell
 Set-Location D:/axm2/samplecraft-ai
-python -B -X utf8 -m samplecraft.start --db .local/batch-trial/workspace.sqlite3 --port 8043
+python -B -X utf8 -m samplecraft.admin --db .local/collab-demo/workspace.sqlite3 demo --confirm SYNTHETIC_DEMO
+python -B -X utf8 -m samplecraft.start --db .local/collab-demo/workspace.sqlite3 --port 8044
 ```
 
-打开 [批次工作台](http://127.0.0.1:8043/)，点击「体验示例」。自动测试一键运行 `python -B -X utf8 tools/test_all.py`。浏览器、API、业务和评测的验证清单见 [自动测试与人工试用](docs/TESTING.md)。
+`demo` 仅创建新库并一次性输出四个测试账号和随机密码，账号输出请留在本机。打开 [岗位工作台](http://127.0.0.1:8044/)，用 `demo-operations` 登录，选择「数据运营 → 体验示例」，开始处理三条明确标记为合成的图文记录。依次切换 `demo-production`、`demo-qa` 和 `demo-model` 体验交接。可用退出登录或不同浏览器配置文件切换身份。 [四岗位演示步骤](docs/COLLABORATION.md)
+
+独立正式本机库使用 `python -B -X utf8 -m samplecraft.admin --db .local/team/workspace.sqlite3 init --username 管理员用户名`。用户名使用字母或数字开头的英文标识，密码由终端安全读取。默认 `python -B -X utf8 -m samplecraft.start` 启动该库。旧数据库的保全、回退与导入见 [迁移说明](docs/COLLABORATION.md#数据库迁移与回退)。
+
+自动测试一键运行 `python -B -X utf8 tools/test_all.py`。 [自动测试与人工试用](docs/TESTING.md)
 
 从静态图文任务的模型失败出发，形成定向生产简报，完成制作、局部返工、审核和版本化交付。有明确提示/上下文/外部新模型等干预时，再单独复测。
 
@@ -44,8 +49,8 @@ python -X utf8 -m unittest discover -s tests -v
 
 [SVG原图](docs/diagrams/runtime-architecture.svg) · [Mermaid逻辑源](docs/diagrams/runtime-architecture.mmd)。评价另见架构说明，不再与运行服务混画。
 
-主界面从迭代单接续当前任务。预置批次使用合成静态图和人工模板。分组来自导入数据，由运营确认去向。批次交付后可登记等待复测，效果对照尚只接在单条交付页。定向生产规划为主假设，局部返工为重点体验优化。
+运营确认分流与生产计划，制作和质检处理各自的待办，模型与评测岗位在冻结交付对应的任务中登记、评分及决策。产品内使用本机配置生成结构化提案，批准、审核、交付和采纳由有权限的账号完成。 [配置与实验命令](docs/COLLABORATION.md)
 
-当前下一步是准备真实失败材料与独立评分，接入同模型对照前明确调用预算。历史Agent净增0是原方案开发题成绩，当前没有新的对照成绩。
+当前 S3 阻断于真实数据门槛和独立运行授权，真实模型推理、真实效果、S4 与 S5 均为 `NOT_RUN`。历史 Agent 净增 0 属于旧方案的六道开发题。 [A/B/C 实验工具](experiments/routing_pilot/README.md)
 
 旧目录不搬迁。工作区备份、原始实验和本机测试产物保存在本机。

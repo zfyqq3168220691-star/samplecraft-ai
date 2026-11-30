@@ -1,15 +1,15 @@
 """Local single-operator web application."""
-import argparse
 import base64
 import binascii
 import json
 import os
 import re
+import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import batches, evaluation, jobs
+from . import batches, evaluation, identity, jobs
 from .core import MAX_IMAGE_BYTES, Workspace, WorkflowError
 
 STATIC = Path(__file__).with_name("static")
@@ -21,14 +21,29 @@ class UnknownRoute(Exception):
     pass
 
 
-def server_for(workspace, port=8042):
+def server_for(workspace, port=8042, *, collaboration=False):
+    from .collab import CollaborativeAPI
+    from .admin import legacy_allowed
+
+    if not collaboration and not legacy_allowed(workspace.database.resolve()):
+        raise WorkflowError("协作数据库不能通过无登录模式启动")
+    secured = CollaborativeAPI(workspace) if collaboration else None
     class Handler(BaseHTTPRequestHandler):
+        def handle(self):
+            try:
+                super().handle()
+            except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+                # The browser can close a speculative connection on navigation.
+                pass
+
         def send(self, status, content, content_type, **headers):
             self.send_response(status)
             self.send_header("Content-Length", str(len(content)))
             self.send_header("Content-Type", content_type)
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            for key, value in getattr(self, "extra_headers", {}).items():
+                self.send_header(key, value)
             self.send_header("Content-Security-Policy",
                              "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'")
             for key, value in headers.items():
@@ -43,9 +58,21 @@ def server_for(workspace, port=8042):
         def local_host(self):
             return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
 
+        def reject_request(self, message):
+            # Drain small rejected bodies before closing the Windows loopback socket.
+            length = self.headers.get("Content-Length", "0")
+            if self.command == "POST" and length.isdecimal() and len(length) < 6 and int(length) <= 65536:
+                self.connection.settimeout(2)
+                try:
+                    self.rfile.read(int(length))
+                except OSError:
+                    pass
+            self.json_response(403, {"error": message})
+
         def route(self):
+            self.extra_headers = {}
             if not self.local_host():
-                self.json_response(403, {"error": "请使用本机 127.0.0.1 地址"})
+                self.reject_request("请使用本机 127.0.0.1 地址")
                 return
             path = urlsplit(self.path).path
             try:
@@ -53,7 +80,7 @@ def server_for(workspace, port=8042):
                     if self.headers.get("X-SampleCraft") != "1" or self.headers.get("Origin") not in (
                         None, f"http://127.0.0.1:{self.server.server_port}"
                     ):
-                        self.json_response(403, {"error": "请求来源不符"})
+                        self.reject_request("请求来源不符")
                         return
                     if self.headers.get_content_type() != "application/json":
                         raise WorkflowError("此接口需要 JSON")
@@ -63,11 +90,20 @@ def server_for(workspace, port=8042):
                     data = json.loads(self.rfile.read(size))
                     if not isinstance(data, dict):
                         raise WorkflowError("请求必须为对象")
-                    self.json_response(200, self.post(path, data))
+                    result = secured.post(self, path, data, self.post) if secured else self.post(path, data)
+                    self.json_response(200, result)
+                elif secured and path.startswith("/api/"):
+                    secured.get(self, path, self.get)
                 else:
                     self.get(path)
             except UnknownRoute:
                 self.json_response(404, {"error": "找不到该页面"})
+            except identity.AccessError as exc:
+                self.json_response(exc.status, {"error": str(exc)})
+            except sqlite3.OperationalError as exc:
+                if getattr(exc, "sqlite_errorcode", None) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+                self.json_response(503, {"error": "数据库暂忙，请刷新确认状态后再操作"})
             except (ValueError, TypeError, KeyError, binascii.Error) as exc:
                 msg = str(exc) if isinstance(exc, WorkflowError) else "请求字段或格式有误"
                 self.json_response(400, {"error": msg})
@@ -83,7 +119,11 @@ def server_for(workspace, port=8042):
                 "/": ("batch.html", "text/html"), "/single": ("index.html", "text/html"),
                 "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
                 "/batch.js": ("batch.js", "text/javascript"), "/batch.css": ("batch.css", "text/css"),
+                "/auth-client.js": ("auth-client.js", "text/javascript"),
             }
+            if secured:
+                static.update({"/": ("team.html", "text/html"), "/operations": ("batch.html", "text/html"),
+                               "/team.js": ("team.js", "text/javascript"), "/team.css": ("team.css", "text/css")})
             if path in static:
                 filename, content_type = static[path]
                 self.send(200, (STATIC / filename).read_bytes(), content_type + "; charset=utf-8")
@@ -203,16 +243,9 @@ def server_for(workspace, port=8042):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SampleCraft AI 工作台")
-    parser.add_argument("--db", default=".local/workspace.sqlite3")
-    parser.add_argument("--port", type=int, default=8042)
-    args = parser.parse_args()
-    with server_for(Workspace(args.db), args.port) as app:
-        print(f"SampleCraft AI · http://127.0.0.1:{app.server_port}", flush=True)
-        try:
-            app.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    from .start import main as start
+
+    start()
 
 
 if __name__ == "__main__":

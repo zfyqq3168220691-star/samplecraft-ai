@@ -1,4 +1,5 @@
 .local/
+model-traces/
 __pycache__/
 *.py[cod]
 .venv/

@@ -1,0 +1,119 @@
+"""Additive, versioned migrations for the collaborative workspace."""
+
+from contextlib import closing, contextmanager
+from pathlib import Path
+import sqlite3
+import threading
+import uuid
+
+from .core import Workspace, WorkflowError, now
+
+MIGRATIONS = (
+    """
+    CREATE TABLE account(id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL,
+        enabled INTEGER NOT NULL, admin INTEGER NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE session(token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES account(id),
+        expires_at REAL NOT NULL);
+    CREATE TABLE login_window(scope TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires_at REAL NOT NULL);
+    CREATE TABLE project(id TEXT PRIMARY KEY, name TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES account(id),
+        created_at TEXT NOT NULL);
+    CREATE TABLE project_member(project_id TEXT NOT NULL REFERENCES project(id),
+        user_id TEXT NOT NULL REFERENCES account(id), role TEXT NOT NULL CHECK(role IN ('operations','production','qa','model')),
+        PRIMARY KEY(project_id,user_id,role));
+    CREATE TABLE project_iteration(iteration_id TEXT PRIMARY KEY REFERENCES iteration(id),
+        project_id TEXT NOT NULL REFERENCES project(id));
+    CREATE TABLE project_issue(issue_id TEXT PRIMARY KEY REFERENCES issue(id),
+        project_id TEXT NOT NULL REFERENCES project(id));
+    CREATE TABLE audit_event(id INTEGER PRIMARY KEY, actor_id TEXT REFERENCES account(id),
+        project_id TEXT REFERENCES project(id), action TEXT NOT NULL, object_id TEXT NOT NULL,
+        detail TEXT NOT NULL, created_at TEXT NOT NULL);
+    """,
+    """
+    CREATE TABLE collab_task(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES project(id),
+        iteration_id TEXT NOT NULL REFERENCES iteration(id), issue_id TEXT UNIQUE REFERENCES issue(id),
+        delivery_id TEXT UNIQUE REFERENCES batch_delivery(id), kind TEXT NOT NULL CHECK(kind IN ('sample','evaluation')),
+        created_by TEXT NOT NULL REFERENCES account(id), assignee TEXT NOT NULL REFERENCES account(id),
+        role TEXT NOT NULL CHECK(role IN ('production','model')), reviewer TEXT REFERENCES account(id),
+        producer TEXT REFERENCES account(id), state TEXT NOT NULL CHECK(state IN (
+            'PENDING','ACCEPTED','IN_PROGRESS','SUBMITTED','QA_REVIEW','APPROVED','REWORK','COMPLETED','DECLINED')),
+        priority TEXT NOT NULL CHECK(priority IN ('normal','high')), due_at TEXT, notes TEXT NOT NULL,
+        blocked TEXT, created_at TEXT NOT NULL, accepted_at TEXT, submitted_at TEXT, completed_at TEXT,
+        CHECK((kind='sample' AND issue_id IS NOT NULL AND delivery_id IS NULL) OR
+              (kind='evaluation' AND delivery_id IS NOT NULL AND issue_id IS NULL)));
+    CREATE INDEX task_assigned ON collab_task(assignee,state);
+    CREATE INDEX task_review ON collab_task(reviewer,state);
+    CREATE TABLE task_event(id INTEGER PRIMARY KEY, task_id TEXT NOT NULL REFERENCES collab_task(id),
+        actor_id TEXT NOT NULL REFERENCES account(id), action TEXT NOT NULL, from_state TEXT, to_state TEXT NOT NULL,
+        detail TEXT NOT NULL, created_at TEXT NOT NULL);
+    """,
+    """
+    CREATE TABLE batch_evaluation(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES project(id),
+        iteration_id TEXT NOT NULL REFERENCES iteration(id), delivery_id TEXT NOT NULL REFERENCES batch_delivery(id),
+        task_id TEXT NOT NULL REFERENCES collab_task(id), manifest_sha256 TEXT NOT NULL, kind TEXT NOT NULL,
+        setup TEXT NOT NULL, report TEXT, report_sha256 TEXT, review TEXT, decision TEXT,
+        created_by TEXT NOT NULL REFERENCES account(id), created_at TEXT NOT NULL);
+    CREATE INDEX batch_evaluation_task ON batch_evaluation(task_id);
+    """,
+)
+
+
+def backup(database, destination):
+    source = Path(database).resolve()
+    dest = Path(destination).resolve()
+    if source == dest or not source.is_file():
+        raise WorkflowError("备份要求存在的源库和独立目标")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open("xb"):
+        pass
+    try:
+        with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src:
+            with closing(sqlite3.connect(dest)) as copy:
+                src.backup(copy)
+                if copy.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                    raise WorkflowError("备份完整性检查失败")
+    except BaseException:
+        dest.unlink(missing_ok=True)
+        raise
+    return dest
+
+
+class CollaborativeWorkspace(Workspace):
+    def __init__(self, database, backup_existing=True):
+        path = Path(database).resolve()
+        self._local = threading.local()
+        self.migration_backup = None
+        if path.is_file() and path.stat().st_size:
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:
+                exists = conn.execute("SELECT 1 FROM sqlite_master WHERE name='schema_migration'").fetchone()
+                current = conn.execute("SELECT COALESCE(MAX(version),0) FROM schema_migration").fetchone()[0] if exists else 0
+            if current > len(MIGRATIONS):
+                raise WorkflowError("数据库迁移版本高于此应用版本")
+            if current < len(MIGRATIONS) and backup_existing:
+                destination = path.parent / "backups" / f"{path.stem}-{uuid.uuid4().hex}.sqlite3"
+                self.migration_backup = backup(path, destination)
+        super().__init__(path)
+        with closing(self._connect()) as conn:
+            if conn.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
+                raise WorkflowError("协作数据库需要支持 SQLite WAL 的本机磁盘")
+        with self.write() as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS schema_migration(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
+            current = conn.execute("SELECT COALESCE(MAX(version),0) FROM schema_migration").fetchone()[0]
+            for number, migration in enumerate(MIGRATIONS, 1):
+                if number > current:
+                    for statement in migration.strip().split(";"):
+                        if statement.strip():
+                            conn.execute(statement)
+                    conn.execute("INSERT INTO schema_migration VALUES (?,?)", (number, now()))
+
+    @contextmanager
+    def write(self):
+        existing = getattr(self._local, "conn", None)
+        if existing is not None:
+            yield existing
+            return
+        with super().write() as conn:
+            self._local.conn = conn
+            try:
+                yield conn
+            finally:
+                self._local.conn = None

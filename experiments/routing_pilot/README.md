@@ -32,6 +32,20 @@
 
 人工指标包括 `handling_seconds`、`edits`、`overturned_ai_decisions`、`invalid_produced`、`reworks`。耗时为主动处理秒数，修改次数为保存的实质修订次数，推翻指人工改变已出现的 AI 分流，无效生产数和返工数据来自实际任务记录。未发生且可明确核为零时填 0，未观察时写 UNKNOWN。
 
+## S3 开发集执行器
+
+当前真实 S3 为 `BLOCKED`，正式数据为 dev 0/12、holdout 0/4。本轮只通过本机 Mock 验证传图、B/C 调用顺序、输出、失败记录及续跑。之后获得新的真实运行授权且保管人出具 `DATA_READY` 时，再按 `execute.py --help` 操作。命令样式如下，输出目录和配置均留在本机。
+
+```powershell
+python -B -X utf8 -m experiments.routing_pilot.execute prepare --cases <inputs/cases.json> --freeze <private/freeze.json> --out <.local/独立开发集盲包>
+python -B -X utf8 -m experiments.routing_pilot.execute run --pack <开发集盲包> --provider <本机配置JSON> --out <.local/独立运行目录> --confirm CONFIRM_LIVE_MODEL
+```
+
+- `prepare` 核对冻结输入、12/4、原始证据和人工复核记录后，仅生成 `dev` 盲包。外部供应商另要求 `prepare --external`，对每个素材单独检查传输许可；适配层还有独立真实和外部开关与费用上限。合成控制可以用本机处理，不能使用外部传输通行证，除非具有程序规定的外部证据与授权。`--fixture` 仅接受测试夹具并且只允许本机 Mock。
+- `run` 仅接收盲包、模型配置、独立提示文件和输出目录。运行目录记录盲包哈希、实际提示哈希、模型版本与共用预算。B 最多一条请求，C 最多两条请求，S3 关闭自动重试。添加 `CANCEL` 可阻止后续请求，移除后只继续未曾开始的题。两组包含同一冻结 ID；失败结果在独立评分中仍进入分母。
+- 单题一旦留有执行目录，失败、网络结果不确定和未完成都保留，续跑不重发。`ordinary_vlm.json` 和 `fixed_pipeline.json` 是当前可用于评分的派生预测。手工 A 仍用已预冻结的 CSV 记录，按下文转换。`summary.json` 统计实际调用、失败、已知/未知资源。Mock 输出使用 `record_kind=fixture`，无法进入正式评分。
+- 执行器不接受 holdout 路径。保留集继续走冻结协议、保管人凭据和原有独立评分，只有获得后续授权才运行。 `prepare` 不是模型请求。
+
 ## 评分
 
 - 正式评分要求 pilot 数据为 `DATA_READY`。主指标仅计算 `real_model_failure`。合成控制在独立区块展示分母和结果。夹具输出标记 `FIXTURE_ONLY`。不就绪的 pilot 不生成对照结论。

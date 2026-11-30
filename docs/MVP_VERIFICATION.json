@@ -1,0 +1,89 @@
+{
+  "layers": {
+    "BatchWorkflowTest": 3,
+    "CollaborationTest": 6,
+    "EvaluationIntegration": 3,
+    "HTTPIntegration": 2,
+    "QueueIntegration": 6,
+    "ModelExecutionTest": 4,
+    "WorkflowTest": 5,
+    "CollectionAndGateTest": 10,
+    "RoutingPilotTest": 15
+  },
+  "tests_run": 54,
+  "test_failures": 0,
+  "test_errors": 0,
+  "browser": {
+    "status": "PASS",
+    "browser": "Edge",
+    "uploaded": 1,
+    "reworked": 1,
+    "released": 1,
+    "offlineCompared": 2,
+    "adopted": 1,
+    "viewportChecks": [
+      1280,
+      390
+    ],
+    "batch": {
+      "imported": 3,
+      "missingRetried": 1,
+      "diagnosed": 2,
+      "corrected": 1,
+      "reworked": 1,
+      "blockedEarlyRelease": true,
+      "draftResumed": true,
+      "releasedMembers": 2,
+      "handoff": "等待复测",
+      "viewportChecks": [
+        1280,
+        390
+      ],
+      "recovery": {
+        "allGroupsRoutedWithoutProduction": true,
+        "changedDispositionReachedPlan": true,
+        "singleWorkspaceReturn": [
+          "home",
+          "diagnosis",
+          "quality"
+        ]
+      },
+      "zip_assets_and_versions_verified": true
+    },
+    "collaboration": {
+      "roleAccounts": 4,
+      "assignedSamples": 2,
+      "scopedRework": 1,
+      "directPermissionDenied": true,
+      "evaluatedCases": 2,
+      "decision": "DECLINE",
+      "viewportChecks": [
+        1280,
+        390
+      ]
+    },
+    "zip_asset_and_version_verified": true
+  },
+  "paid_model_requests": 0,
+  "real_model_effect": "NOT_RUN",
+  "status": "PASS",
+  "base_commit": "03ee27a65447fa292c44f631f54f80097cbd5b5f",
+  "prior_python_tests": 44,
+  "added_python_tests": 10,
+  "edge_flows": 3,
+  "source_report": ".local\\qa\\run-w_dy9uln\\report.json",
+  "real_model_requests": 0,
+  "external_transfers": 0,
+  "data_readiness": {
+    "status": "DATA_NOT_READY",
+    "real_dev": 0,
+    "required_dev": 12,
+    "real_holdout": 0,
+    "required_holdout": 4
+  },
+  "experiment_status": {
+    "S3": "BLOCKED",
+    "S4": "NOT_RUN",
+    "S5": "NOT_RUN"
+  }
+}

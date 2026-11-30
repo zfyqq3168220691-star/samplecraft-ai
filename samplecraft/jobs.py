@@ -103,15 +103,16 @@ def local_plan(workspace, issue):
             "model": reply.get("model", model), "usage": reply.get("usage"), "raw": raw}
 
 
-def process_one(workspace, plan=local_plan):
+def process_one(workspace, plan=local_plan, *, templates_only=False):
+    mode = " AND mode='template'" if templates_only else ""
     with workspace.write() as conn:
         conn.execute(
             """UPDATE production_job SET state=CASE WHEN attempts>=2 OR mode='local_model'
                 THEN 'FAILED' ELSE 'QUEUED' END, error='执行中断'
-               WHERE state='RUNNING' AND claimed_at<?""", (time.time() - 180,),
+               WHERE state='RUNNING' AND claimed_at<?""" + mode, (time.time() - 180,),
         )
         job = conn.execute(
-            "SELECT * FROM production_job WHERE state='QUEUED' ORDER BY created_at LIMIT 1"
+            "SELECT * FROM production_job WHERE state='QUEUED'" + mode + " ORDER BY created_at LIMIT 1"
         ).fetchone()
         if job is None:
             return False
@@ -151,10 +152,15 @@ def main():
     parser = argparse.ArgumentParser(description="SampleCraft AI 生产任务进程")
     parser.add_argument("--db", default=".local/workspace.sqlite3")
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--templates-only", action="store_true")
     args = parser.parse_args()
+    from pathlib import Path
+    from .admin import legacy_allowed
+    if not legacy_allowed(Path(args.db).resolve()) and not args.templates_only:
+        parser.error("协作库的兼容 worker 只允许模板模式")
     workspace = Workspace(args.db)
     while True:
-        worked = process_one(workspace)
+        worked = process_one(workspace, templates_only=args.templates_only)
         if args.once:
             break
         if not worked:
