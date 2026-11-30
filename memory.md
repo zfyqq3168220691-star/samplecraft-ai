@@ -4,7 +4,8 @@
 
 ## 当前状态
 
-- 已将「共享业务模块＋岗位专属工作台」设计保存至 [岗位模块方案](docs/ROLE_WORKFLOW.md)：四岗位各 3 个工作模块、5 个共享模块、3 层数据边界与首页队列。仅文档更新，模块组织为设计建议，未实施新导航或业务功能。
+- 岗位导航已接入界面：三类日常生产用户（数据运营负责人、数据标注专员、数据质检专员）及按需模型评测人员；保留原四种权限和账号。顶部切换项目，侧栏四字功能模块，公共资料按权限读取原数据；待处理与等待他人分开。 [实现及边界](docs/ROLE_NAVIGATION.md)
+- 最新导航验收为 63 项 Python、4 条 Edge 流程通过，4 种身份共 31 次菜单访问，另核验跨项目隔离、2/3 条授权素材、详情返回及手机首屏。8044 的 s23-demo 服务已重启为新版，读回脚本字节一致；4 账号及现有记录数量不变。本机账号说明已更新工作身份，密码未改。 [验收](docs/ROLE_NAVIGATION_VERIFICATION.json)
 
 - 已核查 FiftyOne Enterprise、Label Studio Enterprise、Encord 官方岗位与工作流资料，新增 [四岗位业务泳道图和模块映射](docs/ROLE_WORKFLOW.md)。图示当前链路，明确 REFER 调查派工等尚未接通环节，未新增业务功能。
 
@@ -15,7 +16,7 @@
 - S2.1 通过，S2.2 可开始采集。本机 `.local/experiments/routing_pilot/real-v1/` 已有 6 张空表。门槛为 12 个真实 dev 与 4 个真实 holdout，当前分别为 0，`DATA_NOT_READY`，未进入 S3。44 项 Python 测试和两条 Edge 流程通过。 [采集指南](experiments/routing_pilot/DATA_COLLECTION_GUIDE.md) · [验证摘要](experiments/routing_pilot/VERIFICATION.json)
 - S2 为 `S2_PREPARED_DATA_NOT_READY`。独立 A/B/C 工具和协议完成。19 项原有测试加 15 项 S2 测试实跑通过，Edge 2/2，真实模型调用 0。4 条合成开发控制覆盖全部四类，各 1 条。真实坏例和独立保留题均 0。 [工具包](experiments/routing_pilot/README.md) · [验证摘要](experiments/routing_pilot/VERIFICATION.json)
 - 当前版本有真实账号与四岗位工作台、项目及对象权限、派工和审核状态机、批次交付与评价，运营与评测可追溯同一冻结清单。新增演示请开独立库，历史试用库保留。 [现场体验](docs/COLLABORATION.md)
-- 最新验收是 54 项 Python 和 3 条 Edge 通过。新增跨岗位用例验证 4 个账号、分派 2 条、受限返工 1 条、合成复测 2 题、拒绝越权及合成采纳。 [验收](docs/MVP_VERIFICATION.json)
+- P1–P5 历史验收为 54 项 Python 和 3 条 Edge 通过。跨岗位用例验证 4 个账号、分派 2 条、受限返工 1 条、合成复测 2 题、拒绝越权及合成采纳。 [验收](docs/MVP_VERIFICATION.json)
 - 已接入服务端本机模型提案、固定多模态工作流和 S3 盲包执行器。本轮只跑 Mock。真实 S3 `BLOCKED`，真实模型成效、S4、S5 均 `NOT_RUN`。
 - 项目名称：SampleCraft AI，路径为 `D:/axm2/samplecraft-ai`。领域为图文数据生产与质量迭代。
 - 单条与旧批次兼容模式保留。未迁移单人库使用 `--legacy`，已迁移协作库走身份入口。真实效果不能由单条或批次演示推断。

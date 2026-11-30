@@ -1,0 +1,87 @@
+"use strict";
+// One navigation contract for the collaboration home and the operations editor.
+window.SampleCraftShell = (() => {
+  const roleNames = {operations:"数据运营负责人", production:"数据标注专员", qa:"数据质检专员", model:"模型评测人员"};
+  const modules = {
+    operations:[["triage","坏例分流"],["planning","生产派工"],["delivery","批次交付"]],
+    production:[["annotation","标注任务"],["editor","样本编辑"],["rework","返工处理"]],
+    qa:[["qa-tasks","质检任务"],["inspection","质量审核"],["revision-review","退回复审"]],
+    model:[["receive","交付接收"],["protocols","评价协议"],["effects","效果对比"]],
+  };
+  const shared = [["assets","数据资产"],["standards","标注规范"],["versions","版本记录"]];
+  function entries(project, user) {
+    const result = [{key:"overview",label:"工作总览",section:"岗位工作"}];
+    for (const role of project?.roles || []) for (const [key,label] of modules[role] || []) {
+      result.push({key,label,section:roleNames[role]});
+    }
+    if (project) result.push(...shared.map(([key,label])=>({key,label,section:"共享资料"})));
+    if (project?.roles.includes("model")) result.push({key:"model-config",label:"模型配置",section:"设置"});
+    if (user.admin || project?.roles.includes("operations")) result.push({key:"manage",label:"项目设置",section:"设置"});
+    if (project?.roles.includes("operations")) result.push({key:"members",label:"成员权限",section:"设置"});
+    return result;
+  }
+  const home = (project, key="overview") => "/"+(project ? "?project="+encodeURIComponent(project.id) : "")+"#"+key;
+  function queueState(task) {
+    if (task.state === "COMPLETED") return "done";
+    if (task.blocked || task.state === "DECLINED" || (task.grants.execute && task.state === "REWORK")) return "blocked";
+    if (task.grants.execute && ["PENDING","ACCEPTED","IN_PROGRESS"].includes(task.state) ||
+        task.grants.review && ["SUBMITTED","QA_REVIEW","APPROVED"].includes(task.state)) return "action";
+    return "waiting";
+  }
+  function mount(session, projects, project, current) {
+    if (project && !new URLSearchParams(location.search).get("project")) {
+      const address = new URL(location.href);
+      address.searchParams.set("project",project.id);
+      history.replaceState(null,"",address.pathname+address.search+address.hash);
+    }
+    const make = (tag, text, cls) => {
+      const item = document.createElement(tag);
+      if (text) item.textContent = text;
+      if (cls) item.className = cls;
+      return item;
+    };
+    const header = document.querySelector(".masthead");
+    let context = document.querySelector("#workspace-context");
+    if (!context) { context = make("div","","workspace-context"); context.id="workspace-context"; header.append(context); }
+    const selector = make("select");
+    selector.id="project-switcher"; selector.setAttribute("aria-label","当前项目");
+    for (const row of projects) {
+      const option = make("option",row.name); option.value=row.id; selector.append(option);
+    }
+    if (project) selector.value=project.id;
+    else { selector.append(make("option","暂无项目")); selector.disabled=true; }
+    selector.onchange=()=>location.assign(home(projects.find(row=>row.id===selector.value)));
+    const identity = make("span",(project?.roles || []).map(role=>roleNames[role]).join(" / ") ||
+      (session.user.admin ? "系统管理员" : "待分配工作身份"),"identity-role");
+    identity.id="current-role";
+    context.replaceChildren(selector,identity);
+    let account = document.querySelector("#account");
+    if (!account) { account=make("div","","actions"); account.id="account"; header.append(account); }
+    const logout=make("button","退出"); logout.id="logout"; logout.type="button";
+    logout.onclick=async()=>{
+      logout.disabled=true;
+      try { await SampleCraftSession.send("/api/logout",{}); location.assign("/"); }
+      catch(error) {
+        const notice=document.querySelector("#batch-notice"); notice.hidden=false; notice.textContent=error.message;
+        logout.disabled=false;
+      }
+    };
+    account.replaceChildren(make("span",session.user.username),logout);
+    header.append(context,account);
+    const brand=header.querySelector(".identity"); if (brand) brand.href=home(project);
+    const nav=document.querySelector("#team-nav, #workspace-nav"); nav.replaceChildren();
+    let previous;
+    for (const item of entries(project,session.user)) {
+      if (previous!==item.section) {
+        nav.append(make("div",item.section,"nav-label"+(item.section==="设置" ? " settings-label" : "")));
+        previous=item.section;
+      }
+      const anchor=make("a",item.label); anchor.href=home(project,item.key);
+      anchor.dataset.module=item.key;
+      if (item.key==="triage") anchor.id="operations";
+      if (current===item.key) { anchor.classList.add("selected"); anchor.setAttribute("aria-current","page"); }
+      nav.append(anchor);
+    }
+  }
+  return {roleNames, modules, entries, home, queueState, mount};
+})();

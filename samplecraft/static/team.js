@@ -4,12 +4,11 @@ const notice = document.querySelector("#batch-notice");
 const nav = document.querySelector("#team-nav");
 const account = document.querySelector("#account");
 const request = SampleCraftSession.send;
-const roles = {operations:"运营",production:"制作",qa:"质检",model:"模型与评测"};
+const roles = SampleCraftShell.roleNames;
 const states = {PENDING:"待接收",ACCEPTED:"已接收",IN_PROGRESS:"进行中",SUBMITTED:"已提交",
   QA_REVIEW:"审核中",APPROVED:"已通过",REWORK:"已退回",COMPLETED:"已完成",DECLINED:"已拒绝"};
 const sampleFields = {caption:"正确描述",contrast:"反例描述",fact:"标注事实",evidence:"图中证据位置"};
 const priorities = {normal:"普通优先级",high:"高优先级"};
-let filter = "";
 let rendering = 0;
 
 function el(tag, attrs={}, ...children) {
@@ -67,35 +66,33 @@ function form(id, label, fields, callback) {
   return frame;
 }
 function apply(path, payload={}) { return request(path,payload).then(render); }
-const projectUrl = (project, suffix="") => "/?project="+encodeURIComponent(project.id)+suffix;
+const projectUrl = (project, suffix="") => "/"+(project ? "?project="+encodeURIComponent(project.id) : "")+suffix;
 const operationsUrl = (project) => "/operations?project="+encodeURIComponent(project.id);
-const taskUrl = (project,task) => projectUrl(project,"#task/"+task.id);
+const taskUrl = (project,task) => projectUrl(project,"&from="+encodeURIComponent(moduleKey())+"#task/"+task.id);
+const moduleKey = () => location.hash.startsWith("#task/") ?
+  new URLSearchParams(location.search).get("from") || "overview" : location.hash.slice(1) || "overview";
 
 function login() {
   account.replaceChildren(); nav.replaceChildren();
+  document.querySelector("#workspace-context")?.remove();
   view.replaceChildren(el("h1",{},"登录协作工作台"),card("账号登录",form("login","登录",[
     field("username","账号"),field("password","密码",{type:"password"}),
   ],async(data)=>{await request("/api/login",data); await render();})));
 }
 
 function workQueues(project, tasks) {
-  const filtered = tasks.filter((task) => !filter || (filter === "operations" && task.grants.manage) ||
-    (filter === "qa" && task.grants.review) || (filter === task.role && task.grants.execute));
+  const filtered = tasks;
+  if (!filtered.length) return card("任务进度",hint(project.roles.includes("operations") ?
+    "尚无已分派任务。可先进入坏例分流，再批准生产要求并安排标注与质检。" : "尚无分配给你的任务，请等待负责人安排。"));
   const taskList = (items) => items.length ?
     el("ul",{class:"team-queue"},...items.map((task)=>el("li",{},
       el("div",{},el("a",{href:taskUrl(project,task),"data-task-id":task.id},
         task.iteration_title + " · " + (task.kind === "sample" ? "样本制作与质检" : "批次效果评价")),
         hint(task.blocked || task.notes || task.assignee_name)),el("span",{class:"tag"},states[task.state])))) :
     hint("暂无任务");
-  const queues = [
-    ["我的待接任务",t=> t.grants.execute && t.state==="PENDING"],
-    ["我的进行中",t=>t.grants.execute && ["ACCEPTED","IN_PROGRESS","SUBMITTED"].includes(t.state)],
-    ["待我审核",t=>t.grants.review && ["SUBMITTED","QA_REVIEW","APPROVED"].includes(t.state)],
-    ["退回与阻塞",t=>t.blocked || ["REWORK","DECLINED"].includes(t.state)],
-    ["已完成",t=>t.state==="COMPLETED"],
-  ];
-  return el("div",{class:"stack"},...queues.map(([name,accept])=>card(name,taskList(filtered.filter(accept)))),
-    project.roles.includes("operations") ? card("项目任务",taskList(filtered)) : null);
+  const queues = [["待我处理","action"],["被退回或阻塞","blocked"],["等待他人","waiting"],["最近完成","done"]]
+    .map(([name,key])=>[name,t=>SampleCraftShell.queueState(t)===key]);
+  return el("div",{class:"stack"},...queues.map(([name,accept])=>card(name,taskList(filtered.filter(accept)))));
 }
 
 function recentHistory(task) {
@@ -273,7 +270,9 @@ function taskScreen(task,project,members) {
       data=>apply(base+"/reassign",data)));
     }
   }
-  view.replaceChildren(el("div",{class:"heading"},link("返回工作台",projectUrl(project)),
+  const back = moduleKey();
+  const entry = SampleCraftShell.entries(project,{admin:false}).find(row=>row.key===back);
+  view.replaceChildren(el("div",{class:"heading"},link("返回"+(entry?.label || "工作总览"),projectUrl(project,"#"+(entry?.key || "overview"))),
     el("h1",{},task.kind === "sample" ? task.sample.evidence.title : "批次效果评价"),
     para(states[task.state]+" · "+priorities[task.priority]),hint(task.notes || "无交接说明")),
   el("div",{class:"stack"},controls.length ? card("当前可操作",...controls) : null,
@@ -281,19 +280,159 @@ function taskScreen(task,project,members) {
     card("任务记录",recentHistory(task))));
 }
 
-async function manage(project,user) {
+function moduleHeading(title,description) {
+  return el("div",{class:"heading"},el("h1",{},title),hint(description));
+}
+
+function taskCards(project,rows,empty="暂无对应任务。") {
+  return rows.length ? el("div",{class:"module-list"},...rows.map(task=>card(task.iteration_title,
+    hint((task.kind==="sample" ? "图文样本" : "批次评价")+" · "+states[task.state]+" · "+
+      (task.blocked ? "阻塞 · "+task.blocked : task.notes || "查看任务要求后继续处理")),
+    el("a",{href:taskUrl(project,task),class:"button","data-task-id":task.id},"打开任务")))) : card("任务列表",hint(empty));
+}
+
+async function operationsModule(key,project,rows) {
+  const options = {
+    triage:["坏例分流","导入并核实原图与原答，确认补生产、修参考答案、待补证或转交。","diagnosis","开始分流"],
+    planning:["生产派工","批准生产要求后安排标注与独立质检，跟进任务阻塞。","plan","查看生产计划"],
+    delivery:["批次交付","核对覆盖、质检和参考修订，冻结版本；需要时再安排效果评价。","delivery","检查批次交付"],
+  };
+  const [title,description,step,label]=options[key];
+  const list=rows.length ? el("div",{class:"module-list"},...rows.map(row=>card(row.title,
+    hint(row.label+" · "+row.total+" 条记录"+(row.pending ? " · "+row.pending+" 组待分流" : "")),
+    link(row.total===0 ? "导入记录" : label,operationsUrl(project)+"#/iteration/"+row.id+"/"+(row.total===0 ? "import" : step))))) :
+    card("开始工作",hint("当前项目尚无批次。新建迭代并导入有来源的图文材料。"));
+  const intake=key==="triage" ? card("新建迭代",form("new-iteration","创建并导入",[
+    field("title","迭代名称"),
+  ],async(data)=>{
+    const result=await request("/api/iterations",{"迭代名称":data.title});
+    location.assign(operationsUrl(project)+"#/iteration/"+result.id+"/import");
+  }),perform("demo","体验示例",async()=>{
+    const result=await request("/api/iteration-demo",{});
+    location.assign(operationsUrl(project)+"#/iteration/"+result.id);
+  }),hint("内置材料为合成练习，不计入真实坏例。")) : null;
+  return [moduleHeading(title,description),el("div",{class:"stack"},intake,list)];
+}
+
+async function taskModule(key,project,tasks) {
+  let rows=tasks;
+  const own=task=>task.kind==="sample" && task.grants.execute;
+  const review=task=>task.kind==="sample" && task.grants.review;
+  const model=task=>task.kind==="evaluation" && task.grants.execute;
+  const options = {
+    annotation:["标注任务","接收分配给你的任务，按生产要求完成图文正反例。",own],
+    editor:["样本编辑","选择待接或制作中的任务，打开原图、事实依据与当前样本。",t=>own(t) && ["PENDING","ACCEPTED","IN_PROGRESS","REWORK"].includes(t.state)],
+    rework:["返工处理","按质检指定的字段修改，保留其他事实，并提交新版本。",t=>own(t) && t.state==="REWORK"],
+    "qa-tasks":["质检任务","查看分配给你的审核任务。标注尚未提交时等待对方完成。",review],
+    inspection:["质量审核","领取已提交任务，核对事实、对照和保持项，再批准或退回。",t=>review(t) && ["SUBMITTED","QA_REVIEW","APPROVED"].includes(t.state)],
+    "revision-review":["退回复审","查看曾退回的任务，区分等待返工与已经重新提交的内容。",review],
+    receive:["交付接收","按需接收冻结数据包，确认如何使用本次交付。",t=>model(t) && ["PENDING","ACCEPTED"].includes(t.state)],
+    protocols:["评价协议","在看到结果前登记用途、基线、指标和验收条件。",model],
+    effects:["效果对比","查看已导入报告的改善、退化与缺失，记录适用范围和决定。",model],
+  };
+  const [title,description,accept]=options[key]; rows=rows.filter(accept);
+  if (["revision-review","effects"].includes(key)) {
+    rows=await Promise.all(rows.map(t=>request("/api/tasks/"+t.id)));
+    rows=rows.filter(t=>key==="effects" ? t.evaluations.some(e=>e.report) :
+      t.history.some(e=>e.to_state==="REWORK"));
+  }
+  return [moduleHeading(title,description),taskCards(project,rows)];
+}
+
+async function resourceModule(key,project,tasks,status) {
+  const samples=new Map(), plans=[], deliveries=[];
+  if (project.roles.includes("operations")) {
+    const batches=await Promise.all(status.map(row=>request("/api/iterations/"+row.id)));
+    for (const batch of batches) {
+      if (batch.plan) plans.push({title:batch.title,brief:batch.plan,
+        approved:batch.approved_at,href:operationsUrl(project)+"#/iteration/"+batch.id+"/plan"});
+      for (const item of batch.items) samples.set(item.issue_id,{id:item.issue_id,
+        href:operationsUrl(project)+"#/iteration/"+batch.id+"/diagnosis"});
+      if (batch.delivery) deliveries.push({title:batch.title,...batch.delivery,
+        href:operationsUrl(project)+"#/iteration/"+batch.id+"/delivery"});
+    }
+    const singles=await request("/api/issues");
+    for (const issue of singles.issues) samples.set(issue.id,{id:issue.id,href:"/single?project="+project.id+"#"+issue.id});
+    const records=await Promise.all([...samples.values()].map(async row=>({...row,...await request("/api/issues/"+row.id)})));
+    for (const row of records) samples.set(row.id,row);
+  } else {
+    const details=await Promise.all(tasks.map(async t=>({...t,...await request("/api/tasks/"+t.id)})));
+    for (const task of details) {
+      if (task.sample) samples.set(task.sample.id,{...task.sample,href:taskUrl(project,task)});
+      if (task.delivery) deliveries.push({title:task.iteration_title || "冻结交付",...task.delivery,href:taskUrl(project,task)});
+    }
+  }
+  const rows=[...samples.values()];
+  const titles={assets:"数据资产",standards:"标注规范",versions:"版本记录"};
+  const contents=[];
+  if (key==="assets") {
+    contents.push(hint("仅展示当前项目中你有权处理的原图与交付。素材类型和事实依据请逐条核对。"));
+    if (rows.length) contents.push(el("div",{class:"asset-grid"},...rows.map(row=>card(row.evidence.title,
+      el("img",{src:"/api/issues/"+row.id+"/image",alt:row.evidence.title,loading:"lazy"}),
+      para("模型原答 · "+row.evidence.observed_output),para("参考事实 · "+(row.evidence.accepted_fact || "待核实")),
+      hint("来源 · "+row.evidence.source),hint("许可 · "+row.evidence.license),
+      hint("依据 · "+(row.evidence.fact_basis || "待补充")),link("查看关联工作",row.href)))));
+    else contents.push(card("原始材料",hint("暂无获准访问的图文材料。分配任务后可在此查看。")));
+  } else if (key==="standards") {
+    const labels={objective:"生产目标",vary:"覆盖变化",preserve:"保持不变",stop_condition:"验收条件"};
+    const requirements=plans.length ? plans : rows.filter(row=>row.brief).map(row=>({title:row.evidence.title,
+      brief:row.brief,approved:row.brief.approved_by,href:row.href}));
+    contents.push(card("执行原则",para("以原图及已核实事实为依据。正反例只改变目标变量；遇到证据不足或规范冲突时交回负责人确认。"),
+      hint("下方为当前保存的生产要求，按关联任务执行。")));
+    for (const item of requirements) contents.push(card(item.title,
+      hint(item.approved ? "已批准生产要求" : "生产要求草稿，尚未批准"),
+      table(["要求","内容"],Object.entries(labels).map(([field,label])=>[label,item.brief[field] || "未填写"])),
+      link("查看关联工作",item.href)));
+    if (!requirements.length) contents.push(card("生产要求",hint("暂无获准访问的生产要求，等待负责人确认与分派。")));
+  } else {
+    for (const row of rows) contents.push(card(row.evidence.title,
+      row.samples.length ? table(["版本","正确描述","反例描述","审核结果"],row.samples.map(sample=>[
+        "V"+sample.version,sample.payload.caption,sample.payload.contrast,
+        ({APPROVE:"通过",REWORK:"退回"})[row.reviews.find(r=>r.version===sample.version)?.decision] || "待审核"])) : hint("尚未提交样本版本。"),
+      link("查看关联工作",row.href)));
+  }
+  if (key!=="standards" && deliveries.length) contents.push(card("冻结交付",...deliveries.map(row=>
+    el("div",{},link(row.title,row.href),hint(row.created_at+" · "+row.id)))));
+  if (!contents.length) contents.push(card("版本记录",hint("暂无获准访问的样本或交付版本。")));
+  return [moduleHeading(titles[key],"原始材料、生产成果和评价资料按权限关联，已批准的历史版本保留。"),el("div",{class:"stack"},...contents)];
+}
+
+function overview(project,data,status) {
+  const tiles=SampleCraftShell.entries(project,{admin:false}).filter(entry=>
+    !["overview","manage","members","model-config","assets","standards","versions"].includes(entry.key));
+  const labels={triage:"导入材料，核对事实和处理去向",planning:"确认要求，安排标注与独立质检",delivery:"核对完成情况，冻结并交付",
+    annotation:"接收并查看全部标注任务",editor:"继续正在制作的样本",rework:"按审核意见局部修改",
+    "qa-tasks":"查看审核任务及提交进度",inspection:"处理已提交的样本", "revision-review":"跟进返工与重新提交",
+    receive:"接收需要评价的交付",protocols:"先登记用途与验收条件",effects:"比较结果并记录决定"};
+  const batchCounts={triage:status.filter(row=>["import","diagnosis"].includes(row.step)).length,
+    planning:status.filter(row=>["plan","quality"].includes(row.step)).length,delivery:status.length};
+  const countLabels={triage:" 个批次待导入或核对",planning:" 个批次待确认或跟进",delivery:" 个批次可查看交付进度"};
+  const modules=el("div",{class:"module-grid"},...tiles.map(entry=>el("a",{class:"module-tile",href:projectUrl(project,"#"+entry.key)},
+    el("strong",{},entry.label),el("span",{},labels[entry.key]),
+    entry.key in batchCounts ? el("span",{},batchCounts[entry.key]+countLabels[entry.key]) : null)));
+  const batchList=status.length ? el("ul",{class:"team-queue"},...status.map(row=>el("li",{},
+    project.roles.includes("operations") ? el("a",{href:operationsUrl(project)+"#/iteration/"+row.id},row.title) : el("span",{},row.title),
+    el("span",{class:"tag"},row.label)))) : hint("暂无关联批次");
+  return [moduleHeading("工作总览","先处理待办，或进入下方模块继续工作。"),modules,
+    el("div",{class:"two-columns"},workQueues(project,data),card("关联批次",batchList))];
+}
+
+async function manage(project,user,key="manage") {
   const screens = [];
-  if (user.admin) {
+  if (user.admin && key==="manage") {
     const users = await request("/api/accounts");
     screens.push(card("用户管理",form("new-account","创建账号",[
       field("username","账号"),field("password","初始密码",{type:"password"}),],data=>apply("/api/accounts",data)),
-    ...users.filter((u)=>u.id!==user.id).map((u)=>perform("user-"+u.id,
-      u.username+" · "+(u.enabled?"停用":"启用"),()=>apply("/api/accounts/"+u.id+"/status",{enabled:!u.enabled}))),
+    el("div",{class:"module-list"},...users.filter((u)=>u.id!==user.id).map((u)=>el("div",{class:"actions"},
+      para(u.username+" · 当前"+(u.enabled?"已启用":"已停用")),perform("user-"+u.id,
+        u.enabled?"停用账号":"启用账号",async()=>{
+          if (confirm("确认"+(u.enabled?"停用":"启用")+"账号 "+u.username+"？")) await apply("/api/accounts/"+u.id+"/status",{enabled:!u.enabled});
+        })))),
     form("new-project","新建项目",[field("name","项目名称")],async(data)=>{
       const added=await request("/api/projects",data);location.href=projectUrl(added,"#manage");
     })));
   }
-  if (project?.roles.includes("operations")) {
+  if (project?.roles.includes("operations") && key==="members") {
     const base = "/api/projects/"+project.id;
     const [members,audit] = await Promise.all([request(base+"/members"),request(base+"/audit")]);
     screens.push(card("成员和岗位",form("new-member","添加岗位",[
@@ -303,7 +442,11 @@ async function manage(project,user) {
     card("操作审计",table(["时间","账号","动作","记录 ID"],
       audit.map((row)=>[row.created_at,row.username,row.action,row.object_id]))));
   }
-  view.replaceChildren(el("h1",{},"项目与管理"),el("div",{class:"stack"},...screens));
+  if (key==="manage" && project) screens.unshift(card("当前项目",para(project.name),
+    hint("日常业务请使用岗位功能入口。成员与工作身份在「成员权限」中维护。"),
+    link("管理成员权限",projectUrl(project,"#members"))));
+  view.replaceChildren(moduleHeading(key==="members"?"成员权限":"项目设置","工作身份按项目授权，同一人可以兼任，标注与同任务质检须保持独立。"),
+    el("div",{class:"stack"},...screens));
 }
 
 async function render() {
@@ -315,11 +458,9 @@ async function render() {
   const project = projects.find((row)=>row.id===selected) || projects[0];
   if (stamp !== rendering) return;
   const user = session.user;
-  account.replaceChildren(para(user.username),perform("logout","退出",async()=>{await request("/api/logout",{}); location.href="/";}));
-  nav.replaceChildren(...projects.map((item)=>el("a",{href:projectUrl(item),class:item===project?"selected":""},item.name)));
-  if (project?.roles.includes("operations")) nav.append(el("a",{id:"operations",href:operationsUrl(project)},"数据运营"));
-  if (project?.roles.includes("model")) nav.append(el("a",{href:projectUrl(project,"#model-config")},"模型配置"));
-  if (user.admin || project?.roles.includes("operations")) nav.append(el("a",{href:project?projectUrl(project,"#manage"):"#manage"},"项目与管理"));
+  const current=moduleKey();
+  SampleCraftShell.mount(session,projects,project,current);
+  const permitted=SampleCraftShell.entries(project,user).some(entry=>entry.key===current);
   const task = /^#task\/([a-f0-9]{32})$/.exec(location.hash);
   if (task && project) {
     const data = await request("/api/tasks/"+task[1]);
@@ -328,7 +469,11 @@ async function render() {
     if (stamp === rendering) taskScreen(data,project,members);
     return;
   }
-  if (location.hash==="#manage") { await manage(project,user); return; }
+  if (!permitted) {
+    view.replaceChildren(moduleHeading("无法访问","当前工作身份没有此功能权限。"),link("返回工作总览",projectUrl(project,"#overview")));
+    return;
+  }
+  if (["manage","members"].includes(current)) { await manage(project,user,current); return; }
   if (location.hash==="#model-config" && project?.roles.includes("model")) {
     const {configuration} = await request("/api/model-config");
     if (stamp === rendering) view.replaceChildren(el("h1",{},"模型配置"),card("本机推理",
@@ -343,12 +488,12 @@ async function render() {
   }
   const [data,status] = await Promise.all([request("/api/projects/"+project.id+"/tasks"),request("/api/projects/"+project.id+"/status")]);
   if (stamp !== rendering) return;
-  const selector = selection("role","岗位筛选",[["","所有已授权岗位"],...project.roles.map((role)=>[role,roles[role]])],filter);
-  selector.classList.add("role-select");
-  selector.querySelector("select").onchange = (event)=>{filter=event.target.value; render().catch(failure);};
-  view.replaceChildren(el("div",{class:"heading"},el("h1",{},"我的工作"),hint(project.name+" · "+project.roles.map((role)=>roles[role]).join(" / "))),
-    selector,el("div",{class:"two-columns"},workQueues(project,data),card("当前批次",
-      status.length ? table(["批次","状态"],status.map((r)=>[r.title,r.label])) : hint("暂无批次"))));
+  let contents;
+  if (["triage","planning","delivery"].includes(current)) contents=await operationsModule(current,project,status);
+  else if (["assets","standards","versions"].includes(current)) contents=await resourceModule(current,project,data,status);
+  else if (current==="overview") contents=overview(project,data,status);
+  else contents=await taskModule(current,project,data);
+  if (stamp===rendering) view.replaceChildren(...contents);
 }
 
 addEventListener("hashchange",()=>{notice.hidden=true;render().catch(failure);});

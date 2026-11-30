@@ -120,6 +120,8 @@ def server_for(workspace, port=8042, *, collaboration=False):
                 "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
                 "/batch.js": ("batch.js", "text/javascript"), "/batch.css": ("batch.css", "text/css"),
                 "/auth-client.js": ("auth-client.js", "text/javascript"),
+                "/workspace-shell.js": ("workspace-shell.js", "text/javascript"),
+                "/team.css": ("team.css", "text/css"),
             }
             if secured:
                 static.update({"/": ("team.html", "text/html"), "/operations": ("batch.html", "text/html"),

@@ -6,6 +6,8 @@
 
 岗位如何分工和交接，见 [四岗位业务逻辑图与竞品借鉴](docs/ROLE_WORKFLOW.md)。
 
+最新界面采用「三类日常生产用户＋按需模型评测」的工作身份。项目在顶部切换，侧栏按岗位显示四字功能模块，公共资料按权限展示。 [岗位名称与导航说明](docs/ROLE_NAVIGATION.md)
+
 S2.3 的人工验收从 [集中验收清单](docs/NEXT_MANUAL_ACCEPTANCE.md) 开始。本地审核工具独立于产品导航，支持公开候选审核、冻结采集问题、核对 Target Model 原答以及导出六张兼容采集表。
 
 ```powershell
@@ -14,7 +16,7 @@ python -B -X utf8 -m samplecraft.admin --db .local/collab-demo/workspace.sqlite3
 python -B -X utf8 -m samplecraft.start --db .local/collab-demo/workspace.sqlite3 --port 8044
 ```
 
-`demo` 仅创建新库并一次性输出四个测试账号和随机密码，账号输出请留在本机。打开 [岗位工作台](http://127.0.0.1:8044/)，用 `demo-operations` 登录，选择「数据运营 → 体验示例」，开始处理三条明确标记为合成的图文记录。依次切换 `demo-production`、`demo-qa` 和 `demo-model` 体验交接。可用退出登录或不同浏览器配置文件切换身份。 [四岗位演示步骤](docs/COLLABORATION.md)
+`demo` 仅创建新库并一次性输出四个测试账号和随机密码，账号输出请留在本机。打开 [岗位工作台](http://127.0.0.1:8044/)，用 `demo-operations` 登录，选择「坏例分流 → 体验示例」，开始处理三条明确标记为合成的图文记录。依次切换 `demo-production`、`demo-qa`，需要评价时再用 `demo-model` 体验交接。可用退出登录或不同浏览器配置文件切换身份。 [协作演示步骤](docs/COLLABORATION.md)
 
 独立正式本机库使用 `python -B -X utf8 -m samplecraft.admin --db .local/team/workspace.sqlite3 init --username 管理员用户名`。用户名使用字母或数字开头的英文标识，密码由终端安全读取。默认 `python -B -X utf8 -m samplecraft.start` 启动该库。旧数据库的保全、回退与导入见 [迁移说明](docs/COLLABORATION.md#数据库迁移与回退)。
 

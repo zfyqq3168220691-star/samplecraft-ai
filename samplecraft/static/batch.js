@@ -13,6 +13,7 @@ const brief = {
 const storagePrefix = "samplecraft-batch:";
 const teamProject = location.pathname === "/operations" ? new URLSearchParams(location.search).get("project") : null;
 let navigation = 0;
+let shellContext;
 
 function node(tag, attrs = {}, ...children) {
   const element = document.createElement(tag);
@@ -80,6 +81,12 @@ const tag = (text, muted = false) => node("span", {class:muted ? "tag muted" : "
 const hint = (text) => node("p", {class:"hint"}, text);
 
 function renderNav(batch, current) {
+  if (teamProject && shellContext) {
+    document.querySelector("#open-single-workspace").hidden=true;
+    SampleCraftShell.mount(shellContext.session,shellContext.projects,shellContext.project,
+      ["plan","quality"].includes(current) ? "planning" : current==="delivery" ? "delivery" : "triage");
+    return;
+  }
   document.querySelector("#open-single-workspace").href = batch ?
     "/single?back=" + encodeURIComponent(url(batch.id, current)) : "/single";
   nav.replaceChildren(node("a", {href:"#home", class:!current ? "selected" : ""}, "今天的工作"));
@@ -97,6 +104,18 @@ function renderNav(batch, current) {
       ...(current === key ? {class:"selected", "aria-current":"page"} : {})}, label));
     else nav.append(node("span", {class:"locked"}, label));
   }
+}
+
+function stepNavigation(batch,current) {
+  if (!teamProject) return null;
+  return node("nav",{class:"actions batch-steps","aria-label":"当前批次步骤"},
+    ...Object.entries(steps).map(([key,label])=>{
+      const allowed=key==="import" || key==="diagnosis" && batch.items.length ||
+        key==="plan" && batch.groups.some(g=>g.disposition==="PRODUCE") ||
+        ["quality","delivery"].includes(key) && batch.approved_at;
+      return allowed ? node("a",{href:url(batch.id,key),class:current===key?"button primary":"button",
+        ...(current===key?{"aria-current":"step"}:{})},label) : node("span",{class:"tag muted"},label);
+    }));
 }
 
 function home(rows) {
@@ -467,6 +486,15 @@ function deliveryPanel(batch) {
 
 async function render() {
   const serial = ++navigation;
+  if (teamProject) {
+    const session=await SampleCraftSession.session();
+    if (!session) { location.replace("/"); return; }
+    const projects=await request("/api/projects");
+    const project=projects.find(row=>row.id===teamProject && row.roles.includes("operations"));
+    if (!project) throw Error("当前账号没有此项目的数据运营权限，请返回工作总览。");
+    if (serial!==navigation) return;
+    shellContext={session,projects,project};
+  }
   const hash = location.hash;
   if (/^#[a-f0-9]{32}$/.test(hash)) {
     location.replace("/single" + hash);
@@ -495,10 +523,12 @@ async function render() {
   const panels = {import:importPanel, diagnosis:diagnosePanel, plan:planPanel,
     quality:qualityPanel, delivery:deliveryPanel};
   view.replaceChildren(node("div",{class:"heading"},
-    node("div",{class:"heading-meta"},node("a",{href:"#home"},"今天的工作")," / ",steps[current]),
+    node("div",{class:"heading-meta"},node("a",{href:teamProject ? SampleCraftShell.home(shellContext.project,
+      ["plan","quality"].includes(current)?"planning":current==="delivery"?"delivery":"triage") : "#home"},
+      teamProject ? "返回模块列表" : "今天的工作")," / ",steps[current]),
     node("h1",{},batch.title),
     node("div",{class:"actions"},tag(batch.label),batch.kind === "demo" ? tag("合成练习",true) : null)),
-  panels[current](batch));
+  stepNavigation(batch,current),panels[current](batch));
 }
 
 addEventListener("hashchange", () => { notice.hidden = true; render().catch(report); });

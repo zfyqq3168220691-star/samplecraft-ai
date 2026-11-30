@@ -282,12 +282,42 @@ try {
   delete process.env.SAMPLECRAFT_TEST_TEAM;
   const roster = Object.fromEntries(team.roster.map((item)=>[item.role,item]));
   const home = teamUrl+"?project="+team.project;
+  const checkedNavigation=new Set();
+  let moduleVisits=0;
+  const navigationCheck=async(role)=>{
+    if (checkedNavigation.has(role)) return;
+    const expected={operations:["坏例分流","生产派工","批次交付"],production:["标注任务","样本编辑","返工处理"],
+      qa:["质检任务","质量审核","退回复审"],model:["交付接收","评价协议","效果对比"]};
+    const identity={operations:"数据运营负责人",production:"数据标注专员",qa:"数据质检专员",model:"模型评测人员"};
+    await shows("#current-role",identity[role]);
+    const links=await evaluate("Array.from(document.querySelectorAll('#team-nav a'),a=>({key:a.dataset.module,label:a.textContent}))");
+    assert.deepEqual(links.slice(0,4).map(x=>x.label),["工作总览",...expected[role]]);
+    assert(links.every(x=>x.label.length===4));
+    assert(!links.some(x=>x.label.includes("合成演示") || x.label==="项目与管理"));
+    assert.equal(await evaluate("document.querySelector('#project-switcher').value"),team.project);
+    for (const item of links) {
+      await click(`#team-nav [data-module='${item.key}']`);
+      await shows("h1",item.label);
+      assert.equal(await evaluate("document.querySelector('#team-nav [aria-current=page]').dataset.module"),item.key);
+      assert.equal(await evaluate("!!document.querySelector('#batch-notice:not([hidden])')"),false);
+      moduleVisits++;
+    }
+    if (role!=="operations") {
+      await evaluate("location.hash='#triage'");
+      await shows("h1","无法访问");
+    }
+    await click("#team-nav [data-module=overview]");
+    await shows("h1","工作总览");
+    await screenshot("navigation-"+role+".png");
+    checkedNavigation.add(role);
+  };
   const login = async(role) => {
     await fill("#login [name=username]",roster[role].username);
     await fill("#login [name=password]",roster[role].password);
     await submit("login");
     await shows("#account",roster[role].username);
-    await shows("h1","我的工作");
+    await shows("h1","工作总览");
+    await navigationCheck(role);
   };
   const logout = async()=>{
     await click("#logout");
@@ -338,10 +368,42 @@ try {
   }
   const sampleTasks=await teamFetch(tasksApi);
   await send("Page.navigate",{url:home});
-  await shows("h1","我的工作");
+  await shows("h1","工作总览");
+  await click("#team-nav [data-module=assets]");
+  await shows("h1","数据资产");
+  assert.equal(await evaluate("document.querySelectorAll('.asset-grid .card').length"),3);
+  await click("#team-nav [data-module=standards]");
+  await shows("h1","标注规范");
+  await shows("#team-view","保持不变");
+  await click("#team-nav [data-module=overview]");
+  await shows("h1","工作总览");
+  const otherProject=await evaluate("SampleCraftSession.send('/api/projects',{name:'导航隔离测试项目'})");
+  await send("Page.navigate",{url:home});
+  await shows("h1","工作总览");
+  await until(()=>evaluate("document.querySelector('#project-switcher')?.options.length===2"),"新项目已加载");
+  await fill("#project-switcher",otherProject.id);
+  await shows("h1","工作总览");
+  await until(()=>evaluate("document.querySelector('#project-switcher')?.value==="+JSON.stringify(otherProject.id)),"切换到新项目");
+  assert.equal(await evaluate("document.querySelectorAll('.team-queue [data-task-id]').length"),0);
+  await click("#team-nav [data-module=assets]");
+  await shows("h1","数据资产");
+  assert.equal(await evaluate("document.querySelectorAll('.asset-grid .card').length"),0);
+  await fill("#project-switcher",team.project);
+  await shows("h1","工作总览");
+  await until(()=>evaluate("document.querySelector('#project-switcher')?.value==="+JSON.stringify(team.project)),"切回原项目");
   await screenshot("team-operations.png");
   await logout();
   await login("production");
+  await click("#team-nav [data-module=assets]");
+  await shows("h1","数据资产");
+  assert.equal(await evaluate("document.querySelectorAll('.asset-grid .card').length"),2);
+  await click("#team-nav [data-module=annotation]");
+  await shows("h1","标注任务");
+  await openTask(sampleTasks[0]);
+  await click(".heading a");
+  await shows("h1","标注任务");
+  await click("#team-nav [data-module=overview]");
+  await shows("h1","工作总览");
   assert.equal(await evaluate(`fetch('${teamBatchApi}').then(r=>r.status)`),403);
   for(const [index, task] of sampleTasks.entries()) {
     await openTask(task);
@@ -352,7 +414,7 @@ try {
     await submit("submit-sample");
     await shows(".heading","已提交");
     await send("Page.navigate",{url:home});
-    await shows("h1","我的工作");
+    await shows("h1","工作总览");
   }
   await logout();
   await login("qa");
@@ -370,6 +432,7 @@ try {
   await has("#submit-sample [name=contrast]");
   assert.equal(await evaluate("!!document.querySelector('#submit-sample [name=caption]')"),false);
   assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"),true);
+  assert.equal(await evaluate("document.querySelector('#team-view').getBoundingClientRect().top < window.innerHeight * .65"),true);
   await screenshot("team-rework-mobile.png");
   await fill("#submit-sample [name=contrast]","方块在圆形左侧");
   await submit("submit-sample");
@@ -385,7 +448,7 @@ try {
     await click("#complete");
     await shows(".heading","已完成");
     await send("Page.navigate",{url:home});
-    await shows("h1","我的工作");
+    await shows("h1","工作总览");
   }
   await logout();
   await login("operations");
@@ -397,7 +460,7 @@ try {
   await submit("assign-evaluation");
   const handoff=await until(async()=> (await teamFetch(tasksApi)).find(task=>task.kind==="evaluation"),"评测任务");
   await send("Page.navigate",{url:home});
-  await shows("h1","我的工作");
+  await shows("h1","工作总览");
   await logout();
   await login("model");
   await openTask(handoff);
@@ -447,6 +510,8 @@ try {
       releasedMembers:2,handoff:"等待复测",viewportChecks:[1280,390],
       recovery:{allGroupsRoutedWithoutProduction:true,changedDispositionReachedPlan:true,
         singleWorkspaceReturn:["home","diagnosis","quality"]}},
+    navigation:{roleIdentities:checkedNavigation.size,moduleVisits,scopedAssets:2,operationsAssets:3,
+      projectSwitchIsolated:true,taskReturn:true,forbiddenModulesDenied:3},
     collaboration:{roleAccounts:4,assignedSamples:2,scopedRework:1,directPermissionDenied:true,
       evaluatedCases:2,decision:"DECLINE",viewportChecks:[1280,390]},
     candidateReview:{devVisible:2,holdoutDenied:1,draftPersisted:true,noAutoConfirm:true,unrunConfirmationDenied:true}}));
