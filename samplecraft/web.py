@@ -37,6 +37,8 @@ def server_for(workspace, port=8042, *, collaboration=False):
                 pass
 
         def send(self, status, content, content_type, **headers):
+            if secured:
+                secured.record_access(self,urlsplit(self.path).path,status)
             self.send_response(status)
             self.send_header("Content-Length", str(len(content)))
             self.send_header("Content-Type", content_type)
@@ -71,6 +73,9 @@ def server_for(workspace, port=8042, *, collaboration=False):
 
         def route(self):
             self.extra_headers = {}
+            self._actor = None
+            self._access_context = None
+            self._denial_reason = 'denied'
             if not self.local_host():
                 self.reject_request("请使用本机 127.0.0.1 地址")
                 return
@@ -99,6 +104,7 @@ def server_for(workspace, port=8042, *, collaboration=False):
             except UnknownRoute:
                 self.json_response(404, {"error": "找不到该页面"})
             except identity.AccessError as exc:
+                self._denial_reason = getattr(exc,'reason_category','not_authorized')
                 self.json_response(exc.status, {"error": str(exc)})
             except sqlite3.OperationalError as exc:
                 if getattr(exc, "sqlite_errorcode", None) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):

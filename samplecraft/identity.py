@@ -41,7 +41,7 @@ def add_account(conn, username, password, admin=False):
         raise WorkflowError("用户名已存在")
     salt = secrets.token_hex(16)
     account = uuid.uuid4().hex
-    conn.execute("INSERT INTO account VALUES (?,?,?,?,?,?)",
+    conn.execute("INSERT INTO account(id,username,password,enabled,admin,created_at) VALUES (?,?,?,?,?,?)",
                  (account, username, salt + ":" + _secret(password, salt), 1, int(admin), now()))
     return account
 
@@ -81,7 +81,7 @@ def login(workspace, username, password):
 def session_user(conn, token):
     if not isinstance(token, str) or not re.fullmatch(r"[\w-]{43}", token, re.ASCII):
         raise AccessError(401, "请登录")
-    row = conn.execute("""SELECT a.id,a.username,a.admin FROM session s JOIN account a ON a.id=s.user_id
+    row = conn.execute("""SELECT a.id,a.username,a.admin,a.nickname,(a.avatar IS NOT NULL) AS has_avatar FROM session s JOIN account a ON a.id=s.user_id
         WHERE s.token_hash=? AND s.expires_at>? AND a.enabled=1""", (_hash(token), time.time())).fetchone()
     if not row:
         raise AccessError(401, "会话已失效，请登录")
@@ -115,13 +115,37 @@ def create_project(conn, actor, name):
         raise WorkflowError("项目名称最多 100 字")
     key = uuid.uuid4().hex
     conn.execute("INSERT INTO project VALUES (?,?,?,?)", (key, title, actor, now()))
-    conn.execute("INSERT INTO project_member VALUES (?,?,'operations')", (key, actor))
+    conn.execute("INSERT INTO project_manager VALUES (?,?,?,?)", (key, actor, actor, now()))
     audit(conn, actor, key, "create_project", key)
     return key
 
 
 def add_member(conn, actor, project, user_id, role):
+    require_manager(conn,actor,project)
     if role not in ROLES or not conn.execute("SELECT 1 FROM account WHERE id=? AND enabled=1", (user_id,)).fetchone():
         raise WorkflowError("岗位或有效账号不存在")
     conn.execute("INSERT OR IGNORE INTO project_member VALUES (?,?,?)", (project, user_id, role))
     audit(conn, actor, project, "add_member", user_id, {"role": role})
+
+
+def is_manager(conn, user, project):
+    return bool(conn.execute('SELECT 1 FROM project_manager m JOIN account a ON a.id=m.user_id '
+        'WHERE m.project_id=? AND m.user_id=? AND a.enabled=1',(project,user)).fetchone())
+
+
+def require_manager(conn,user,project):
+    from .access import require
+    require(conn,user,'project',project,'manage')
+
+
+def remove_member(conn,actor,project,user,role=None):
+    require_manager(conn,actor,project)
+    if role is not None and role not in ROLES:
+        raise WorkflowError('工作身份无效')
+    if role is None and is_manager(conn,user,project):
+        if conn.execute('SELECT COUNT(*) FROM project_manager WHERE project_id=?',(project,)).fetchone()[0]<=1:
+            raise WorkflowError('项目至少保留一名管理员')
+        conn.execute('DELETE FROM project_manager WHERE project_id=? AND user_id=?',(project,user))
+    conn.execute('DELETE FROM project_member WHERE project_id=? AND user_id=?'+(' AND role=?' if role else ''),
+        (project,user,role) if role else (project,user))
+    audit(conn,actor,project,'remove_member',user,{'role':role})

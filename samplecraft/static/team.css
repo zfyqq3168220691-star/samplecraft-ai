@@ -10,12 +10,23 @@
 .result-bars progress { display: block; width: 100%; accent-color: #175baf; }
 output, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .role-select { margin-bottom: 14px; max-width: 19rem; }
+.nav { display:flex; flex-direction:column; position:sticky; top:0; align-self:start; height:calc(100vh - 70px); overflow-y:auto; }
+.nav nav { flex:1; }
+#account { margin-top:20px; padding-top:12px; border-top:1px solid #dce3ed; position:sticky; bottom:0; background:#fff; }
+#account-menu { width:100%; position:relative; }
+#account-menu summary { display:flex; align-items:center; gap:9px; padding:8px 0; }
+#account-menu strong { display:block; overflow-wrap:anywhere; }
+#account-menu .identity-role { display:block; font-size:.75rem; font-weight:400; }
+.account-avatar { flex-shrink:0; display:inline-grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#eaf2ff; object-fit:cover; }
+.account-panel { position:absolute; bottom:100%; left:0; width:100%; padding:10px; background:#fff; border:1px solid #dce3ed; border-radius:8px; box-shadow:0 8px 25px #17263b22; z-index:5; }
+.account-panel a,.account-panel small { display:block; padding:7px 0; overflow-wrap:anywhere; }
+.account-panel button { width:100%; }
 .workspace-context { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-left:auto; min-width:0; }
 .workspace-context select { width:auto; max-width:250px; }
 .identity-role { font-size:.85rem; color:#566479; }
 .masthead { flex-wrap:wrap; gap:12px 22px; }
 #account p { margin:0; }
-.nav nav { display:flex; flex-direction:column; min-height:calc(100vh - 160px); }
+.nav nav { display:flex; flex-direction:column; min-height:0; }
 .nav .nav-label:first-child { margin-top:0; }
 .nav .settings-label { margin-top:auto; padding-top:28px; }
 .module-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
@@ -37,6 +48,12 @@ output, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .team-queue li { flex-wrap: wrap; }
 }
 @media (max-width:560px) {
+  .nav { position:static; height:auto; overflow:visible; }
   .nav nav { min-height:0; flex-direction:row; }
   .nav .settings-label { margin:0; padding:0; }
+  #account { margin-top:6px; padding-top:4px; position:relative; }
+  #account-menu summary { padding:4px 0; }
+  #account-menu strong { display:inline; }
+  #account-menu .identity-role { display:inline; margin-left:8px; }
+  .account-panel { max-width:260px; }
 }

@@ -14,10 +14,11 @@ window.SampleCraftShell = (() => {
     for (const role of project?.roles || []) for (const [key,label] of modules[role] || []) {
       result.push({key,label,section:roleNames[role]});
     }
-    if (project) result.push(...shared.map(([key,label])=>({key,label,section:"共享资料"})));
+    if (project?.roles.length) result.push(...shared.map(([key,label])=>({key,label,section:"共享资料"})));
+    result.push({key:"ai-space",label:"AI空间",section:"SampleCraft AI"});
     if (project?.roles.includes("model")) result.push({key:"model-config",label:"模型配置",section:"设置"});
-    if (user.admin || project?.roles.includes("operations")) result.push({key:"manage",label:"项目设置",section:"设置"});
-    if (project?.roles.includes("operations")) result.push({key:"members",label:"成员权限",section:"设置"});
+    if (project?.is_manager) result.push({key:"manage",label:"项目设置",section:"设置"},{key:"members",label:"成员权限",section:"设置"});
+    if (user.admin) result.push({key:"accounts",label:"平台账号",section:"设置"});
     return result;
   }
   const home = (project, key="overview") => "/"+(project ? "?project="+encodeURIComponent(project.id) : "")+"#"+key;
@@ -52,9 +53,9 @@ window.SampleCraftShell = (() => {
     else { selector.append(make("option","暂无项目")); selector.disabled=true; }
     selector.onchange=()=>location.assign(home(projects.find(row=>row.id===selector.value)));
     const identity = make("span",(project?.roles || []).map(role=>roleNames[role]).join(" / ") ||
-      (session.user.admin ? "系统管理员" : "待分配工作身份"),"identity-role");
+      (project?.is_manager ? "项目管理员" : session.user.admin ? "平台管理员" : "待分配工作身份"),"identity-role");
     identity.id="current-role";
-    context.replaceChildren(selector,identity);
+    context.replaceChildren(selector);
     let account = document.querySelector("#account");
     if (!account) { account=make("div","","actions"); account.id="account"; header.append(account); }
     const logout=make("button","退出"); logout.id="logout"; logout.type="button";
@@ -66,8 +67,19 @@ window.SampleCraftShell = (() => {
         logout.disabled=false;
       }
     };
-    account.replaceChildren(make("span",session.user.username),logout);
-    header.append(context,account);
+    const avatar=session.user.has_avatar ? make('img') : make('span',(session.user.nickname || session.user.username).slice(0,1).toUpperCase(),'account-avatar');
+    if (session.user.has_avatar) { avatar.src='/api/profile/avatar'; avatar.alt='个人头像'; avatar.className='account-avatar'; }
+    const menu=make('details'); menu.id='account-menu';
+    const summary=make('summary');
+    const names=make('span'); names.append(make('strong',session.user.nickname || session.user.username),identity);
+    summary.append(avatar,names);
+    const panel=make('div','','account-panel');
+    for (const [key,label] of [['profile','个人资料'],['account-settings','账号设置']]) {
+      const link=make('a',label); link.href=home(project,key); panel.append(link);
+    }
+    panel.append(make('small','账号：'+session.user.username),logout);
+    menu.append(summary,panel); account.replaceChildren(menu);
+    header.append(context);
     const brand=header.querySelector(".identity"); if (brand) brand.href=home(project);
     const nav=document.querySelector("#team-nav, #workspace-nav"); nav.replaceChildren();
     let previous;
@@ -82,6 +94,7 @@ window.SampleCraftShell = (() => {
       if (current===item.key) { anchor.classList.add("selected"); anchor.setAttribute("aria-current","page"); }
       nav.append(anchor);
     }
+    document.querySelector('.nav').append(account);
   }
   return {roleNames, modules, entries, home, queueState, mount};
 })();

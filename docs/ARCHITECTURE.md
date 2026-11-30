@@ -6,6 +6,8 @@
 
 ## 当前运行图
 
+最新权限层为 `access.py` 统一资源判定、`identity.py` 平台/项目/业务身份、`collab.py` 受保护 API、`resources.py` 私人内容和知识契约。`experience.py` 仅生成登记在册的合成演示轮次，恢复不删除历史。新增对象仍在同一 SQLite 与单体内。 [权限矩阵与迁移](ACCESS_CONTROL.md) · [Assistant/Copilot 准备](AI_KNOWLEDGE_ARCHITECTURE.md)
+
 ![简化运行架构](diagrams/runtime-architecture.png)
 
 [SVG](diagrams/runtime-architecture.svg) · [Mermaid](diagrams/runtime-architecture.mmd)。

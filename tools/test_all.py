@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from samplecraft.core import Workspace
 from samplecraft.admin import demo
+from samplecraft import identity,experience
 from samplecraft.batches import demo_records
 from samplecraft.demo import draw_image, evaluation_fixtures
 from samplecraft.store import CollaborativeWorkspace
@@ -63,15 +64,22 @@ def browser_check(directory):
     team_db = directory / "team-browser.sqlite3"
     team_workspace = CollaborativeWorkspace(team_db)
     project, roster = demo(team_workspace)
+    with team_workspace.write() as conn:
+        manager=next(row for row in roster if row['role']=='project_admin')['id']
+        other_project=identity.create_project(conn,manager,'导航隔离测试项目')
+        identity.add_member(conn,manager,other_project,next(row for row in roster if row['role']=='operations')['id'],'operations')
     env = {**os.environ, "SAMPLECRAFT_LOCAL_MODEL": "", "SAMPLECRAFT_ENABLE_LIVE_MODEL": "0"}
     review, review_token = review_fixture(directory)
-    with server_for(Workspace(db), 0) as app, server_for(team_workspace, 0, collaboration=True) as team, review:
+    experience_workspace=CollaborativeWorkspace(directory/'experience.sqlite3')
+    experience_record,experience_roster=experience.seed(experience_workspace)
+    with server_for(Workspace(db), 0) as app, server_for(team_workspace, 0, collaboration=True) as team, review, server_for(experience_workspace,0,collaboration=True) as experience_server:
         server = threading.Thread(target=app.serve_forever, daemon=True)
         team_server = threading.Thread(target=team.serve_forever, daemon=True)
         review_server = threading.Thread(target=review.serve_forever, daemon=True)
         server.start()
         team_server.start()
         review_server.start()
+        experience_thread=threading.Thread(target=experience_server.serve_forever,daemon=True); experience_thread.start()
         try:
             with (directory / "worker.log").open("wb") as worker_log:
                 worker = subprocess.Popen(
@@ -84,9 +92,10 @@ def browser_check(directory):
                         ["node", str(ROOT / "tests/browser.mjs"),
                          f"http://127.0.0.1:{app.server_port}/", str(directory),
                          sys.executable, str(db), edge, f"http://127.0.0.1:{team.server_port}/", str(team_db),
-                         f"http://127.0.0.1:{review.server_port}/#{review_token}"],
-                        check=True, cwd=ROOT, env={**env, "SAMPLECRAFT_TEST_TEAM": json.dumps({"project": project, "roster": roster})},
-                        capture_output=True, encoding="utf-8", timeout=140,
+                         f"http://127.0.0.1:{review.server_port}/#{review_token}",f"http://127.0.0.1:{experience_server.server_port}/"],
+                        check=True, cwd=ROOT, env={**env, "SAMPLECRAFT_TEST_TEAM": json.dumps({"project": project, "roster": roster, "other_project":other_project}),
+                            'SAMPLECRAFT_TEST_EXPERIENCE':json.dumps({'record':experience_record,'roster':experience_roster})},
+                        capture_output=True, encoding="utf-8", timeout=220,
                     )
                 finally:
                     worker.terminate()
@@ -98,6 +107,7 @@ def browser_check(directory):
             team_server.join()
             review.shutdown()
             review_server.join()
+            experience_server.shutdown(); experience_thread.join()
     result = json.loads(output.stdout.strip())
     with zipfile.ZipFile(directory / "browser-delivery.zip") as artifact:
         manifest = json.loads(artifact.read("manifest.json"))

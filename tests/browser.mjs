@@ -4,7 +4,7 @@ import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {spawn, execFileSync} from "node:child_process";
 import path from "node:path";
 
-const [url, directory, python, db, edgePath, teamUrl, teamDb, reviewUrl] = process.argv.slice(2);
+const [url, directory, python, db, edgePath, teamUrl, teamDb, reviewUrl, experienceUrl] = process.argv.slice(2);
 const profile = path.join(directory, "edge-profile");
 await mkdir(profile, {recursive:true});
 const browser = spawn(edgePath, ["--headless=new", "--disable-gpu", "--no-first-run",
@@ -297,7 +297,7 @@ try {
     assert.equal(await evaluate("document.querySelector('#project-switcher').value"),team.project);
     for (const item of links) {
       await click(`#team-nav [data-module='${item.key}']`);
-      await shows("h1",item.label);
+      await shows("h1",item.key==='ai-space'?'SampleCraft AI':item.label);
       assert.equal(await evaluate("document.querySelector('#team-nav [aria-current=page]').dataset.module"),item.key);
       assert.equal(await evaluate("!!document.querySelector('#batch-notice:not([hidden])')"),false);
       moduleVisits++;
@@ -377,7 +377,7 @@ try {
   await shows("#team-view","保持不变");
   await click("#team-nav [data-module=overview]");
   await shows("h1","工作总览");
-  const otherProject=await evaluate("SampleCraftSession.send('/api/projects',{name:'导航隔离测试项目'})");
+  const otherProject={id:team.other_project};
   await send("Page.navigate",{url:home});
   await shows("h1","工作总览");
   await until(()=>evaluate("document.querySelector('#project-switcher')?.options.length===2"),"新项目已加载");
@@ -503,6 +503,55 @@ try {
   const custodyStatus=await evaluate("fetch('/case/SC-9203',{headers:{'X-Review-Token':location.hash.slice(1)}}).then(r=>r.status)");
   assert.equal(custodyStatus,404);
   await screenshot("candidate-review.png");
+  const experience=JSON.parse(process.env.SAMPLECRAFT_TEST_EXPERIENCE);
+  delete process.env.SAMPLECRAFT_TEST_EXPERIENCE;
+  const experiencePeople=Object.fromEntries(experience.roster.map(row=>[row.role,row]));
+  const experienceHome=experienceUrl+'?project='+experience.record.project_id;
+  const experienceLogin=async(role)=>{
+    await send('Page.navigate',{url:experienceHome});
+    await fill('#login [name=username]',experiencePeople[role].username);
+    await fill('#login [name=password]',experiencePeople[role].password);
+    await submit('login'); await shows('h1','工作总览');
+  };
+  await experienceLogin('operations');
+  assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=members]')"),false);
+  assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=manage]')"),false);
+  await click('#team-nav [data-module=assets]'); await shows('h1','数据资产');
+  const experienceAssets=await evaluate("document.querySelectorAll('.asset-grid .card').length");
+  assert.equal(experienceAssets,20);
+  await screenshot('experience-operations.png'); await logout();
+  await experienceLogin('production');
+  await click('#team-nav [data-module=annotation]'); await shows('h1','标注任务');
+  const editableTask=Object.entries(experience.record.tasks).find(([key,state])=>state==='IN_PROGRESS')[0];
+  await click(`[data-task-id='${editableTask}']`); await has('#submit-sample');
+  await fill('#submit-sample [name=caption]','PRIVATE_EDGE_DRAFT'); await click('#save-private-draft');
+  await shows('#batch-notice','私人草稿已保存');
+  await click('#account-menu summary'); await click("#account a[href$='#profile']"); await shows('h1','个人资料');
+  await fill('#personal-profile [name=nickname]','测试标注昵称');
+  await setFiles('#personal-profile [name=avatar]',['source.png']); await submit('personal-profile');
+  await shows('#account','测试标注昵称');
+  await until(()=>evaluate("document.querySelector('#account img')?.naturalWidth>0"),'头像实际加载');
+  await logout(); await experienceLogin('production'); await shows('#account','测试标注昵称');
+  await screenshot('account-profile.png'); await logout();
+  await experienceLogin('qa');
+  await click('#team-nav [data-module=inspection]'); await shows('h1','质量审核');
+  assert((await evaluate("document.querySelectorAll('[data-task-id]').length"))>0);
+  await screenshot('experience-qa.png'); await logout();
+  await experienceLogin('model');
+  await click('#team-nav [data-module=effects]'); await shows('h1','效果对比');
+  assert.equal(await evaluate("document.querySelectorAll('.module-list .card').length"),1);
+  await screenshot('experience-model.png'); await logout();
+  await experienceLogin('project_admin');
+  assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=accounts]')"),false);
+  await click('#team-nav [data-module=members]'); await shows('h1','成员权限');
+  assert.equal(await evaluate("document.querySelector('#team-nav [data-module=members]').getBoundingClientRect().bottom < window.innerHeight"),true);
+  assert.equal(await evaluate("document.querySelector('#account').getBoundingClientRect().bottom <= window.innerHeight"),true);
+  assert.equal(await evaluate(`fetch('/api/projects/${experience.record.project_id}/tasks').then(r=>r.status)`),403);
+  await screenshot('project-admin.png'); await logout();
+  await experienceLogin('platform_admin');
+  assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=members]')"),false);
+  await click('#team-nav [data-module=accounts]'); await shows('h1','平台账号');
+  await screenshot('platform-admin.png'); await logout();
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({status:"PASS", browser:"Edge", uploaded:1, reworked:1, released:1,
     offlineCompared:2, adopted:1, viewportChecks:[1280,390], batch:{imported:3, missingRetried:1,
@@ -514,7 +563,9 @@ try {
       projectSwitchIsolated:true,taskReturn:true,forbiddenModulesDenied:3},
     collaboration:{roleAccounts:4,assignedSamples:2,scopedRework:1,directPermissionDenied:true,
       evaluatedCases:2,decision:"DECLINE",viewportChecks:[1280,390]},
-    candidateReview:{devVisible:2,holdoutDenied:1,draftPersisted:true,noAutoConfirm:true,unrunConfirmationDenied:true}}));
+    candidateReview:{devVisible:2,holdoutDenied:1,draftPersisted:true,noAutoConfirm:true,unrunConfirmationDenied:true},
+    experience:{accounts:6,assets:experienceAssets,nonEmptyWorkflowStates:true,modelReportVisible:true,projectManagerDataDenied:true},
+    accountCenter:{nicknamePersisted:true,avatarLoaded:true,privateDraftSaved:true,platformAdminSeparated:true}}));
 } finally {
   if (ws) ws.close();
   browser.kill();

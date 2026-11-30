@@ -511,7 +511,7 @@ async function render() {
   const batch = await request(endpoint(match[1]));
   if (teamProject) {
     const base = "/api/projects/" + teamProject;
-    [batch.members,batch.tasks] = await Promise.all([request(base+"/members"),request(base+"/tasks")]);
+    [batch.members,batch.tasks] = await Promise.all([request(base+"/workers"),request(base+"/tasks")]);
     batch.tasks = batch.tasks.filter((task) => task.iteration_id === batch.id);
   }
   if (serial !== navigation) return;

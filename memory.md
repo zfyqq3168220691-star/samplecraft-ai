@@ -4,8 +4,13 @@
 
 ## 当前状态
 
+- 最新阶段完成完整合成体验、统一授权和账号中心。平台管理员、独立项目管理员、四业务身份分离；运营不能管理成员，私人对话/草稿默认 owner 可见，质检盲审去除结构化制作人标识。迁移到 v5 前备份，旧项目仅创建者初始管理，原成员保留。 [权限](docs/ACCESS_CONTROL.md)
+- 新体验库 `.local/experience-demo/workspace.sqlite3` 有 6 账号、5 批次、20 图文、18 任务、3 交付、2 评价；恢复只新建轮次，旧用户数据不删除。新版预览 **8046**，四业务密码沿用旧说明，新管理凭据见忽略文件 `.local/experience-demo/test-accounts.txt`。停止旧服务的命令被自动审批拒绝（blocked by policy），**8044 保留为旧预览**，不作为本轮验收入口。六账号实际登录退出验证通过。 [体验指南](docs/DEMO_DATA.md)
+- 最终实跑 74 项 Python、6 类 Edge 场景、33 次业务菜单访问，原流程与实验门禁保留。 [验收](docs/BUSINESS_ACCESS_VERIFICATION.json) · [审计](docs/BUSINESS_ACCESS_AUDIT.md)
+- Assistant/Copilot、平台/项目双层知识及私有对话已确认架构；本轮只有资源契约、受控文本查询、对话存储与只读工具接口，无完整聊天 UI、真实推理或向量 RAG。 [后续边界](docs/AI_KNOWLEDGE_ARCHITECTURE.md)。真实数据和 S3–S5 状态未变，调用预算仍无新授权。
+
 - 岗位导航已接入界面：三类日常生产用户（数据运营负责人、数据标注专员、数据质检专员）及按需模型评测人员；保留原四种权限和账号。顶部切换项目，侧栏四字功能模块，公共资料按权限读取原数据；待处理与等待他人分开。 [实现及边界](docs/ROLE_NAVIGATION.md)
-- 最新导航验收为 63 项 Python、4 条 Edge 流程通过，4 种身份共 31 次菜单访问，另核验跨项目隔离、2/3 条授权素材、详情返回及手机首屏。8044 的 s23-demo 服务已重启为新版，读回脚本字节一致；4 账号及现有记录数量不变。本机账号说明已更新工作身份，密码未改。 [验收](docs/ROLE_NAVIGATION_VERIFICATION.json)
+- 前轮导航验收为 63 项 Python、4 条 Edge 流程通过，4 种身份共 31 次菜单访问，另核验跨项目隔离、2/3 条授权素材、详情返回及手机首屏。当时使用 8044 的 s23-demo，本轮新入口改为 8046。 [前轮验收](docs/ROLE_NAVIGATION_VERIFICATION.json)
 
 - 已核查 FiftyOne Enterprise、Label Studio Enterprise、Encord 官方岗位与工作流资料，新增 [四岗位业务泳道图和模块映射](docs/ROLE_WORKFLOW.md)。图示当前链路，明确 REFER 调查派工等尚未接通环节，未新增业务功能。
 

@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from . import identity
-from .core import WorkflowError
+from .core import WorkflowError, canonical
 from .store import CollaborativeWorkspace, backup
 
 
@@ -17,14 +17,16 @@ def demo(workspace):
     with workspace.write() as conn:
         if conn.execute("SELECT 1 FROM account").fetchone():
             raise WorkflowError("测试账号初始化要求独立的空库")
-        for i, role in enumerate(identity.ROLES):
+        for role in (*identity.ROLES,'project_admin','platform_admin'):
             name = "demo-" + role
             password = secrets.token_urlsafe(18)
-            key = identity.add_account(conn, name, password, admin=i == 0)
+            key = identity.add_account(conn, name, password, admin=role=='platform_admin')
             roster.append({"id": key, "username": name, "role": role, "password": password})
-        project = identity.create_project(conn, roster[0]["id"], "合成演示项目 · 测试专用")
-        for member in roster[1:]:
-            identity.add_member(conn, roster[0]["id"], project, member["id"], member["role"])
+        manager=next(row for row in roster if row['role']=='project_admin')['id']
+        project = identity.create_project(conn, manager, "合成演示项目 · 测试专用")
+        for member in roster:
+            if member['role'] in identity.ROLES:
+                identity.add_member(conn, manager, project, member["id"], member["role"])
     return project, roster
 
 
@@ -43,6 +45,9 @@ def main():
     commands.add_parser("demo").add_argument("--confirm", required=True)
     commands.add_parser("backup").add_argument("--out", type=Path, required=True)
     commands.add_parser("migrate")
+    experience_parser=commands.add_parser('experience')
+    experience_parser.add_argument('--confirm',required=True)
+    experience_parser.add_argument('--reset',action='store_true')
     claim = commands.add_parser("claim-legacy")
     claim.add_argument("--project", required=True)
     claim.add_argument("--by", required=True)
@@ -57,7 +62,14 @@ def main():
         workspace = CollaborativeWorkspace(args.db)
         if workspace.migration_backup:
             print(f"迁移前备份 {workspace.migration_backup}")
-        if args.action == "init":
+        if args.action=='experience':
+            if args.confirm!='SYNTHETIC_DEMO': raise WorkflowError('请确认 SYNTHETIC_DEMO')
+            from .experience import seed
+            record,roster=seed(workspace,reset=args.reset)
+            print(canonical(record))
+            for member in roster:
+                print(f"测试账号 {member['username']}  临时密码 {member['password']}")
+        elif args.action == "init":
             password = getpass.getpass("管理员密码（不回显）: ")
             if password != getpass.getpass("再次输入密码: "):
                 raise WorkflowError("两次输入不同")

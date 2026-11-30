@@ -210,7 +210,7 @@ class S23Test(unittest.TestCase):
     def test_formal_adoption_requires_separate_source_reviewer_and_frozen_report(self):
         ws = CollaborativeWorkspace(self.root / "adopt.sqlite3")
         project, people = admin.demo(ws)
-        ops, model = people[0], people[-1]
+        ops, model = (next(person for person in people if person['role']==role) for role in ('operations','model'))
         base = {"dataset_sha256": "a"*64, "experiment_id": "external fixture", "intervention": "prompt fixture",
                 "baseline_config": "base", "candidate_config": "new", "model": "fixture", "model_version": "v1",
                 "prompt_version": "fixture-v2", "kind": "target_effect", "mode": "external"}

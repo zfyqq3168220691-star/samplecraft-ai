@@ -8,7 +8,7 @@ from contextlib import closing
 from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs, urlsplit
 
-from . import ai, batch_results, batches, identity, tasks
+from . import ai, batch_results, batches, identity, tasks, access, resources
 from .core import WorkflowError, require_text, verify_image
 
 ID = r"([a-f0-9]{32})"
@@ -60,12 +60,32 @@ class CollaborativeAPI:
     def __init__(self, workspace):
         self.workspace = workspace
 
+    def record_access(self,handler,path,status):
+        if not path.startswith('/api/'): return
+        parts=path.split('/')[2:]
+        family=parts[0] if parts else 'api'
+        key=parts[1] if len(parts)>1 and re.fullmatch('[a-f0-9]{32}',parts[1]) else 'collection'
+        context=getattr(handler,'_access_context',None)
+        with self.workspace.write() as conn:
+            kinds={'projects':'project','tasks':'task','issues':'issue','iterations':'batch','documents':'document','conversations':'conversation'}
+            if context is None and family in kinds and key!='collection' and getattr(handler,'_actor',None):
+                context=access.decide(conn,handler._actor,kinds[family],key,'read')
+            conn.execute('INSERT INTO access_event(actor_id,project_id,resource_type,resource_id,action,allowed,reason,created_at) VALUES (?,?,?,?,?,?,?,?)',
+                (getattr(handler,'_actor',None),context.project_id if context else None,family,key,
+                 handler.command.lower(),int(status<400),'allowed' if status<400 else getattr(handler,'_denial_reason','denied') if status in (401,403,404) else 'invalid_request',resources.now()))
+
     def get(self, handler, path, legacy):
         with closing(self.workspace._connect()) as conn:
             conn.execute("BEGIN")
             token = _token(handler)
             user = identity.session_user(conn, token)
             actor = user["id"]
+            handler._actor=actor
+            handler._access_context=access.preflight(conn,actor,path,'GET')
+            special=resources.get(conn,user,path,handler.path)
+            if special is not None:
+                payload,media=special
+                return handler.json_response(200,payload) if media=='json' else handler.send(200,payload,media)
             if path == "/api/session":
                 return handler.json_response(200, {"user": user, "csrf": identity.csrf(token)})
             if path == "/api/model-config":
@@ -76,20 +96,30 @@ class CollaborativeAPI:
                     config = None
                 return handler.json_response(200, {"configuration": config})
             if path == "/api/projects":
-                rows = conn.execute("""SELECT p.id,p.name,m.role FROM project_member m JOIN project p ON p.id=m.project_id
-                    WHERE m.user_id=? ORDER BY p.name,m.role""", (actor,))
+                rows = conn.execute("""SELECT p.id,p.name,m.role FROM project p LEFT JOIN project_member m
+                    ON m.project_id=p.id AND m.user_id=? WHERE m.user_id=? OR EXISTS(
+                    SELECT 1 FROM project_manager x WHERE x.project_id=p.id AND x.user_id=?) ORDER BY p.name,m.role""", (actor,actor,actor))
                 projects = {}
                 for row in rows:
-                    projects.setdefault(row["id"], {"id": row["id"], "name": row["name"], "roles": []})["roles"].append(row["role"])
+                    item=projects.setdefault(row['id'],{'id':row['id'],'name':row['name'],'roles':[],
+                        'is_manager':identity.is_manager(conn,actor,row['id']),
+                        'demo_active':bool(conn.execute('SELECT 1 FROM demo_generation WHERE project_id=? AND rowid=(SELECT MAX(rowid) FROM demo_generation)',(row['id'],)).fetchone())})
+                    if row['role']: item['roles'].append(row['role'])
                 return handler.json_response(200, list(projects.values()))
             if path == "/api/accounts":
                 _admin(user)
                 rows = conn.execute("SELECT id,username,enabled,admin FROM account ORDER BY username")
                 return handler.json_response(200, [dict(row) for row in rows])
-            match = re.fullmatch(f"/api/projects/{ID}/(members|tasks|audit|status)", path)
+            match = re.fullmatch(f"/api/projects/{ID}/(members|managers|workers|tasks|audit|status)", path)
             if match:
                 project, action = match.groups()
-                identity.require_role(conn, actor, project, *identity.ROLES)
+                if action in ('members','managers','audit'): identity.require_manager(conn,actor,project)
+                else: identity.require_role(conn, actor, project, *identity.ROLES)
+                if action=='managers':
+                    return handler.json_response(200,[dict(row) for row in conn.execute('SELECT a.username,a.enabled FROM project_manager m JOIN account a ON a.id=m.user_id WHERE m.project_id=?',(project,))])
+                if action=='workers':
+                    identity.require_role(conn,actor,project,'operations')
+                    return handler.json_response(200,_member_list(conn,project))
                 if action == "tasks":
                     return handler.json_response(200, tasks.available(conn, actor, project))
                 if action == "status":
@@ -99,8 +129,11 @@ class CollaborativeAPI:
                     if ops:
                         ids = {row[0] for row in conn.execute("SELECT iteration_id FROM project_iteration WHERE project_id=?", (project,))}
                     rows = [item for item in batches.overview(self.workspace) if item["id"] in ids]
+                    if not ops:
+                        rows=[row | {'total':sum(t['kind']=='sample' and t['iteration_id']==row['id'] for t in permitted),
+                            'pending':0,'label':'已授权关联任务'} for row in rows]
                     return handler.json_response(200, rows)
-                identity.require_role(conn, actor, project, "operations")
+                identity.require_manager(conn,actor,project)
                 if action == "members":
                     return handler.json_response(200, _member_list(conn, project))
                 rows = conn.execute("""SELECT e.*,a.username FROM audit_event e LEFT JOIN account a ON a.id=e.actor_id
@@ -115,10 +148,14 @@ class CollaborativeAPI:
                 result = task | {"grants": grants, "history": [dict(row) for row in conn.execute(
                     """SELECT e.*,u.username FROM task_event e JOIN account u ON u.id=e.actor_id
                     WHERE task_id=? ORDER BY e.id""", (task["id"],))]}
+                if grants['execute']:
+                    draft=conn.execute('SELECT payload FROM private_draft WHERE task_id=? AND owner=?',(task['id'],actor)).fetchone()
+                    result['private_draft']=json.loads(draft[0]) if draft else None
                 if task["issue_id"]:
                     issue = self.workspace.inspect(task["issue_id"])
-                    rows = conn.execute("""SELECT t.id,t.state FROM collab_task t WHERE t.iteration_id=? AND t.kind='sample'""",
+                    rows = conn.execute("""SELECT t.* FROM collab_task t WHERE t.iteration_id=? AND t.kind='sample'""",
                                         (task["iteration_id"],)).fetchall()
+                    rows=[row for row in rows if any(tasks.allowed(conn,dict(row),actor).values())]
                     result["sample"] = issue
                     result["batch_progress"] = {"completed": sum(x["state"] == "COMPLETED" for x in rows), "assigned": len(rows)}
                 else:
@@ -129,7 +166,7 @@ class CollaborativeAPI:
                         "synthetic": any(x["source"]["observation_kind"] == "synthetic_demo" for x in manifest["members"]),
                         "quality": batch_results.quality_snapshot(conn, task["iteration_id"], manifest)}
                     result["evaluations"] = batch_results.inspect(conn, task["id"])
-                return handler.json_response(200, result)
+                return handler.json_response(200, access.redact_task(result,actor,access.decide(conn,actor,'task',task['id'],'read')))
             if path == "/api/iterations":
                 project = _query(handler, "project")
                 identity.require_role(conn, actor, project, "operations")
@@ -147,6 +184,8 @@ class CollaborativeAPI:
             if match:
                 _iteration_scope(conn, actor, match[1], *("operations", "model") if match[2] else ("operations",))
                 if match[2]:
+                    delivery=conn.execute('SELECT id FROM batch_delivery WHERE iteration_id=?',(match[1],)).fetchone()
+                    access.require(conn,actor,'delivery',delivery[0] if delivery else '', 'export')
                     return legacy(path)
                 iteration = batches.inspect(self.workspace, match[1])
                 results = conn.execute("""SELECT e.id,e.kind,e.setup,e.decision FROM batch_evaluation e
@@ -176,6 +215,7 @@ class CollaborativeAPI:
         if not row:
             identity.forbidden()
         identity.require_role(conn, actor, _issue_project(conn, row[0]), "operations")
+        access.require(conn,actor,'issue',row[0],'export')
 
     def _proposal(self, handler, scope, key, data):
         token = _token(handler)
@@ -184,6 +224,8 @@ class CollaborativeAPI:
             if not hmac.compare_digest(handler.headers.get("X-CSRF-Token", ""), identity.csrf(token)):
                 identity.forbidden("会话操作凭据不符")
             actor = user["id"]
+            handler._actor=actor
+            handler._access_context=access.preflight(conn,actor,f'/api/{scope}/{key}/ai-proposal','POST')
             if scope == "issues":
                 issue_key = key
                 project = _issue_project(conn, key)
@@ -230,6 +272,7 @@ class CollaborativeAPI:
             result = {"status": "FAILED", "id": attempt, "resources": run.resources(), "error": str(exc)}
         ai.save_json(directory / "summary.json", result)
         with self.workspace.write() as conn:
+            access.require(conn,actor,'issue' if scope=='issues' else 'task',key,'read')
             identity.audit(conn, actor, project, "ai.proposal", issue_key, {"run_id": attempt, "status": result["status"]})
         return result
 
@@ -256,6 +299,10 @@ class CollaborativeAPI:
             if not hmac.compare_digest(handler.headers.get("X-CSRF-Token", ""), identity.csrf(token)):
                 identity.forbidden("会话操作凭据不符")
             actor = user["id"]
+            handler._actor=actor
+            handler._access_context=access.preflight(conn,actor,path,'POST')
+            special=resources.post(conn,user,path,data)
+            if special is not None: return special
             if path == "/api/logout":
                 identity.logout(conn, token, actor)
                 _set_cookie(handler, "", 0)
@@ -280,14 +327,44 @@ class CollaborativeAPI:
             if path == "/api/projects":
                 _admin(user)
                 return {"id": identity.create_project(conn, actor, data.get("name"))}
+            if path=='/api/demo/restore':
+                project=data.get('project_id')
+                identity.require_manager(conn,actor,project)
+                if not conn.execute('SELECT 1 FROM demo_generation WHERE project_id=? AND rowid=(SELECT MAX(rowid) FROM demo_generation)',(project,)).fetchone():
+                    identity.forbidden()
+                from .experience import seed
+                record,_=seed(self.workspace,reset=True)
+                identity.audit(conn,actor,project,'demo.restore',record['generation'])
+                return {'project_id':record['project_id'],'preserved_history':True}
             match = re.fullmatch(f"/api/projects/{ID}/members", path)
             if match:
-                identity.require_role(conn, actor, match[1], "operations")
+                identity.require_manager(conn,actor,match[1])
                 created = conn.execute("SELECT id FROM account WHERE username=?", (data.get("username", ""),)).fetchone()
                 if not created:
                     raise WorkflowError("账号不存在")
-                identity.add_member(conn, actor, match[1], created[0], data.get("role"))
+                if data.get('action')=='remove': identity.remove_member(conn,actor,match[1],created[0],data.get('role'))
+                else: identity.add_member(conn, actor, match[1], created[0], data.get("role"))
                 return {"ok": True}
+            match=re.fullmatch(f'/api/projects/{ID}/managers',path)
+            if match:
+                identity.require_manager(conn,actor,match[1])
+                target=conn.execute('SELECT id FROM account WHERE username=? AND enabled=1',(data.get('username'),)).fetchone()
+                if not target: raise WorkflowError('有效账号不存在')
+                if data.get('action')=='remove':
+                    if conn.execute('SELECT COUNT(*) FROM project_manager WHERE project_id=?',(match[1],)).fetchone()[0]<=1:
+                        raise WorkflowError('项目至少保留一名管理员')
+                    conn.execute('DELETE FROM project_manager WHERE project_id=? AND user_id=?',(match[1],target[0]))
+                else: conn.execute('INSERT OR IGNORE INTO project_manager VALUES (?,?,?,?)',(match[1],target[0],actor,resources.now()))
+                identity.audit(conn,actor,match[1],'manager.change',target[0])
+                return {'ok':True}
+            match=re.fullmatch(f'/api/projects/{ID}/settings',path)
+            if match:
+                identity.require_manager(conn,actor,match[1])
+                title=require_text(data,'name')
+                if len(title)>100: raise WorkflowError('项目名称最多100字')
+                conn.execute('UPDATE project SET name=? WHERE id=?',(title,match[1]))
+                identity.audit(conn,actor,match[1],'project.settings',match[1])
+                return {'ok':True}
             match = re.fullmatch(f"/api/iterations/{ID}/tasks", path)
             if match:
                 return {"id": tasks.assign(conn, actor, match[1], data)}

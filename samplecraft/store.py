@@ -54,6 +54,35 @@ MIGRATIONS = (
         created_by TEXT NOT NULL REFERENCES account(id), created_at TEXT NOT NULL);
     CREATE INDEX batch_evaluation_task ON batch_evaluation(task_id);
     """,
+    """
+    CREATE TABLE demo_generation(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES project(id),
+        manifest TEXT NOT NULL, created_at TEXT NOT NULL);
+    """,
+    """
+    CREATE TABLE project_manager(project_id TEXT NOT NULL REFERENCES project(id), user_id TEXT NOT NULL REFERENCES account(id),
+        granted_by TEXT NOT NULL REFERENCES account(id), created_at TEXT NOT NULL, PRIMARY KEY(project_id,user_id));
+    INSERT INTO project_manager SELECT id,created_by,created_by,created_at FROM project;
+    INSERT INTO audit_event(actor_id,project_id,action,object_id,detail,created_at)
+        SELECT created_by,id,'migration.project_manager',created_by,'{"strategy":"project_creator_only"}',created_at FROM project;
+    ALTER TABLE account ADD COLUMN nickname TEXT NOT NULL DEFAULT '';
+    ALTER TABLE account ADD COLUMN avatar BLOB;
+    ALTER TABLE account ADD COLUMN avatar_type TEXT;
+    CREATE TABLE access_event(id INTEGER PRIMARY KEY, actor_id TEXT, project_id TEXT, resource_type TEXT NOT NULL,
+        resource_id TEXT NOT NULL, action TEXT NOT NULL, allowed INTEGER NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE private_draft(task_id TEXT NOT NULL REFERENCES collab_task(id), owner TEXT NOT NULL REFERENCES account(id),
+        payload TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(task_id,owner));
+    CREATE TABLE knowledge_document(id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES account(id), project_id TEXT REFERENCES project(id),
+        document_type TEXT NOT NULL, access_scope TEXT NOT NULL, allowed_roles TEXT NOT NULL, classification TEXT NOT NULL,
+        version INTEGER NOT NULL, status TEXT NOT NULL, source TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
+        task_id TEXT REFERENCES collab_task(id), created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE knowledge_chunk(id TEXT PRIMARY KEY, document_id TEXT NOT NULL REFERENCES knowledge_document(id),
+        document_version INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE ai_conversation(id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES account(id), project_id TEXT REFERENCES project(id),
+        title TEXT NOT NULL, access_scope TEXT NOT NULL DEFAULT 'private', messages TEXT NOT NULL DEFAULT '[]',
+        archived INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE conversation_attachment(id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES ai_conversation(id),
+        owner TEXT NOT NULL REFERENCES account(id), sha256 TEXT NOT NULL, media_type TEXT NOT NULL, content BLOB NOT NULL);
+    """,
 )
 
 

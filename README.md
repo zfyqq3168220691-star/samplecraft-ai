@@ -4,6 +4,8 @@
 
 产品与代码审阅从 [项目交接](docs/HANDOFF.md) 开始。实测记录和待验证的设计都在其中给出入口。
 
+最新阶段补齐完整合成体验数据、平台/项目管理与业务身份分离、私人草稿与左下角账号中心，并准备 Assistant/Copilot 的统一知识权限。 [体验数据与六账号](docs/DEMO_DATA.md) · [权限矩阵和迁移](docs/ACCESS_CONTROL.md) · [AI 工作空间准备](docs/AI_KNOWLEDGE_ARCHITECTURE.md)
+
 岗位如何分工和交接，见 [四岗位业务逻辑图与竞品借鉴](docs/ROLE_WORKFLOW.md)。
 
 最新界面采用「三类日常生产用户＋按需模型评测」的工作身份。项目在顶部切换，侧栏按岗位显示四字功能模块，公共资料按权限展示。 [岗位名称与导航说明](docs/ROLE_NAVIGATION.md)
@@ -12,11 +14,11 @@ S2.3 的人工验收从 [集中验收清单](docs/NEXT_MANUAL_ACCEPTANCE.md) 开
 
 ```powershell
 Set-Location D:/axm2/samplecraft-ai
-python -B -X utf8 -m samplecraft.admin --db .local/collab-demo/workspace.sqlite3 demo --confirm SYNTHETIC_DEMO
-python -B -X utf8 -m samplecraft.start --db .local/collab-demo/workspace.sqlite3 --port 8044
+python -B -X utf8 -m samplecraft.admin --db .local/experience-demo/workspace.sqlite3 experience --confirm SYNTHETIC_DEMO
+python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8046
 ```
 
-`demo` 仅创建新库并一次性输出四个测试账号和随机密码，账号输出请留在本机。打开 [岗位工作台](http://127.0.0.1:8044/)，用 `demo-operations` 登录，选择「坏例分流 → 体验示例」，开始处理三条明确标记为合成的图文记录。依次切换 `demo-production`、`demo-qa`，需要评价时再用 `demo-model` 体验交接。可用退出登录或不同浏览器配置文件切换身份。 [协作演示步骤](docs/COLLABORATION.md)
+`experience` 初次创建独立体验库并一次性输出六个测试账号和随机密码，口令请留在本机。打开 [岗位工作台](http://127.0.0.1:8046/)，用 `demo-operations` 登录即可看到预置的 20 条合成材料和不同阶段任务。四个业务账号仍为 demo-operations、demo-production、demo-qa、demo-model；管理另用 demo-project_admin 和 demo-platform_admin。左下角账号菜单支持个人资料与退出切换。 [体验与恢复](docs/DEMO_DATA.md)
 
 独立正式本机库使用 `python -B -X utf8 -m samplecraft.admin --db .local/team/workspace.sqlite3 init --username 管理员用户名`。用户名使用字母或数字开头的英文标识，密码由终端安全读取。默认 `python -B -X utf8 -m samplecraft.start` 启动该库。旧数据库的保全、回退与导入见 [迁移说明](docs/COLLABORATION.md#数据库迁移与回退)。
 

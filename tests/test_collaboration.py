@@ -219,8 +219,9 @@ class CollaborationTest(unittest.TestCase):
         published, _ = self.call(endpoint + "/publish", {}, role=ops)
         self.assertEqual(self.call(endpoint + "/publish", {}, role=ops)[0], published)
         self.call(endpoint + "/zip", role="production", expected=403)
-        self.call(endpoint + "/zip", role="model")
+        self.call(endpoint + "/zip", role="model", expected=403)
         handoff, _ = self.call(endpoint + "/tasks", {"kind": "evaluation", "assignee": self.roster["model"]["id"]}, role=ops)
+        self.call(endpoint + '/zip', role='model')
         task = "/api/tasks/" + handoff["id"]
         self.call(task + "/accept", {}, role="model")
         self.call(task + "/start", {}, role="model")

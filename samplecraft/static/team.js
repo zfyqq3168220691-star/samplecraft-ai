@@ -113,9 +113,14 @@ function sampleTask(task, base) {
   if (task.grants.execute && task.state === "IN_PROGRESS" && !task.blocked) {
     const fields = last ? review.fields : Object.keys(sampleFields);
     contents.push(SampleCraftSession.proposal(base+"/ai-proposal"));
-    contents.push(form("submit-sample","提交质检",fields.map((key)=>field(key,sampleFields[key],
-      {multiline:true,value:last?.payload[key] || sample.evidence[key==="fact" ? "accepted_fact" : key==="evidence" ? "fact_basis" : ""]})),
-      (payload)=>apply(base+"/submit",{payload,base_version:last?.version})));
+    const editor=form("submit-sample","提交质检",fields.map((key)=>field(key,sampleFields[key],
+      {multiline:true,value:task.private_draft?.[key] ?? last?.payload[key] ?? sample.evidence[key==="fact" ? "accepted_fact" : key==="evidence" ? "fact_basis" : ""]})),
+      (payload)=>apply(base+"/submit",{payload,base_version:last?.version}));
+    editor.append(perform('save-private-draft','保存私人草稿',async()=>{
+      await request(base+'/draft',{payload:Object.fromEntries(new FormData(editor))});
+      notice.hidden=false; notice.textContent='私人草稿已保存，仅本人可见。提交质检后才进入正式记录。';
+    }));
+    contents.push(editor);
   }
   if (task.grants.review && task.state === "QA_REVIEW" && !task.blocked) {
     contents.push(form("approve-sample","批准",[field("reason","审核理由")],
@@ -399,7 +404,7 @@ async function resourceModule(key,project,tasks,status) {
 
 function overview(project,data,status) {
   const tiles=SampleCraftShell.entries(project,{admin:false}).filter(entry=>
-    !["overview","manage","members","model-config","assets","standards","versions"].includes(entry.key));
+    !["overview","manage","members","accounts","ai-space","model-config","assets","standards","versions"].includes(entry.key));
   const labels={triage:"导入材料，核对事实和处理去向",planning:"确认要求，安排标注与独立质检",delivery:"核对完成情况，冻结并交付",
     annotation:"接收并查看全部标注任务",editor:"继续正在制作的样本",rework:"按审核意见局部修改",
     "qa-tasks":"查看审核任务及提交进度",inspection:"处理已提交的样本", "revision-review":"跟进返工与重新提交",
@@ -419,7 +424,7 @@ function overview(project,data,status) {
 
 async function manage(project,user,key="manage") {
   const screens = [];
-  if (user.admin && key==="manage") {
+  if (user.admin && key==="accounts") {
     const users = await request("/api/accounts");
     screens.push(card("用户管理",form("new-account","创建账号",[
       field("username","账号"),field("password","初始密码",{type:"password"}),],data=>apply("/api/accounts",data)),
@@ -432,20 +437,33 @@ async function manage(project,user,key="manage") {
       const added=await request("/api/projects",data);location.href=projectUrl(added,"#manage");
     })));
   }
-  if (project?.roles.includes("operations") && key==="members") {
+  if (project?.is_manager && key==="members") {
     const base = "/api/projects/"+project.id;
-    const [members,audit] = await Promise.all([request(base+"/members"),request(base+"/audit")]);
+    const [members,audit,managers] = await Promise.all([request(base+"/members"),request(base+"/audit"),request(base+'/managers')]);
     screens.push(card("成员和岗位",form("new-member","添加岗位",[
       field("username","已创建的账号"),selection("role","岗位",Object.entries(roles)),
     ],data=>apply(base+"/members",data)),table(["账号","岗位","状态"],
-      members.map((m)=>[m.username,roles[m.role],m.enabled?"启用":"停用"]))),
+      members.map((m)=>[m.username,roles[m.role],m.enabled?"启用":"停用"])),
+      ...members.map(m=>perform('revoke-'+m.id+'-'+m.role,'撤销 '+m.username+' 的'+roles[m.role],()=>
+        apply(base+'/members',{username:m.username,role:m.role,action:'remove'})))),
+    card('项目管理员授权',table(['管理员','状态'],managers.map(m=>[m.username,m.enabled?'启用':'停用'])),form('grant-manager','授权项目管理',[
+      field('username','已创建的账号'),selection('action','操作',[['add','授予项目管理'],['remove','撤销项目管理']])
+    ],data=>apply(base+'/managers',data))),
     card("操作审计",table(["时间","账号","动作","记录 ID"],
       audit.map((row)=>[row.created_at,row.username,row.action,row.object_id]))));
   }
   if (key==="manage" && project) screens.unshift(card("当前项目",para(project.name),
     hint("日常业务请使用岗位功能入口。成员与工作身份在「成员权限」中维护。"),
-    link("管理成员权限",projectUrl(project,"#members"))));
-  view.replaceChildren(moduleHeading(key==="members"?"成员权限":"项目设置","工作身份按项目授权，同一人可以兼任，标注与同任务质检须保持独立。"),
+    link("管理成员权限",projectUrl(project,"#members")),form('project-settings','保存项目名称',[
+      field('name','项目名称',{value:project.name})
+    ],data=>apply('/api/projects/'+project.id+'/settings',data))));
+  if(key==='manage' && project?.demo_active) screens.push(card('恢复演示轮次',
+    hint('新建一套合成业务状态，保留旧轮次和所有上传资料。'),perform('restore-demo','恢复演示数据',async()=>{
+      if(!confirm('新建演示轮次并保留全部历史？')) return;
+      const result=await request('/api/demo/restore',{project_id:project.id});
+      location.assign(projectUrl({id:result.project_id}));
+    })));
+  view.replaceChildren(moduleHeading(key==="members"?"成员权限":key==="accounts"?'平台账号':"项目设置","管理身份与业务身份分离，业务数据按授权访问。"),
     el("div",{class:"stack"},...screens));
 }
 
@@ -460,12 +478,12 @@ async function render() {
   const user = session.user;
   const current=moduleKey();
   SampleCraftShell.mount(session,projects,project,current);
-  const permitted=SampleCraftShell.entries(project,user).some(entry=>entry.key===current);
+  const permitted=['profile','account-settings'].includes(current) || SampleCraftShell.entries(project,user).some(entry=>entry.key===current);
   const task = /^#task\/([a-f0-9]{32})$/.exec(location.hash);
   if (task && project) {
     const data = await request("/api/tasks/"+task[1]);
     if (data.project_id !== project.id) throw Error("请先选择任务所属项目");
-    const members = data.grants.manage ? await request("/api/projects/"+project.id+"/members") : [];
+    const members = data.grants.manage ? await request("/api/projects/"+project.id+"/workers") : [];
     if (stamp === rendering) taskScreen(data,project,members);
     return;
   }
@@ -473,7 +491,32 @@ async function render() {
     view.replaceChildren(moduleHeading("无法访问","当前工作身份没有此功能权限。"),link("返回工作总览",projectUrl(project,"#overview")));
     return;
   }
-  if (["manage","members"].includes(current)) { await manage(project,user,current); return; }
+  if (["manage","members","accounts"].includes(current)) { await manage(project,user,current); return; }
+  if (['profile','account-settings'].includes(current)) {
+    view.replaceChildren(moduleHeading(current==='profile'?'个人资料':'账号设置','仅修改本人资料，工作身份由项目管理员授权。'),
+      card('账号信息',para('账号 · '+user.username),para('当前身份 · '+(project?.roles.map(r=>roles[r]).join(' / ') || '无业务身份')),
+        project?.is_manager ? para('项目管理员') : null,user.admin ? para('平台管理员') : null),
+      card('个人资料',form('personal-profile','保存资料',[
+        field('nickname','昵称',{value:user.nickname || user.username}),field('avatar','头像（PNG、JPEG、WebP，最多256KB）',{type:'file',optional:true})
+      ],async data=>{
+        const payload={nickname:data.nickname};
+        if (data.avatar?.size) {
+          if(data.avatar.size>256*1024) throw Error('头像最多256KB');
+          payload.avatar_base64=await new Promise((resolve,reject)=>{
+            const reader=new FileReader(); reader.onload=()=>resolve(reader.result.split(',')[1]); reader.onerror=reject; reader.readAsDataURL(data.avatar);
+          });
+        }
+        await request('/api/profile',payload); location.reload();
+      })));
+    return;
+  }
+  if(current==='ai-space') {
+    view.replaceChildren(moduleHeading('SampleCraft AI','工作空间准备'),card('Assistant · 独立助手',
+      para('规划支持多轮图文分析、授权知识查询和选定结论转知识建议。当前未启用聊天与模型推理。')),
+      card('Copilot · 岗位协作',para('沿用当前身份与资源权限，生成建议后由有权限的人确认。已接入的本机提案仍需独立模型授权。')),
+      card('资料与隐私',para('私人对话、附件和草稿默认仅本人可见。共享与知识发布需要明确确认，保留集金标准不进入模型上下文。')));
+    return;
+  }
   if (location.hash==="#model-config" && project?.roles.includes("model")) {
     const {configuration} = await request("/api/model-config");
     if (stamp === rendering) view.replaceChildren(el("h1",{},"模型配置"),card("本机推理",
@@ -482,8 +525,13 @@ async function render() {
     return;
   }
   if (!project) {
-    if(user.admin) await manage(project,user);
-    else view.replaceChildren(el("h1",{},"工作台"),hint("等待运营为你添加项目和岗位。"));
+    view.replaceChildren(moduleHeading('工作总览',user.admin?'请从平台账号管理开始，项目业务需要单独授权。':'等待项目管理员为你添加项目和工作身份。'));
+    return;
+  }
+  if(!project.roles.length) {
+    view.replaceChildren(moduleHeading('工作总览','你拥有项目管理身份，尚无业务工作身份。'),
+      card('项目管理',link('成员权限',projectUrl(project,'#members')),link('项目设置',projectUrl(project,'#manage')),
+        hint('管理权限不会自动开放业务资料。')));
     return;
   }
   const [data,status] = await Promise.all([request("/api/projects/"+project.id+"/tasks"),request("/api/projects/"+project.id+"/status")]);

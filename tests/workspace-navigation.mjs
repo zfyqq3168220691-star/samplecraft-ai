@@ -19,7 +19,9 @@ for (const role of ["operations","production","qa","model"]) {
 const combined=keys(["production","qa"]);
 assert(combined.includes("annotation") && combined.includes("inspection"));
 assert(!combined.includes("triage") && !combined.includes("manage"));
-assert.deepEqual(Array.from(shell.entries(null,{admin:true}),x=>x.key),["overview","manage"]);
+assert.deepEqual(Array.from(shell.entries(null,{admin:true}),x=>x.key),["overview","ai-space","accounts"]);
+assert(!keys(['operations']).includes('members'));
+assert(Array.from(shell.entries({roles:[],is_manager:true},{admin:false}),x=>x.key).includes('members'));
 const classify=(state,grants,blocked=null)=>shell.queueState({state,grants,blocked});
 assert.equal(classify("IN_PROGRESS",{execute:true}),"action");
 assert.equal(classify("SUBMITTED",{execute:true}),"waiting");

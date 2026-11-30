@@ -77,10 +77,9 @@ def lookup(conn, key):
 
 
 def allowed(conn, task, actor):
-    roles = identity.roles(conn, actor, task["project_id"])
-    return {"manage": "operations" in roles,
-            "execute": task["assignee"] == actor and task["role"] in roles,
-            "review": task["reviewer"] == actor and "qa" in roles and actor not in (task["assignee"], task["producer"])}
+    from .access import decide
+    return {name:decide(conn,actor,'task',task['id'],action).allowed
+            for name,action in [('manage','manage'),('execute','execute'),('review','approve')]}
 
 
 def available(conn, actor, project):
@@ -93,7 +92,8 @@ def available(conn, actor, project):
         task = dict(row)
         grants = allowed(conn, task, actor)
         if any(grants.values()):
-            rows.append(task | {"grants": grants})
+            from .access import decide, redact_task
+            rows.append(redact_task(task | {"grants": grants},actor,decide(conn,actor,'task',task['id'],'read')))
     return rows
 
 
@@ -152,6 +152,7 @@ def action(workspace, conn, user, key, name, data):
                 workspace.revise(issue, data.get("base_version"), payload)
             else:
                 workspace.submit(issue, payload)
+            conn.execute('DELETE FROM private_draft WHERE task_id=? AND owner=?',(key,actor))
             return _transition(conn, task, actor, name, "SUBMITTED", {"producer": actor, "submitted_at": now()})
         if name == "begin-review" and state == "SUBMITTED":
             return _transition(conn, task, actor, name, "QA_REVIEW")
