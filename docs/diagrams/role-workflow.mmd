@@ -1,0 +1,47 @@
+flowchart TB
+  subgraph OPS[数据运营｜迭代、诊断、计划、派工、交付、独立复核]
+    start([发现图文模型问题]) --> intake[导入原图、原答及来源]
+    intake --> check[核查事实与证据；可请求 AI 分流提案]
+    check --> route{人工确认处理去向}
+    route -->|PRODUCE| plan[批准生产计划与覆盖要求]
+    route -->|CORRECT| correct[保存有依据的参考答案修订]
+    route -->|WAIT| wait[补齐图像或事实]
+    wait --> check
+    route -->|REFER| refer[记录转交模型负责人]
+    refer -. 人工衔接，调查派工待补 .-> investigate[外部调查模型或请求链路]
+    plan --> assign[分派制作任务与独立 QA]
+    publishGate{生产任务完成且批次条件齐全？}
+    publishGate -->|是| publish[冻结样本与版本，发布 ZIP 并移交]
+    publishGate -->|否| follow[定位未完成任务或参考修订]
+    sourceReview[独立运营复核正式外部报告来源]
+  end
+  subgraph MAKE[样本制作｜我的任务、样本工作台、局部返工]
+    accept[接单并开始制作] --> make[制作正反例与事实依据；可用 AI 草稿]
+    rework[按 QA 许可字段返工，新建版本] --> make
+  end
+  subgraph QA[质检审核｜领取审核、退回、批准、完成]
+    inspect[领取审核，对照原图与生产要求] --> qa{样本通过？}
+    qa -->|否| reject[写退回原因与允许修改字段]
+    qa -->|是| approve[批准当前版本并完成任务]
+  end
+  subgraph MODEL[模型与评测｜接收交付、预登记、离线评分、报告、决定]
+    receive[接收冻结交付并确认干预] --> protocol[成绩可见前冻结协议与输入]
+    protocol --> run[独立离线评价，导入结果与原始来源]
+    run --> formal{正式外部效果采纳？}
+    record[记录探索性结果或不采纳/停止] --> done([本轮结束])
+    adoptGate{预登记达标且独立来源复核通过？}
+    adoptGate -->|是| adopt[人工记录限定范围内的采纳决定]
+    adoptGate -->|否| record
+    adopt --> done
+  end
+  assign --> accept
+  make -->|提交样本版本| inspect
+  reject --> rework
+  approve --> publishGate
+  correct -->|混合批次检查修订完成| publishGate
+  follow -. 人工定位并处理 .-> make
+  publish --> receive
+  formal -->|否| record
+  formal -->|是| sourceReview
+  sourceReview --> adoptGate
+  done -. 人工发起下一轮 .-> intake
