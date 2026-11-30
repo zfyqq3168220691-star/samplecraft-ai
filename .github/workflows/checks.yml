@@ -1,0 +1,45 @@
+name: SampleCraft checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      SAMPLECRAFT_ENABLE_LIVE_MODEL: '0'
+      SAMPLECRAFT_ALLOW_EXTERNAL_MODEL: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install declared dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Edge
+        shell: pwsh
+        run: |
+          $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft/Edge/Application/msedge.exe'
+          if (-not (Test-Path -LiteralPath $edge -PathType Leaf)) { throw 'MS Edge was not found on the Windows runner' }
+          (Get-Item -LiteralPath $edge).VersionInfo.ProductVersion
+      - name: Run backend and Edge regressions
+        run: python -B -X utf8 tools/test_all.py
+      - name: Save synthetic verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: samplecraft-test-report
+          path: .local/qa/run-*/report.json
+          include-hidden-files: true
+          if-no-files-found: warn
