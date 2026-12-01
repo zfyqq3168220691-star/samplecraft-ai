@@ -8,7 +8,7 @@ from contextlib import closing
 from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs, urlsplit
 
-from . import ai, batch_results, batches, identity, tasks, access, resources, catalog
+from . import ai, batch_results, batches, identity, tasks, access, resources, catalog, workbench, agents, agent_batches, context_help
 from .core import WorkflowError, require_text, verify_image
 
 ID = r"([a-f0-9]{32})"
@@ -82,6 +82,25 @@ class CollaborativeAPI:
             actor = user["id"]
             handler._actor=actor
             handler._access_context=access.preflight(conn,actor,path,'GET')
+            image_match=re.fullmatch(f'/api/delivery-images/{ID}/{ID}',path)
+            if image_match:
+                task=tasks.lookup(conn,image_match[1])
+                identity.require_role(conn,actor,task['project_id'],'model')
+                if task['kind']!='evaluation' or not tasks.allowed(conn,task,actor)['execute']:identity.forbidden()
+                manifest=json.loads(batch_results.delivery(conn,task['delivery_id'])['manifest'])
+                member=next((m for m in manifest['members'] if m['issue_id']==image_match[2]),None)
+                if not member:identity.forbidden()
+                extension,raw=self.workspace.asset(member['issue_id'])
+                if batch_results.digest(raw)!=member['asset_sha256']:raise WorkflowError('图片与冻结交付不一致')
+                return handler.send(200,raw,{'png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp'}[extension])
+            help_result=context_help.get(self.workspace,conn,user,path,handler.path)
+            if help_result is not None:return handler.json_response(200,help_result)
+            batch_result=agent_batches.get(self.workspace,conn,user,path,handler.path)
+            if batch_result is not None:return handler.json_response(200,batch_result)
+            agent_result=agents.get(self.workspace,conn,user,path,handler.path)
+            if agent_result is not None: return handler.json_response(200,agent_result)
+            value=workbench.get(self.workspace,conn,user,path,handler.path)
+            if value is not None: return handler.json_response(200,value)
             special=resources.get(conn,user,path,handler.path)
             if special is not None:
                 payload,media=special
@@ -161,7 +180,7 @@ class CollaborativeAPI:
                 grants = tasks.allowed(conn, task, actor)
                 if not any(grants.values()):
                     identity.forbidden()
-                result = task | {"grants": grants, "history": [dict(row) for row in conn.execute(
+                result = task | {"review_stages":[dict(r) for r in conn.execute('SELECT version,stage,decision,reason,fields,created_at FROM task_review_stage WHERE task_id=? ORDER BY version,stage',(task['id'],))],"grants": grants, "history": [dict(row) for row in conn.execute(
                     """SELECT e.*,u.username FROM task_event e JOIN account u ON u.id=e.actor_id
                     WHERE task_id=? ORDER BY e.id""", (task["id"],))]}
                 if grants['execute']:
@@ -179,9 +198,12 @@ class CollaborativeAPI:
                     manifest = json.loads(delivery["manifest"])
                     result["delivery"] = {"id": delivery["id"], "created_at": manifest["created_at"],
                         "members": len(manifest["members"]), "sha256": batch_results.digest(delivery["manifest"].encode()),
-                        "synthetic": any(x["source"]["observation_kind"] == "synthetic_demo" for x in manifest["members"]),
+                        "synthetic": any(x['source'].get('observation_kind')=='synthetic_demo' or x['source'].get('record_kind') in ('synthetic_control','synthetic_demo') for x in manifest['members']),
                         "quality": batch_results.quality_snapshot(conn, task["iteration_id"], manifest)}
                     result["evaluations"] = batch_results.inspect(conn, task["id"])
+                    if grants['execute']:
+                        result['delivery_members']=[{'issue_id':m['issue_id'],'title':m['source']['title'],'version':m['version'],'sample':m['sample'],
+                            'image_url':'/api/delivery-images/'+task['id']+'/'+m['issue_id']} for m in manifest['members']]
                 return handler.json_response(200, access.redact_task(result,actor,access.decide(conn,actor,'task',task['id'],'read')))
             if path == "/api/iterations":
                 project = _query(handler, "project")
@@ -309,6 +331,15 @@ class CollaborativeAPI:
         proposal = re.fullmatch(f"/api/(issues|tasks)/{ID}/ai-proposal", path)
         if proposal:
             return self._proposal(handler, *proposal.groups(), data)
+        if path=='/api/assistant/answer' or path.startswith('/api/agents/') or path.startswith('/api/agent-batches/') or path=='/api/context-help/ask':
+            with closing(self.workspace._connect()) as conn:
+                token=_token(handler); user=identity.session_user(conn,token)
+                if not hmac.compare_digest(handler.headers.get('X-CSRF-Token',''),identity.csrf(token)): identity.forbidden()
+                handler._actor=user['id']
+            if path=='/api/context-help/ask':return context_help.ask(self.workspace,user,data)
+            if path.startswith('/api/agent-batches/'):return agent_batches.post(self.workspace,user,path,data)
+            if path.startswith('/api/agents/'): return agents.post(self.workspace,user,path,data)
+            return workbench.answer(self.workspace,user,data)
         with self.workspace.write() as conn:
             token = _token(handler)
             user = identity.session_user(conn, token)
@@ -317,6 +348,8 @@ class CollaborativeAPI:
             actor = user["id"]
             handler._actor=actor
             handler._access_context=access.preflight(conn,actor,path,'POST')
+            value=workbench.post(self.workspace,conn,user,path,data)
+            if value is not None: return value
             special=resources.post(conn,user,path,data)
             if special is not None: return special
             if path == "/api/logout":
@@ -383,8 +416,10 @@ class CollaborativeAPI:
                 return {'ok':True}
             match = re.fullmatch(f"/api/iterations/{ID}/tasks", path)
             if match:
+                if data.get('kind')=='sample' and data.get('review_policy',2)!=2:
+                    raise WorkflowError('新生产任务必须采用两级审核，不能通过派工参数跳过')
                 return {"id": tasks.assign(conn, actor, match[1], data)}
-            match = re.fullmatch(f"/api/tasks/{ID}/(accept|decline|start|submit|begin-review|review|complete|reassign|block|unblock)", path)
+            match = re.fullmatch(f"/api/tasks/{ID}/(accept|decline|start|submit|begin-review|review|complete|reassign|block|unblock|report-blocker)", path)
             if match:
                 return {"state": tasks.action(self.workspace, conn, user, match[1], match[2], data)}
             match = re.fullmatch(f"/api/tasks/{ID}/evaluation/(create|import|review|decide)", path)

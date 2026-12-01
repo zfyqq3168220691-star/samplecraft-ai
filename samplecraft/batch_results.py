@@ -134,7 +134,7 @@ def _prepare(task, row, data, user, conn):
     if mode not in ("synthetic", "external"):
         raise WorkflowError("请标记合成演示或外部真实记录")
     manifest = json.loads(row["manifest"])
-    synthetic = any(member["source"]["observation_kind"] == "synthetic_demo" for member in manifest["members"])
+    synthetic = any(member['source'].get('observation_kind')=='synthetic_demo' or member['source'].get('record_kind') in ('synthetic_control','synthetic_demo') for member in manifest['members'])
     if synthetic and mode != "synthetic":
         raise WorkflowError("含合成样本的批次不能标为真实评价")
     registration = _registration(data, user) if kind == "target_effect" else {}

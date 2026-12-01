@@ -108,14 +108,8 @@ function renderNav(batch, current) {
 
 function stepNavigation(batch,current) {
   if (!teamProject) return null;
-  return node("nav",{class:"actions batch-steps","aria-label":"当前批次步骤"},
-    ...Object.entries(steps).map(([key,label])=>{
-      const allowed=key==="import" || key==="diagnosis" && batch.items.length ||
-        key==="plan" && batch.groups.some(g=>g.disposition==="PRODUCE") ||
-        ["quality","delivery"].includes(key) && batch.approved_at;
-      return allowed ? node("a",{href:url(batch.id,key),class:current===key?"button primary":"button",
-        ...(current===key?{"aria-current":"step"}:{})},label) : node("span",{class:"tag muted"},label);
-    }));
+  return node('p',{class:'hint'},'当前阶段：'+batch.label+'。历史资料只读，相关操作从岗位模块进入。');
+
 }
 
 function home(rows) {
@@ -515,7 +509,7 @@ async function render() {
     batch.tasks = batch.tasks.filter((task) => task.iteration_id === batch.id);
   }
   if (serial !== navigation) return;
-  const current = match[2] || batch.step;
+  const current = batch.delivery ? 'delivery' : batch.approved_at && match[2]==='import' ? 'quality' : match[2] || batch.step;
   if (!match[2]) history.replaceState(null, "", url(batch.id,current));
   remember("last", batch.id);
   remember("step:" + batch.id, current);

@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-01",
+  "schema": 11,
+  "business_counts": {
+    "account": 6,
+    "iteration": 8,
+    "issue": 77,
+    "collab_task": 55,
+    "agent_run": 5,
+    "agent_event": 58
+  },
+  "old_rows_exactly_unchanged": true,
+  "backup": "D:\\axm2\\samplecraft-ai\\.local\\agent-task-center-20261201\\before.sqlite3",
+  "preview_pid": 52304,
+  "python_tests": {
+    "distinct_passed": 4,
+    "new_tests": 3,
+    "existing_regression": 1,
+    "log": ".local/agent-task-center-tests.log"
+  },
+  "browser": {
+    "status": "PASS",
+    "checks": {
+      "closeAndReopenRestoresDraft": true,
+      "homePendingEntry": true,
+      "pageReloadRestoresDraft": true,
+      "resumeFromSavedRun": true,
+      "collaborationRemoved": true,
+      "otherAccountCannotSeeTask": true
+    },
+    "realModelRequests": 0,
+    "mockRequests": 2
+  },
+  "browser_evidence": ".local/qa/agent-center-ckzedh8z/",
+  "served_assets": {
+    "auth-client.js": {
+      "bytes": 2941,
+      "sha256": "027d8a78fd0fcafa44e7974f5b8694fa7967f666e1d73e2a259afe38d96be155"
+    },
+    "workspace-shell.js": {
+      "bytes": 10648,
+      "sha256": "eab3aea08403354f8d40e31491931390aea58eda493a4d2d132f2e5e2c8162eb"
+    },
+    "team.js": {
+      "bytes": 61459,
+      "sha256": "b4a1fbb2c8478797954a586f4043a762da5a13cea36e90f9677df5c71e256fd5"
+    },
+    "assistant-ui.js": {
+      "bytes": 10866,
+      "sha256": "bd46a2a8e3bea7b02797de273486af21d083771eade915fff67ef47c7384e8a0"
+    },
+    "batch-agent.js": {
+      "bytes": 17230,
+      "sha256": "8bc23c87fe5e64ce62a3932dc1a96b2634b3af264a2e36ca0988675173b57ea8"
+    },
+    "workbench.js": {
+      "bytes": 34530,
+      "sha256": "af6437b05fc49eb37ad42cb6a1808cddb48fbe92069d75c7376be997b061bba4"
+    },
+    "modern.css": {
+      "bytes": 26237,
+      "sha256": "01d2ccb8608719235c1d26a5ad77fba2d90362c968a7cdcb5f017f945125ef55"
+    }
+  },
+  "real_model_requests": 0,
+  "new_model_fee": 0,
+  "full_suite": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "git_push": "NOT_RUN_USER_REQUEST",
+  "formal_dev": 0,
+  "formal_holdout": 0,
+  "S3": "BLOCKED",
+  "S4": "NOT_RUN",
+  "S5": "NOT_RUN"
+}

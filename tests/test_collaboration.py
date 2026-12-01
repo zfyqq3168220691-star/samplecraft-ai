@@ -180,7 +180,7 @@ class CollaborationTest(unittest.TestCase):
             self.call(endpoint + "/tasks", data, role=ops, expected=400)
             task = "/api/tasks/" + created["id"]
             self.call(task, role="model", expected=403)
-            self.call(task + "/start", {}, role="production", expected=400)
+            self.call(task + "/start", {}, role="qa", expected=403)
             if index == 0:
                 self.call(task + "/decline", {"reason": "排期冲突"}, role="production")
                 self.call(task + "/reassign", data | {"reason": "重新确认排期"}, role=ops)
@@ -215,7 +215,9 @@ class CollaborationTest(unittest.TestCase):
             self.call(task + "/review", {"version": version, "decision": "APPROVE", "fields": [],
                       "reason": "证据确认", "actor": "伪造身份"}, role="qa")
             self.call(endpoint + "/publish", {}, role=ops, expected=400)
-            self.call(task + "/complete", {}, role="qa")
+            self.call(task + "/complete", {}, role="qa", expected=400)
+            self.call(task + "/review", {"version": version, "stage": 2, "decision": "APPROVE",
+                      "fields": [], "reason": "二审核对当前版本及一审依据"}, role="qa")
         published, _ = self.call(endpoint + "/publish", {}, role=ops)
         self.assertEqual(self.call(endpoint + "/publish", {}, role=ops)[0], published)
         self.call(endpoint + "/zip", role="production", expected=403)

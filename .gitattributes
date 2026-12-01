@@ -1,0 +1,7 @@
+# Keep source checkouts portable. Provenance responses are hashed byte-for-byte.
+* text=auto eol=lf
+/docs/data/release-image-provenance/** -text
+*.jpg -text
+*.jpeg -text
+*.png -text
+*.webp -text

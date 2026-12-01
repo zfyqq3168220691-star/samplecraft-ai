@@ -14,10 +14,15 @@ for (const role of ["operations","production","qa","model"]) {
   for (const [other,entries] of Object.entries(shell.modules)) {
     for (const [key] of entries) assert.equal(actual.includes(key),other===role,`${role}: ${key}`);
   }
-  for (const item of shell.entries({roles:[role]},{admin:false})) assert.equal(item.label.length,4,item.label);
+  for (const item of shell.entries({roles:[role]},{admin:false})) {
+    if(item.key==='ai-space')assert.equal(item.label,'SampleCraft AI');else if(item.key==='agent-tasks')assert.equal(item.label,'Agent任务');else assert.equal(item.label.length,4,item.label);
+  }
 }
 const combined=keys(["production","qa"]);
-assert(combined.includes("annotation") && combined.includes("qa-tasks"));
+assert(!combined.includes("annotation") && !combined.includes("qa-tasks"));
+assert.deepEqual(Array.from(shell.workModes({roles:['production','qa']})),['annotation','qa-tasks']);
+assert.equal(shell.workKey({roles:['production']},'qa-tasks'),'annotation');
+assert.equal(shell.workKey({roles:['qa','model']},'evaluation'),'evaluation');
 assert(!combined.includes('editor') && !combined.includes('rework') && !combined.includes('versions'));
 assert(!keys(['production']).includes('assets'));
 assert(keys(['operations']).includes('assets'));
@@ -25,7 +30,7 @@ assert(keys(['model']).includes('deliveries'));
 assert.equal(shell.canonicalModule('rework'),'annotation');
 assert.equal(shell.canonicalModule('inspection'),'qa-tasks');
 assert(!combined.includes("triage") && !combined.includes("manage"));
-assert.deepEqual(Array.from(shell.entries(null,{admin:true}),x=>x.key),["overview","ai-space","accounts"]);
+assert.deepEqual(Array.from(shell.entries(null,{admin:true}),x=>x.key),["overview","model-config","accounts","ai-space"]);
 assert(!keys(['operations']).includes('members'));
 assert(Array.from(shell.entries({roles:[],is_manager:true},{admin:false}),x=>x.key).includes('members'));
 const classify=(state,grants,blocked=null)=>shell.queueState({state,grants,blocked});

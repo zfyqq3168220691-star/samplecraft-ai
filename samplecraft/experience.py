@@ -68,7 +68,7 @@ def seed(workspace, *, reset=False):
             return tasks.action(workspace,conn,{'id':actors[role],'username':'demo-'+role},task,name,data or {})
         def sample_task(key,item,target):
             task=tasks.assign(conn,actors['operations'],key,{'kind':'sample','issue_id':item['issue_id'],
-                'assignee':actors['production'],'reviewer':actors['qa'],'notes':'synthetic_demo · 核对图文事实与对照'})
+                'assignee':actors['production'],'reviewer':actors['qa'],'review_policy':1,'notes':'synthetic_demo · 核对图文事实与对照'})
             record['tasks'][task]=target
             if target=='PENDING': return task
             act(task,'production','accept'); act(task,'production','start')

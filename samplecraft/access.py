@@ -135,6 +135,7 @@ def preflight(conn,actor,path,method):
             # Independent operations source verification is a business permission.
             action='read' if suffix=='evaluation/review' else 'execute'
     if family in ('documents','conversations') and method=='POST': action='approve' if family=='documents' and suffix=='publish' else 'manage'
+    if family=='documents' and method=='POST' and suffix=='suggest-revision': action='read'
     if family=='tasks' and suffix=='draft' and method=='GET': action='create_draft'
     # A batch export is checked against its assigned delivery in the handler.
     if family=='iterations' and suffix=='zip': return None

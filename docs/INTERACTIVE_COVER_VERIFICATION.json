@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-01",
+  "status": "VERIFIED_WITHIN_SCOPE",
+  "baseline_head": "e9004f9b33698f6fb7a61c858aeacfd1df2908cd",
+  "scope": "Independent public interactive cover; existing production workflow unchanged",
+  "node_state_check": "PASS: prerequisites, duplicate guards, scoped rework, two-stage review, freeze, provenance, restore, reset",
+  "edge": {
+    "status": "PASS",
+    "checks": {
+      "fullViewportHero": true,
+      "floatPausesForInteraction": true,
+      "prerequisitesGuarded": true,
+      "sharedProgressAcrossViews": true,
+      "invalidContrastCannotPass": true,
+      "presetEvidenceAndHumanHandoff": true,
+      "scopedReworkAndTwoStageReview": true,
+      "downloadHasRealLocalHistoryAndProvenance": true,
+      "evaluatorDoesNotReviewOrFabricateScores": true,
+      "refreshRestoresGuideProgress": true,
+      "largeInteractivePreviewSharesState": true,
+      "bothThemes": true,
+      "scrollRevealVisible": true,
+      "reducedMotionVisibleAndNoFloat": true,
+      "mobileNoPageOverflow": true,
+      "noBusinessOrModelRequests": true,
+      "resetOnlyGuide": true,
+      "authenticatedEnterUsesExistingRole": true
+    },
+    "checkCount": 18,
+    "realModelRequests": 0,
+    "mockRequests": 0,
+    "hero": {
+      "height": 974,
+      "top": 76,
+      "viewport": 1050
+    }
+  },
+  "actual_service": {
+    "status": "PASS",
+    "layout": {
+      "hero": 824,
+      "header": 76,
+      "viewport": 900,
+      "page": 1425,
+      "width": 1440
+    },
+    "api": [
+      "/api/session"
+    ],
+    "authAttempts": 0,
+    "realModelRequests": 0
+  },
+  "preservation": {
+    "status": "PASS",
+    "business_tables": {
+      "account": {
+        "count": 6,
+        "sha256": "632c79e906a5ebe35db9bb034ab11605b60cb3467668b357e6914cbdc5a816a0"
+      },
+      "iteration": {
+        "count": 8,
+        "sha256": "a23767d276fb6de3925a995512cbf5870723c349b2e93914a8b916023a75216e"
+      },
+      "issue": {
+        "count": 77,
+        "sha256": "809d961b9637c64ca28dab7528088004f8429ad4e3bf17fe3023cff3a33ea4ea"
+      },
+      "collab_task": {
+        "count": 55,
+        "sha256": "b72eb375303eb06300da81b96103dcdc28b80a8a53d428eda053638f35fd3fd2"
+      },
+      "agent_run": {
+        "count": 6,
+        "sha256": "95729da502099c21a986b432cf790bf3519f4d228d056a420dddc935515356f3"
+      },
+      "agent_event": {
+        "count": 67,
+        "sha256": "7b8f9f039991bba26b21737a49d4840e72c1645511a78757e20296b3af260721"
+      },
+      "agent_confirmation_draft": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "knowledge_document": {
+        "count": 2,
+        "sha256": "46b247f7b54c59a7790d7322f944d3f81e9ff3629a16980fa043a796acc1ed60"
+      }
+    },
+    "budget_unchanged": true,
+    "reservation_count": 59,
+    "assets": {
+      "team.html": "c96126fbbc18eac980b0ffba0e12d783f5fadf13f38441ca4aa450c823828b15",
+      "entrance.js": "558a2696c330ead6ae267cbf43aeaf301fb74a8b8cf535edd876ecfae9b60095",
+      "tour-state.js": "156fb9682b619e8b917e503a84c2ca163cce5c3937c23e1c82db85192f571965",
+      "tour-ui.js": "041352edb050d3b4945cceea30bbd976fef9175fb0a27bc56394f69557b9e8bc",
+      "tour.css": "54c8a612a209329e365d071b325ed8afe7cff185207071f9d2534f8a9dfc069a",
+      "guide-scene.jpg": "c122b7227de1d7617a6899ebe46f68fcd56c83b6a3600d2f4505103d0b75f9d8"
+    }
+  },
+  "preview": {
+    "url": "http://127.0.0.1:8064/#welcome",
+    "pid": 108744
+  },
+  "evidence": {
+    "isolated_browser": "D:\\axm2\\samplecraft-ai\\.local\\qa\\tour-18zhic3l",
+    "live_browser": "D:\\axm2\\samplecraft-ai\\.local\\interactive-tour-20261201\\live-final",
+    "screenshots": [
+      "guide-default.png",
+      "guide-linear.png",
+      "guide-workflow-linear.png",
+      "guide-mobile-default.png",
+      "guide-mobile-linear.png"
+    ],
+    "reviewed": [
+      "guide-default.png",
+      "guide-mobile-linear.png",
+      "guide-workflow-linear.png",
+      "guide-linear.png"
+    ]
+  },
+  "source": {
+    "author": "Vikebe",
+    "license": "CC0",
+    "local": "samplecraft/static/guide-scene.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Futuro_House_no._001,_kitchen_area,_sink,_kitchen_table.jpg",
+    "sha256": "c122b7227de1d7617a6899ebe46f68fcd56c83b6a3600d2f4505103d0b75f9d8",
+    "gold_status": "NOT_HUMAN_CONFIRMED"
+  },
+  "real_model_calls": 0,
+  "mock_model_calls": 0,
+  "new_model_fees": 0,
+  "full_regression": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "git_push": false,
+  "limitations": [
+    "Guide validation is finite and case-specific, not semantic model evaluation.",
+    "Browser interaction test uses automated DOM clicks; screen reader and full manual usability not verified.",
+    "Private business data, holdout data and real experiment stages were not changed.",
+    "SessionStorage retention depends on browser settings; no server-side guide persistence."
+  ],
+  "harness_notes": [
+    "First local script generation had shell quoting error; no test executed in that attempt.",
+    "First visual capture occurred before scroll-reveal completed; final run waits for visible state.",
+    "Live-only harness initially missed a helper, then reused a busy Edge profile; corrected and ran with separate profile."
+  ]
+}

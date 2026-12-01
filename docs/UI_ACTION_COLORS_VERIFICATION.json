@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-01",
+  "scope": "LINEAR_BLUE_INTERACTION_USER_ADAPTATION",
+  "test": {
+    "status": "PASS",
+    "card": {
+      "bg": "rgba(59, 130, 246, 0.18)",
+      "border": "rgb(93, 154, 255)",
+      "label": "rgb(139, 185, 255)",
+      "cta": "rgb(139, 185, 255)"
+    },
+    "controls": {
+      "primary": "rgb(59, 130, 246)",
+      "link": "rgb(139, 185, 255)",
+      "nav": "rgb(178, 209, 255)",
+      "selector": "rgb(139, 185, 255)",
+      "amber": "rgb(242, 201, 76)"
+    },
+    "statuses": {
+      "转交调查": "rgb(115, 167, 255)",
+      "待核实": "rgb(242, 201, 76)",
+      "已完成": "rgb(39, 174, 96)",
+      "驳回": "rgb(235, 87, 87)",
+      "disabled": "rgba(255, 255, 255, 0.5)",
+      "disabledAsk": "rgba(255, 255, 255, 0.5)"
+    },
+    "defaultPrimary": "rgb(32, 87, 173)",
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "evidence": ".local/qa/linear-actions-s2k9u90m/",
+  "served_assets": {
+    "themes.css": {
+      "bytes": 26843,
+      "sha256": "37c7e8e6e449718dd4155201c55fb7cfcb9669d6f92e0b4926113b2a27ac9113"
+    },
+    "batch-agent.js": {
+      "bytes": 17253,
+      "sha256": "fdc395250fc438bb7258f4769649de67589eae019f9c49a1201fb0fdd48bfa22"
+    }
+  },
+  "original_failure": ".local/qa/linear-actions-0xg4dlpy/browser.log",
+  "original_failure_reason": "任务选择弹窗加载期间启动按钮尚未禁用，已修正并复查",
+  "real_model_requests": 0,
+  "database_modified": false,
+  "service_restart": false,
+  "full_suite": "NOT_RUN",
+  "git_push": "NOT_RUN_USER_REQUEST"
+}

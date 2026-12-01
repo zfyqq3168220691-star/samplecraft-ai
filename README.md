@@ -1,69 +1,111 @@
 # SampleCraft AI
 
-面向视觉 AI 数据团队的本地协作工作台。从静态图文坏例导入、分流与派工，走到样本制作、独立质检、冻结交付及批次效果评价。
+图文数据标注与质量协作工作台，面向数据运营、标注、质检和模型评测岗位。
 
-产品与代码审阅从 [项目交接](docs/HANDOFF.md) 开始。实测记录和待验证的设计都在其中给出入口。
+在同一个工作链路中绑定项目规范、组织批次、完成标注与定向返修、进行两级审核并冻结交付。岗位Agent可关联静态图片、规范和处理记录调查问题，在授权范围内执行，疑难事项交由对应岗位确认。
 
-岗位工作流改版已完成：首页可选待办卡片、三类常用任务筛选、编辑/返工与审核/复审归入任务详情；项目数据和交付记录后端分页，样本内查看版本表及字段对比。80 项 Python、原 6 类 Edge 加列表/岗位改版场景通过，4 种业务身份共 21 次菜单访问。新版体验端口 **8048**，原账号及数据保留。 [改版范围](docs/ROLE_WORKFLOW_RESTRUCTURE.md) · [实际验收](docs/ROLE_WORKFLOW_VERIFICATION.json)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+## 可以做什么
 
-前轮任务列表改版：统一表格、状态与批次筛选、搜索、分页、右侧只读预览和返回恢复。工作总览默认优先待办，手机可直接看到状态与操作。 [改版范围及实际截图](docs/TASK_LIST_REDESIGN.md) · [本轮验收](docs/TASK_LIST_VERIFICATION.json)
+| 岗位 | 主要工作 |
+| --- | --- |
+| 数据运营负责人 | 维护规范、核实图文问题、编制生产计划、派工、跟进与验收交付 |
+| 数据标注专员 | 在总览中完成首次标注、导入导出、根据驳回范围返修、确认提交 |
+| 数据质检专员 | 一审、二审、指定返修字段、查看依据与历史；两阶段由同一获派质检账号执行 |
+| 模型评测人员 | 核验获派冻结交付、登记独立评测协议与报告，按预登记门槛评价 |
 
-此前阶段补齐完整合成体验数据、平台/项目管理与业务身份分离、私人草稿与左下角账号中心，并准备 Assistant/Copilot 的统一知识权限。 [体验数据与六账号](docs/DEMO_DATA.md) · [权限矩阵和迁移](docs/ACCESS_CONTROL.md) · [AI 工作空间准备](docs/AI_KNOWLEDGE_ARCHITECTURE.md)
+主要特点：
 
-岗位如何分工和交接，见 [四岗位业务逻辑图与竞品借鉴](docs/ROLE_WORKFLOW.md)。
+- **跨岗位协同**：不同账号看到自己的工作总览，任务、规范、版本和交付资料相互关联。
+- **多模态Agent调查执行**：按任务选择调查范围，检索绑定规范、核对原图及局部区域、提出或执行受限动作；待确认事项可保存续办。
+- **定向返修与质量闭环**：只修改驳回字段，新版本重新审核，保留来源、处理依据与冻结交付记录。
 
-最新界面采用「三类日常生产用户＋按需模型评测」的工作身份。项目在顶部切换，侧栏按岗位显示四字功能模块，公共资料按权限展示。 [岗位名称与导航说明](docs/ROLE_NAVIGATION.md)
+同时提供默认与Linear两种主题、可交互产品引导、本人私有的上下文问答，以及独立的人工／普通VLM／固定工作流对照实验工具。
 
-S2.3 的人工验收从 [集中验收清单](docs/NEXT_MANUAL_ACCEPTANCE.md) 开始。本地审核工具独立于产品导航，支持公开候选审核、冻结采集问题、核对 Target Model 原答以及导出六张兼容采集表。
+## 快速开始
 
-```powershell
-Set-Location D:/axm2/samplecraft-ai
-python -B -X utf8 -m samplecraft.admin --db .local/experience-demo/workspace.sqlite3 experience --confirm SYNTHETIC_DEMO
-python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8048
+推荐Python 3.12，运行依赖为Pillow。Node.js 22+与Microsoft Edge用于可选自动化测试，不是运行网页的必要条件。
+
+```bash
+git clone https://github.com/zfyqq3168220691-star/samplecraft-ai.git
+cd samplecraft-ai
+python -m venv .venv
 ```
 
-`experience` 初次创建独立体验库并一次性输出六个测试账号和随机密码，口令请留在本机。打开 [岗位工作台](http://127.0.0.1:8048/)，用 `demo-operations` 登录即可看到预置的 20 条合成材料和不同阶段任务。四个业务账号仍为 demo-operations、demo-production、demo-qa、demo-model；管理另用 demo-project_admin 和 demo-platform_admin。左下角账号菜单支持个人资料与退出切换。 [体验与恢复](docs/DEMO_DATA.md)
+激活虚拟环境：Windows PowerShell运行`.venv\Scripts\Activate.ps1`；macOS／Linux运行`source .venv/bin/activate`。
 
-独立正式本机库使用 `python -B -X utf8 -m samplecraft.admin --db .local/team/workspace.sqlite3 init --username 管理员用户名`。用户名使用字母或数字开头的英文标识，密码由终端安全读取。默认 `python -B -X utf8 -m samplecraft.start` 启动该库。旧数据库的保全、回退与导入见 [迁移说明](docs/COLLABORATION.md#数据库迁移与回退)。
-
-自动测试一键运行 `python -B -X utf8 tools/test_all.py`。 [自动测试与人工试用](docs/TESTING.md)
-
-从静态图文任务的模型失败出发，形成定向生产简报，完成制作、局部返工、审核和版本化交付。有明确提示/上下文/外部新模型等干预时，再单独复测。
-
-## 运行首条闭环
-
-从项目目录运行，使用 Python 3.10+ 与本机已有的 Pillow。演示参数接收一个新输出目录。
-
-```powershell
-Set-Location D:/axm2/samplecraft-ai
-python -X utf8 -m samplecraft.demo .local/demo-first-slice
-python -X utf8 -m samplecraft --help
-python -X utf8 -m unittest discover -s tests -v
+```bash
+python -m pip install -r requirements.txt
+python -B -X utf8 tools/setup_showcase.py
+python -B -X utf8 -m samplecraft.start --db .local/open-source-demo/workspace.sqlite3 --port 8064
 ```
 
-演示会保存自制静态图、SQLite、逐版修改记录和 `data-package.zip`。原图和案例均标记为合成示例。日常命令支持 `intake → draft → approve → submit → review → revise → publish → export`，其中 `revise` 仅处理退回指定字段。每个命令用 `--help` 查看参数。首条验证范围见[任务与验收契约](docs/FIRST_SLICE.md)。
+打开[产品引导](http://127.0.0.1:8064/#welcome)或[账号登录](http://127.0.0.1:8064/#login)。这两个地址需要先在自己的电脑启动服务，并非在线托管演示。
 
-## 文件导航
+初始化工具不需要作者的数据库或任何模型服务，会：
 
-| 文件 | 作用 |
-|---|---|
-| [AGENTS.md](AGENTS.md) | 项目规则与当前授权 |
-| [memory.md](memory.md) | 最新状态、事实、未决项和下一步 |
-| [开发逻辑与顺序](docs/DEVELOPMENT_SEQUENCE.md) | 阶段依赖、交付、验收与停止条件 |
-| [简化架构](docs/ARCHITECTURE.md) | 运行架构与离线评测分开 |
-| [决策记录](docs/DECISIONS.md) | 选择及理由 |
-| [历史研究索引](docs/RESEARCH_INDEX.md) | 只读关联旧竞品、三图、数据字典与实验 |
-| [测试基线](docs/qa-baseline.json) | 上传前最近一轮自动测试的结果 |
+1. 校验仓库内24张CC0照片和原始许可记录。
+2. 建立10批、120条图文记录的独立展示库，覆盖标注、返修、一审、二审、交付和评测阶段。
+3. 生成六个岗位／管理账号的随机密码，在终端按岗位编号显示，并仅保存至本机`.local/open-source-demo/accounts.json`。
+4. 生成独立恢复快照，不发起模型请求。
 
-## 简化运行图
+初始化拒绝覆盖已有目录。需要另一套资料时，使用`python -B -X utf8 tools/setup_showcase.py --out .local/another-demo`，并在启动命令中改用对应数据库。初始资料及调查回放是明确标记的控制案例；原图在不同批次复用，不计作120张独立照片。
 
-![运行架构](docs/diagrams/runtime-architecture.png)
+## 从哪里开始体验
 
-[SVG原图](docs/diagrams/runtime-architecture.svg) · [Mermaid逻辑源](docs/diagrams/runtime-architecture.mmd)。评价另见架构说明，不再与运行服务混画。
+- 未登录：产品引导可切换四岗位视角，体验独立的标注、返修、一审和交付过程。导览Agent是**预置轨迹**，导入与下载仅操作浏览器体验数据。
+- 标注账号：工作总览 → 待处理／待返修 → 进入任务、保存草稿并确认提交。正式平台支持Excel／CSV文件交换；公开导览支持CSV导入和CSV／JSON导出。
+- 质检账号：工作总览 → 待一审 → 通过或驳回 → 待二审 → 人工复核。
+- 运营账号：项目规范 → 生产管理 → 组织制作与审核 → 交付管理；问题分流是疑似模型问题的可选入口。
+- 评测账号：工作总览处理获派评价，交付数据查看固定版本与清单；交付齐套核验与模型效果评价分开。
 
-运营确认分流与生产计划，制作和质检处理各自的待办，模型与评测岗位在冻结交付对应的任务中登记、评分及决策。产品内使用本机配置生成结构化提案，批准、审核、交付和采纳由有权限的账号完成。 [配置与实验命令](docs/COLLABORATION.md)
+[完整演示路线](docs/RELEASE_SHOWCASE.md) · [统一总览](docs/UNIFIED_ROLE_WORKSPACE.md) · [引导操作](docs/GUIDE_WORKSPACE_ACTIONS.md)
 
-当前 S3 阻断于真实数据门槛和独立运行授权，真实模型推理、真实效果、S4 与 S5 均为 `NOT_RUN`。历史 Agent 净增 0 属于旧方案的六道开发题。 [A/B/C 实验工具](experiments/routing_pilot/README.md)
+## 模型与Agent边界
 
-旧目录不搬迁。工作区备份、原始实验和本机测试产物保存在本机。
+项目包含模型适配、权限过滤检索、视觉调查工具、批量执行与人工确认门禁。启动上述离线展示不需要密钥，模型调用需另行配置后端Provider、预算与资料传输权限；前端不收集API密钥。
+
+- 标注建议由本人确认后写入草稿，不自动提交。
+- 质检Agent只处理获准一审，二审保持人工。
+- 规范发布、生产范围批准、派工、交付和正式采纳保留人工门禁。
+- 不支持视频；不随仓库分发模型权重或自动下载模型。
+
+**工程流程可体验，不代表真实模型效果已经通过验证。**公开展示使用受控案例和预置状态，真实实验开发集与保留集尚未达到准入门槛；不宣称Agent净增、训练提升或真实团队收益。历史联调、失败及局限保留在文档中，私人原始运行记录不公开。
+
+[模型与协作配置](docs/COLLABORATION.md) · [Agent边界](docs/BATCH_ROLE_AGENTS.md) · [RAG与视觉工具](docs/RAG_VISION_V3.md) · [A/B/C实验工具](experiments/routing_pilot/README.md)
+
+## 架构与数据
+
+Python单体服务、SQLite、文件存储和原生HTML／CSS／JavaScript。服务默认绑定本机回环地址；不需要Redis、向量数据库或Agent框架。
+
+- 业务账号、项目、规范、任务、版本与交付通过统一权限架构关联。
+- 私人草稿、对话和附件按本人范围访问，知识检索按项目与资料权限过滤。
+- 原图、已提交版本与冻结交付保留，不用后来的返修覆盖旧版本。
+- 实验输入、人工金标准与私有保留集分别管理，不将保留集答案送入普通模型入口。
+
+[系统架构](docs/ARCHITECTURE.md) · [业务权限](docs/COLLABORATION.md) · [开发顺序](docs/DEVELOPMENT_SEQUENCE.md)
+
+## 自动化检查
+
+不调用真实模型的主要检查命令：
+
+```bash
+python -B -X utf8 tools/test_all.py
+node tests/workspace-navigation.mjs
+python -B -X utf8 tools/test_tour.py
+python -B -X utf8 tools/test_tour.py --actions-only
+python -B -X utf8 tools/test_release_showcase.py --unified-only
+```
+
+完整浏览器检查使用Windows上的Microsoft Edge和Node.js 22+，测试库与产物放在`.local/qa/`。未安装Edge时不能将浏览器检查记为通过；其他平台可以先运行`python -B -X utf8 -m unittest discover -s tests -v`及独立实验测试。GitHub Actions沿用仓库现有Windows工作流，执行`tools/test_all.py`的后端与主要Edge链路；导览与统一总览的专项命令可在本机分别运行。工作流关闭真实模型调用。
+
+[测试说明](docs/TESTING.md) · [最近公开发布核验](docs/OPEN_SOURCE_RELEASE.md)
+
+## 开源与资料来源
+
+原创代码和项目文档采用[MIT许可证](LICENSE)。展示照片按各自CC0声明使用，逐件作者、链接、许可和哈希见[第三方说明](THIRD_PARTY_NOTICES.md)。仓库不包含作者本机账号密码、数据库、API密钥、私人图片或模型原始日志。
+
+本项目仍是本地原型；公开互联网部署需另外评估安全与运维要求。请参阅[安全说明](SECURITY.md)。反馈问题时附上复现步骤、操作岗位和脱敏日志，不要上传密钥或客户数据。
+
+[交接状态](docs/HANDOFF.md) · [最新上下文](memory.md) · [会话记录](docs/SESSION_LOG.md)

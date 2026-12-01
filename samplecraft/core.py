@@ -222,13 +222,21 @@ class Workspace:
     @staticmethod
     def _insert_issue(conn, asset, metadata):
         evidence = {key: require_text(metadata, key) for key in (
-            "title", "observed_output", "family",
+            "title", "family",
             "origin", "source", "license", "observation_kind",
         )}
         if evidence["origin"] not in ORIGINS:
             raise WorkflowError("origin 必须是 original、authorized、public 或 synthetic")
-        if evidence["observation_kind"] not in {"imported_model_output", "synthetic_demo"}:
-            raise WorkflowError("observation_kind 必须标记导入的模型输出或合成示例")
+        if evidence["observation_kind"] not in {"imported_model_output", "synthetic_demo", "annotation_input"}:
+            raise WorkflowError("请区分待标注图片、导入模型输出和合成示例")
+        annotation = evidence["observation_kind"] == "annotation_input"
+        evidence["observed_output"] = "" if annotation else require_text(metadata, "observed_output")
+        if annotation:
+            evidence["annotation_request"] = require_text(metadata, "annotation_request")
+            # A source image is not a target-model failure or a human-verified gold label.
+            evidence["reference_status"] = "unverified"
+        if metadata.get("record_kind") == "synthetic_control":
+            evidence["record_kind"] = "synthetic_control"
         if evidence["observation_kind"] == "imported_model_output":
             for key in ("model", "run_reference"):
                 evidence[key] = require_text(metadata, key)
@@ -243,7 +251,7 @@ class Workspace:
                      (asset_hash, extension, content))
         conn.execute("INSERT INTO issue VALUES (?,?,?,?,?,?)",
                      (issue_id, asset_hash, canonical(evidence), None, "INTAKE", now()))
-        if not all(evidence[field] for field in ("accepted_fact", "fact_basis")):
+        if not annotation and not all(evidence[field] for field in ("accepted_fact", "fact_basis")):
             conn.execute("INSERT INTO issue_hold VALUES (?,?)", (issue_id, "缺少正确答案或图中依据"))
         return issue_id
 
@@ -321,6 +329,9 @@ class Workspace:
                          (canonical(record), issue_id))
 
     def approve(self, issue_id, actor):
+        with closing(self._connect()) as conn:
+            if json.loads(self._issue(conn, issue_id)['evidence']).get('observation_kind') == 'annotation_input':
+                raise WorkflowError('正常标注任务须在绑定正式规范的批次中批准生产')
         actor = require_text({"actor": actor}, "actor")
         with self.write() as conn:
             issue = self._issue(conn, issue_id)

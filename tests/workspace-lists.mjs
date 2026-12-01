@@ -20,7 +20,7 @@ assert.equal(lists.selectRows([{...rows[0],workRank:3},{...rows[1],workRank:0}],
 assert.equal(JSON.stringify(rows),original,'filtering must not mutate authorized input rows');
 const task={id:'12345678more',kind:'sample',iteration_title:'批次甲',task_title:'批次甲 · 独立样本',state:'REWORK',grants:{execute:true}};
 assert.equal(lists.taskTitle(task),'独立样本');
-assert.equal(lists.taskAction(task),'继续修改');
+assert.equal(lists.taskAction(task),'继续返修');
 assert.equal(lists.taskAction({...task,grants:{review:true}}),'查看详情');
 assert.equal(lists.taskAction({...task,state:'SUBMITTED',grants:{review:true}}),'开始审核');
 assert.equal(lists.taskStatus({...task,blocked:'缺少证据'}),'BLOCKED');
@@ -30,7 +30,8 @@ assert.equal(lists.taskBucket(task),'returned');
 assert.equal(lists.taskBucket({...task,state:'IN_PROGRESS'}),'todo');
 assert.equal(lists.taskBucket({...task,state:'SUBMITTED'}),'submitted');
 assert.equal(lists.taskBucket({...task,grants:{review:true}}),'waiting');
-assert.equal(lists.taskBucket({...task,state:'SUBMITTED',grants:{review:true},has_rework:1}),'recheck');
+assert.equal(lists.taskBucket({...task,state:'SUBMITTED',grants:{review:true},has_rework:1}),'todo');
+assert.equal(lists.taskBucket({...task,state:'APPROVED',grants:{review:true},review_policy:2}),'recheck');
 assert.equal(lists.taskBucket({...task,state:'SUBMITTED',grants:{review:true},has_rework:0}),'todo');
 assert.equal(lists.taskBucket({...task,blocked:'缺规范'}),'attention');
 assert.equal(lists.workGroups('annotation').length,3);

@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-01",
+  "scope": "REVERSIBLE_UI_STYLE_SWITCHING",
+  "source": {
+    "url": "https://www.stylekit.top/api/design/linear-style/design.md?locale=zh",
+    "sha256": "02135b74509156940ff725f2a4af4e15a5c40e54b4a7651df6a64690888f04d7",
+    "bytes": 8429,
+    "mcp_connected": false,
+    "method": "HTTPS_READ"
+  },
+  "preview": "http://127.0.0.1:8064/",
+  "preview_pid": 114884,
+  "schema": 11,
+  "old_rows_exactly_unchanged": true,
+  "business_counts": {
+    "account": 6,
+    "iteration": 8,
+    "issue": 77,
+    "collab_task": 55,
+    "agent_run": 6,
+    "agent_event": 67,
+    "agent_confirmation_draft": 0
+  },
+  "backup": "D:\\axm2\\samplecraft-ai\\.local\\linear-style-20261201\\before.sqlite3",
+  "browser": {
+    "status": "PASS",
+    "checks": {
+      "switchReplacedProjectSelector": true,
+      "keyboardSwitch": true,
+      "refreshPersistsStyle": true,
+      "evidencePhotographUnmodified": true,
+      "rolePages": 12,
+      "defaultComponentStyleRestored": true,
+      "reducedMotion": true,
+      "mobileNoPageOverflow": true,
+      "invalidStoredStyleFallsBack": true,
+      "blockedStorageStillSwitches": true,
+      "loginClearsProjectSelector": true
+    },
+    "pages": [
+      "operations/triage",
+      "operations/planning",
+      "operations/delivery",
+      "operations/assets",
+      "operations/agent-tasks",
+      "operations/standards",
+      "operations/profile",
+      "operations/ai-space",
+      "production/annotation",
+      "production/agent-tasks",
+      "qa/qa-tasks",
+      "model/evaluation"
+    ],
+    "screens": [
+      "default-overview.png",
+      "linear-overview.png",
+      "linear-triage.png",
+      "linear-picker.png",
+      "linear-issue-drawer.png",
+      "linear-context-help.png",
+      "linear-assistant.png",
+      "linear-annotation.png",
+      "linear-mobile-overview.png",
+      "linear-mobile-assistant.png"
+    ],
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "browser_evidence": ".local/qa/linear-style-7hqpefai/",
+  "storage_failure_check": {
+    "status": "PASS",
+    "visibleStorageFailure": true,
+    "warning": {
+      "text": "已切换至Linear 风格，浏览器未允许保存，本次浏览有效",
+      "width": 328.5625,
+      "height": 40,
+      "right": 1264,
+      "viewport": 1280,
+      "color": "rgba(255, 255, 255, 0.84)"
+    },
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "storage_failure_evidence": ".local/qa/linear-storage-2ajjf8eb/",
+  "syntax_checks": [
+    "node --check samplecraft/static/theme.js",
+    "node --check samplecraft/static/workspace-shell.js",
+    "node --check samplecraft/static/team.js"
+  ],
+  "served_assets": {
+    "team.html": {
+      "bytes": 1246,
+      "sha256": "82859467f5c3882dfdb75e5aeef4761090e3499506bdda8796165a97c3b42fcb"
+    },
+    "batch.html": {
+      "bytes": 1095,
+      "sha256": "3e01b135abc1896a847009e7a09206e9deaf144dfeec47321070453ac0707327"
+    },
+    "theme.js": {
+      "bytes": 1902,
+      "sha256": "57f86482e73f30c05b181484ae7d307defa6b647acd45c01c735d1c161cc3d9e"
+    },
+    "themes.css": {
+      "bytes": 22026,
+      "sha256": "7f1f12031da8c63dab82f5992c96a60ec0c3a7eb95245e95104fd7ea3f29a3d1"
+    },
+    "workspace-shell.js": {
+      "bytes": 11017,
+      "sha256": "a9ac26580d81a6525995198eb38177d764118d614e90f4d1ab9337a70c5a63da"
+    },
+    "team.js": {
+      "bytes": 61515,
+      "sha256": "e7836706dcef77d17b702be423b4a1a881fa7f7a0190cc38a313fd2832a87eb9"
+    },
+    "batch.css": {
+      "bytes": 5591,
+      "sha256": "79ee10fa179805ce365596a71ff6485fc4c393bc9e27bce8e3053c62140344f6"
+    },
+    "team.css": {
+      "bytes": 18782,
+      "sha256": "39b83a1157a00643791f0b7aa7048f38ec6dac650dbec7e262ad1e4ce536e3a9"
+    },
+    "modern.css": {
+      "bytes": 26237,
+      "sha256": "01d2ccb8608719235c1d26a5ad77fba2d90362c968a7cdcb5f017f945125ef55"
+    }
+  },
+  "model_requests": 0,
+  "mock_requests": 0,
+  "new_model_fee": 0,
+  "new_dependencies": 0,
+  "full_suite": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "git_push": "NOT_RUN_USER_REQUEST",
+  "unverified": [
+    "subjective user acceptance",
+    "all admin pages and extreme long content",
+    "cross browser rendering",
+    "screen reader actual use",
+    "two-tab live synchronization"
+  ]
+}

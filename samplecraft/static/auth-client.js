@@ -9,7 +9,7 @@ window.SampleCraftSession = (() => {
     }).catch((error) => { cached = undefined; throw error; });
     return cached;
   }
-  async function send(path, value) {
+  async function send(path, value, options={}) {
     const method = value === undefined ? "GET" : "POST";
     const headers = {"Content-Type":"application/json", "X-SampleCraft":"1"};
     if (method === "POST" && path !== "/api/login") {
@@ -22,7 +22,7 @@ window.SampleCraftSession = (() => {
       target.searchParams.set("project", context);
       path = target.pathname + target.search;
     }
-    const response = await fetch(path,{method,headers,body:value === undefined ? undefined : JSON.stringify(value)});
+    const response = await fetch(path,{method,headers,body:value === undefined ? undefined : JSON.stringify(value),keepalive:options.keepalive===true});
     const result = await response.json();
     if (!response.ok) {
       if (response.status === 401) cached = undefined;

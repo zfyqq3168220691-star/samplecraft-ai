@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const context={window:{}};vm.runInNewContext(readFileSync('samplecraft/static/tour-state.js','utf8'),context);const M=context.window.SampleCraftTourModel;
+let s=M.initial();assert.throws(()=>M.transition(s,{type:'BATCH'}));s=M.transition(s,{type:'RULE'});s=M.transition(s,{type:'BATCH'});
+const caption=s.draft.caption;s=M.transition(s,{type:'SUBMIT'});assert.throws(()=>M.transition(s,{type:'SUBMIT'}));assert.throws(()=>M.transition(s,{type:'FIRST_PASS'}));assert.throws(()=>M.transition(s,{type:'SECOND_PASS'}));assert.throws(()=>M.exportDelivery(s));
+s=M.transition(s,{type:'AGENT_START'});assert.equal(s.agent.phase,'waiting');s=M.transition(s,{type:'AGENT_CONFIRM'});assert(s.agent.confirmed);
+s=M.transition(s,{type:'REJECT',reason:'对照描述仍与原图一致',fields:['contrast']});assert.throws(()=>M.transition(s,{type:'EDIT',field:'caption',value:'越权改变'}));s=M.transition(s,{type:'REPAIR'});assert.equal(s.draft.caption,caption);
+s=M.transition(s,{type:'SUBMIT'});assert.equal(s.versions.length,2);s=M.transition(s,{type:'FIRST_PASS'});s=M.transition(s,{type:'SECOND_PASS'});s=M.transition(s,{type:'DELIVER'});assert.throws(()=>M.transition(s,{type:'EDIT',field:'contrast',value:'覆盖已交付'}));assert.throws(()=>M.transition(s,{type:'DELIVER'}));
+const result=M.exportDelivery(s);assert.equal(result.kind,'guided_example');assert.equal(result.real_model_run,'NOT_RUN');assert.equal(result.delivery.version,2);assert.equal(result.source.license,'CC0');assert.equal(result.reviews.length,3);
+s=M.transition(s,{type:'CHECK_DELIVERY'});assert.equal(M.summary(s).done,5);assert(M.restore(JSON.stringify(s)).qualityChecked);assert.equal(M.restore('{broken').status,'PREPARING');assert.equal(M.transition(s,{type:'RESET'}).history.length,0);
+console.log('PASS: guide lifecycle, prerequisites, duplicate guards, rework field protection, two-stage review, freeze, provenance, restore and reset. No model or HTTP.');

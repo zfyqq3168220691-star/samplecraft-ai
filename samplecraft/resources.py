@@ -77,7 +77,10 @@ def get(conn,user,path,address):
         access.require(conn,actor,kind,match[2],'read')
         table='knowledge_document' if kind=='document' else 'ai_conversation'
         result=dict(conn.execute(f'SELECT * FROM {table} WHERE id=?',(match[2],)).fetchone())
-        if kind=='conversation': result['messages']=json.loads(result['messages'])
+        if kind=='conversation':
+            from .workbench import readable_messages
+            result['messages']=readable_messages(conn,actor,json.loads(result['messages']))
+            result['attachments']=[dict(r) for r in conn.execute('SELECT id,media_type FROM conversation_attachment WHERE conversation_id=?',(match[2],))]
         return (result,'json')
     match=re.fullmatch(f'/api/chunks/{ID}',path)
     if match:
@@ -109,11 +112,17 @@ def post(conn,user,path,data):
     match=re.fullmatch(f'/api/tasks/{ID}/draft',path)
     if match:
         access.require(conn,actor,'task',match[1],'create_draft')
-        task=conn.execute('SELECT state,blocked FROM collab_task WHERE id=?',(match[1],)).fetchone()
-        if task['state'] not in ('IN_PROGRESS','REWORK') or task['blocked']: raise WorkflowError('当前任务不能保存私人草稿')
+        task=conn.execute('SELECT * FROM collab_task WHERE id=?',(match[1],)).fetchone()
+        if task['state'] not in ('PENDING','ACCEPTED','IN_PROGRESS','REWORK') or task['kind']!='sample' or task['blocked']: raise WorkflowError('当前任务不能保存私人草稿')
         value=data.get('payload')
         if not isinstance(value,dict) or set(value)-{'caption','contrast','fact','evidence'} or any(not isinstance(x,str) or len(x)>12000 for x in value.values()):
             raise WorkflowError('草稿字段无效')
+        current=conn.execute('SELECT version,payload FROM sample_version WHERE issue_id=? ORDER BY version DESC LIMIT 1',(task['issue_id'],)).fetchone()
+        if current:
+            review=conn.execute('SELECT decision,fields FROM review WHERE issue_id=? AND version=?',(task['issue_id'],current['version'])).fetchone()
+            if not review or review['decision']!='REWORK':raise WorkflowError('已提交内容须在获准返修后才能修改')
+            original=json.loads(current['payload']);allowed=set(json.loads(review['fields']))
+            if any(k not in allowed and v!=original.get(k) for k,v in value.items()):raise WorkflowError('草稿包含未授权的返修字段')
         conn.execute('INSERT INTO private_draft VALUES (?,?,?,?) ON CONFLICT(task_id,owner) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at',
             (match[1],actor,canonical(value),now()))
         return {'ok':True}
@@ -123,7 +132,9 @@ def post(conn,user,path,data):
         key=uuid.uuid4().hex; title=require_text(data,'title')
         if len(title)>150: raise WorkflowError('标题最多150字')
         if path=='/api/conversations':
+            if data.get('mode','assistant') not in ('assistant','copilot'): raise WorkflowError('助手模式无效')
             conn.execute("INSERT INTO ai_conversation(id,owner,project_id,title,created_at,updated_at) VALUES (?,?,?,?,?,?)",(key,actor,project,title,now(),now()))
+            conn.execute('UPDATE ai_conversation SET mode=? WHERE id=?',(data.get('mode','assistant'),key))
         else:
             body=require_text(data,'body')
             if len(body)>60000: raise WorkflowError('文档过长')

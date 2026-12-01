@@ -182,11 +182,38 @@ def diagnose(workspace, iteration_id, data):
         conn.execute("UPDATE iteration SET plan=NULL WHERE id=?", (iteration_id,))
 
 
+def diagnose_item(workspace,iteration_id,issue_id,decision,reason,run_id,actor):
+    """Route exactly the inspected item; regroup only editable production scope.
+
+    Existing plan/dispatch uses homogeneous groups. Splitting before approval
+    preserves that contract without applying one item's judgement to siblings.
+    """
+    if decision not in DISPOSITIONS:raise WorkflowError('分流去向无效')
+    labels={'PRODUCE':'补充生产','WAIT':'待补充证据','REFER':'转交调查','CORRECT':'参考修订'}
+    with workspace.write() as conn:
+        _editable(_iteration(conn,iteration_id))
+        item=conn.execute('SELECT x.*,i.evidence FROM iteration_item x JOIN issue i ON i.id=x.issue_id WHERE x.iteration_id=? AND x.issue_id=?',(iteration_id,issue_id)).fetchone()
+        if not item:raise WorkflowError('记录不属于本批次')
+        previous=conn.execute('SELECT original_group FROM issue_routing WHERE issue_id=?',(issue_id,)).fetchone()
+        origin=previous[0] if previous else item['group_name']
+        target=origin+' · '+labels[decision]
+        conn.execute('INSERT INTO issue_routing VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(issue_id) DO UPDATE SET decision=excluded.decision,reason=excluded.reason,run_id=excluded.run_id,actor=excluded.actor,evidence_sha256=excluded.evidence_sha256,updated_at=excluded.updated_at',
+            (issue_id,origin,decision,reason,run_id,actor,digest(item['evidence'].encode()),now()))
+        conn.execute('INSERT OR IGNORE INTO issue_group(iteration_id,name) VALUES (?,?)',(iteration_id,target))
+        conn.execute('UPDATE iteration_item SET group_name=? WHERE iteration_id=? AND issue_id=?',(target,iteration_id,issue_id))
+        count=conn.execute('SELECT COUNT(*) FROM iteration_item WHERE iteration_id=? AND group_name=?',(iteration_id,target)).fetchone()[0]
+        conn.execute('UPDATE issue_group SET disposition=?,reason=? WHERE iteration_id=? AND name=?',(decision,reason if count==1 else '已逐条核实 '+str(count)+' 条记录，具体依据见各条处理记录。',iteration_id,target))
+        conn.execute('DELETE FROM issue_group WHERE iteration_id=? AND name=? AND NOT EXISTS(SELECT 1 FROM iteration_item WHERE iteration_id=? AND group_name=?)',(iteration_id,item['group_name'],iteration_id,item['group_name']))
+        conn.execute('UPDATE iteration SET plan=NULL WHERE id=?',(iteration_id,))
+
+
 def correct(workspace, iteration_id, data):
     issue_id = require_text(data, "issue_id")
     fact = require_text(data, "corrected_fact")
     basis = require_text(data, "correction_basis")
     with workspace.write() as conn:
+        if conn.execute('SELECT 1 FROM batch_delivery WHERE iteration_id=?',(iteration_id,)).fetchone():
+            raise WorkflowError('本批次已交付，参考答案变更请另建修订轮次')
         # A reference-answer correction can be completed while the production branch proceeds.
         _iteration(conn, iteration_id)
         item = conn.execute(
@@ -212,6 +239,12 @@ def _plan(conn, iteration_id, data):
     items = [item for item in _items(conn, iteration_id) if item["group_name"] in scopes]
     if not items or any(item["hold"] for item in items):
         raise WorkflowError("生产计划需要至少一个已补齐证据的样本")
+    if any(json.loads(item['evidence']).get('observation_kind') == 'annotation_input' for item in items):
+        bound = conn.execute('''SELECT 1 FROM batch_guideline b JOIN document_revision d
+            ON d.document_id=b.document_id AND d.version=b.version
+            WHERE b.iteration_id=? AND d.status='approved' ''', (iteration_id,)).fetchone()
+        if not bound:
+            raise WorkflowError('正常标注生产须先绑定已发布的规范版本')
     coverage = data.get("coverage")
     if not isinstance(coverage, dict) or set(coverage) != scopes:
         raise WorkflowError("请设置各生产组的最低覆盖数量")
@@ -280,6 +313,7 @@ def inspect(workspace, iteration_id):
                            "review_decision", "corrected_fact", "correction_basis")
         return row | status | {
             "groups": [dict(group) for group in groups], "plan": plan,
+              "routing": [dict(r) for r in conn.execute('SELECT * FROM issue_routing WHERE issue_id IN (SELECT issue_id FROM iteration_item WHERE iteration_id=?)',(iteration_id,))] if conn.execute("SELECT 1 FROM sqlite_master WHERE name='issue_routing'").fetchone() else [],
             "pending_imports": [r["source_key"] for r in conn.execute(
                 "SELECT source_key FROM import_pending WHERE iteration_id=? ORDER BY source_key", (iteration_id,))],
             "items": [{key: item[key] for key in evidence_fields} |
@@ -307,12 +341,18 @@ def publish(workspace, iteration_id):
         release_id = uuid.uuid4().hex
         members = []
         for item in approved:
+            stages=[]
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE name='task_review_stage'").fetchone():
+                stages=[dict(r) for r in conn.execute('''SELECT r.version,r.stage,r.decision,r.reason,r.created_at
+                    FROM task_review_stage r JOIN collab_task t ON t.id=r.task_id WHERE t.issue_id=? AND r.version=? ORDER BY r.stage''',
+                    (item['issue_id'],item['version']))]
             members.append({
                 "source_key": item["source_key"], "issue_id": item["issue_id"], "group": item["group_name"],
                 "version": item["version"], "sample": json.loads(item["payload"]),
                 "source": json.loads(item["evidence"]), "asset_sha256": item["asset_hash"],
                 "asset_path": f"images/{item['asset_hash']}.{item['extension']}",
                 "review": {key: item[key] for key in ("actor", "review_reason", "created_at")},
+                "review_stages":stages,
             })
         manifest = {"schema_version": 1, "id": release_id, "iteration_id": iteration_id,
                     "title": row["title"], "kind": row["kind"], "plan": plan,

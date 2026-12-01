@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-02",
+  "status": "PASS",
+  "node": {
+    "walkthrough_tools": {
+      "passed": 15,
+      "file": "tests/tour-tools.mjs"
+    },
+    "existing_state_and_roles": "PASS via tools/test_tour.py"
+  },
+  "edge_actions": {
+    "status": "PASS",
+    "checks": {
+      "prelabelExplicitAdoptionAndReloadRecovery": true,
+      "detailHasNoDuplicateAgentAndSubmitRemainsManual": true,
+      "scopedCSVDownloadAndRealImportPreviewSave": true,
+      "invalidImportCannotSave": true,
+      "repairCandidatesAndProtectedDraft": true,
+      "qaBatchFirstPassRejectionAndNoAutomaticSecondReview": true,
+      "qaJSONExportWithProvenance": true,
+      "evaluationUsesFrozenRecordsOnly": true,
+      "twoThemeDialogAnd390pxLayout": true
+    },
+    "checkCount": 9,
+    "apiPaths": [
+      "/api/session"
+    ],
+    "realModelCalls": 0,
+    "mockCalls": 0
+  },
+  "edge_cover_regression": {
+    "status": "PASS",
+    "checks": {
+      "duplicateRoleSectionRemoved": true,
+      "operationsMatchesRealOverview": true,
+      "cardsFilterOwnQueueOnly": true,
+      "planningWithoutRoleSwitch": true,
+      "allRolesHaveOwnHomeAndPopulatedQueues": true,
+      "annotatorReworkAndSubmitStayInRole": true,
+      "crossRoleStateHandoffAndTwoReviews": true,
+      "qaPresetBatchReview": true,
+      "readyDeliveryAndHonestDownload": true,
+      "evaluatorUsesFrozenMaterialsOnly": true,
+      "qaRejectionAppearsForAnnotator": true,
+      "refreshKeepsRoleAndQueue": true,
+      "fiveStagesNeverRequireEarlierDemoSteps": true,
+      "enlargedViewKeepsCurrentRole": true,
+      "bothThemesAndMobileLayout": true,
+      "motionPreferencePreserved": true,
+      "publicHasNoBusinessOrModelCalls": true,
+      "resetRestoresPopulatedExamples": true,
+      "realLoginUnaffected": true
+    },
+    "checkCount": 19,
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "live": {
+    "url": "http://127.0.0.1:8064/#welcome",
+    "resources": {
+      "tour-state.js": {
+        "matches_local": true,
+        "sha256": "35ae21028fbfd9c536a983879a1de194322fd915bba0ce366bb74e8e16c53df8"
+      },
+      "tour-ui.js": {
+        "matches_local": true,
+        "sha256": "9d8b7a5babf301abd62eb42a38696d665f5eebb5c7856bc9d2c779e9c829d224"
+      },
+      "tour.css": {
+        "matches_local": true,
+        "sha256": "d7ef2fe6094c3b9a3efccfdf538dcfde5d5d6d41b9a8ea98fee9044e0aec17be"
+      }
+    },
+    "service_restart": false
+  },
+  "scope": {
+    "production_import": "CSV, preview then save draft only",
+    "exports": [
+      "CSV",
+      "JSON"
+    ],
+    "model": "preset_walkthrough",
+    "production_business_mutations": 0,
+    "real_model_calls": 0,
+    "mock_calls": 0,
+    "git_upload": false,
+    "full_python_suite": "NOT_RUN",
+    "CI": "NOT_RUN"
+  },
+  "artifacts": [
+    ".local/qa/tour-8dvxaird/",
+    ".local/qa/tour-547w8pq4/"
+  ],
+  "limitations": [
+    "引导页导入仅支持CSV，不提供未实现的XLSX选项。正式工作台仍保留原Excel/CSV流程。",
+    "引导Agent使用本例已登记控制内容，不是真实推理、视觉核实或业务效果证据。",
+    "初次新增测试的字符串换行转义错误及测试断言变量遮蔽已修正；未记为通过。"
+  ]
+}

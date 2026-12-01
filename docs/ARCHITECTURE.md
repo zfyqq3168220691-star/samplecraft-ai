@@ -1,4 +1,14 @@
 # 简化架构：运行系统与离线评价分开
+
+## 2026-12-02：工作入口适配
+
+标注/质检/评测的overview直接组合既有taskCards、文件交换与Agent候选选择器；任务详情与后端状态机不变。workspace-shell保留获准工作类型映射，旧任务模块只作兼容地址，不再生成重复导航。work参数仅选择已授权视图，不能授予权限。运营模块和评测交付资料库独立。[详细说明](UNIFIED_ROLE_WORKSPACE.md)。
+
+2026-12-01 V3：`retrieval.py`在统一权限过滤后作完整规则词法检索；`visual_evidence.py`提供静态图像规范化、可复现裁切及证据契约；`agents.py`仍用同一进程的工具循环和共享费用账本。证据写现有事件表，不加服务、向量库、框架或迁移。[说明](RAG_VISION_V3.md)。
+
+2026-12-01补充：正常标注入口由同一`workbench.py`创建规范绑定批次，`annotation_input`不要求模型原答、参考事实保持未核实；批准生产前校验正式规范绑定。原坏例证据门槛不变。首页使用可操作队列，验收状态同时检查质检与任务完成。未新增数据库迁移、独立服务或依赖。 [本轮定位和范围](SPEC_DRIVEN_PRODUCTION.md)
+
+本地v6增加规范不可变修订、章节索引、批次规范绑定和助手预算预留；业务队列及RAG编排在同一后端的 `workbench.py`，没有新增服务或依赖。新界面 `workbench.js` 和 `assistant-ui.js` 沿用当前用户授权；模型真实生成关闭。章节关键词检索已接入，未实现向量检索。 [实际范围](WORKFLOW_AND_KNOWLEDGE_UPDATE.md)
 岗位资料摘要由同一后端的 `samplecraft/catalog.py` 提供项目数据、发布交付、交付成员和单样本版本的后端分页；版本对比按需读取两版。沿用原项目/任务授权，不新增服务或数据库迁移。菜单与工作队列规则共用 `workspace-shell.js`。 [本轮范围](ROLE_WORKFLOW_RESTRUCTURE.md)
 
 

@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-01",
+  "scope": "CONTEXT_HELP_CLICK_FIX",
+  "root_cause": "document mouseup removed the selection button before click dispatch",
+  "before": {
+    "opened": false,
+    "selectionButtonRemaining": false,
+    "errors": [],
+    "realModelRequests": 0
+  },
+  "after": {
+    "opened": true,
+    "selectionButtonRemaining": false,
+    "errors": [],
+    "realModelRequests": 0,
+    "standardButtonOpens": true,
+    "failureVisible": true
+  },
+  "before_evidence": ".local/qa/help-click-oljez7va/",
+  "after_evidence": ".local/qa/help-click-zv9_exwy/",
+  "test_harness_failures": [
+    ".local/help-click-before.log: initial selector was not a Node; corrected test selector",
+    ".local/help-click-final.log: attempted assignment to const request; corrected test to intercept window.fetch"
+  ],
+  "online_assets": {
+    "context-help.js": {
+      "bytes": 5542,
+      "sha256": "4b20378ba7428737a639e4ee029e874a6a702db31c53fecf92bf5ca4688f3b14"
+    },
+    "modern.css": {
+      "bytes": 25426,
+      "sha256": "fd2c5bb083c06477ab460ce3d6230ca87b266110641cf9359779ecefe81c6ff3"
+    }
+  },
+  "model_requests": 0,
+  "service_restart": false,
+  "full_suite": "NOT_RUN",
+  "git_push": "NOT_RUN_USER_REQUEST"
+}

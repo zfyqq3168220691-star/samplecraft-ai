@@ -65,6 +65,9 @@ def assign(conn, actor, iteration, data):
         assignee,role,reviewer,state,priority,due_at,notes,created_at)
         VALUES (?,?,?,?,?,?,?,?,?,?, 'PENDING',?,?,?,?)""",
         (key, project, iteration, issue, delivery, kind, actor, assignee, role, reviewer, priority, due, notes, now()))
+    policy=data.get('review_policy',2) if kind=='sample' else 1
+    if type(policy) is not int or policy not in (1,2):raise WorkflowError('审核流程无效')
+    conn.execute('UPDATE collab_task SET review_policy=? WHERE id=?',(policy,key))
     _event(conn, {"id": key, "project_id": project}, actor, "assign", None, "PENDING", {"assignee": assignee})
     return key
 
@@ -99,6 +102,7 @@ def available(conn, actor, project):
         grants = allowed(conn, task, actor)
         if any(grants.values()):
             task['task_title'] = (json.loads(evidence)['title'] if evidence else '批次效果评价')
+            task['display_fact'] = json.loads(evidence).get('accepted_fact','') if evidence else ''
             from .access import decide, redact_task
             rows.append(redact_task(task | {"grants": grants},actor,decide(conn,actor,'task',task['id'],'read')))
     return rows
@@ -118,12 +122,17 @@ def action(workspace, conn, user, key, name, data):
     grants = allowed(conn, task, actor)
     role = {"accept": "execute", "decline": "execute", "start": "execute", "submit": "execute",
             "begin-review": "review", "review": "review", "complete": "review",
-            "reassign": "manage", "block": "manage", "unblock": "manage"}.get(name)
+            "reassign": "manage", "block": "manage", "unblock": "manage", "report-blocker":"execute"}.get(name)
     if not role or not grants[role]:
         identity.forbidden()
     state = task["state"]
+    if task['kind']=='evaluation' and name=='decline':
+        raise WorkflowError('已分派的评测任务请直接开始；材料或资源缺失请报告阻碍')
     if task["blocked"] and name not in ("unblock",):
         raise WorkflowError("任务已阻塞，请先解除")
+    if name=='report-blocker' and state not in ('COMPLETED','DECLINED'):
+        reason=require_text(data,'reason')
+        return _transition(conn,task,actor,name,state,{'blocked':reason},{'reason':reason,'needs_operations_coordination':True})
     if name == "block" and state not in ("COMPLETED", "DECLINED"):
         reason = require_text(data, "reason")
         return _transition(conn, task, actor, name, state, {"blocked": reason}, {"reason": reason})
@@ -147,11 +156,12 @@ def action(workspace, conn, user, key, name, data):
         return _transition(conn, task, actor, name, "ACCEPTED", {"accepted_at": now()})
     if name == "decline" and state == "PENDING":
         return _transition(conn, task, actor, name, "DECLINED", detail={"reason": require_text(data, "reason")})
-    if name == "start" and state in ("ACCEPTED", "REWORK"):
+    if name == "start" and (state in ("ACCEPTED", "REWORK") or state=='PENDING' and (task['review_policy']==2 or task['kind']=='evaluation')):
         return _transition(conn, task, actor, name, "IN_PROGRESS")
     if task["kind"] == "sample":
         issue = task["issue_id"]
-        if name == "submit" and state == "IN_PROGRESS":
+        if name == "submit" and state in ('IN_PROGRESS','REWORK','PENDING','ACCEPTED'):
+            if state=='PENDING' and task['review_policy']!=2:raise WorkflowError('旧任务请先开始处理')
             payload = data.get("payload")
             if not isinstance(payload, dict):
                 raise WorkflowError("请填写样本字段")
@@ -163,15 +173,31 @@ def action(workspace, conn, user, key, name, data):
             return _transition(conn, task, actor, name, "SUBMITTED", {"producer": actor, "submitted_at": now()})
         if name == "begin-review" and state == "SUBMITTED":
             return _transition(conn, task, actor, name, "QA_REVIEW")
-        if name == "review" and state == "QA_REVIEW":
+        if name == "review" and (state == "QA_REVIEW" or state=='APPROVED' and task['review_policy']==2):
             version, decision, fields = data.get("version"), data.get("decision"), data.get("fields", [])
             if type(version) is not int or not isinstance(fields, list) or not all(isinstance(key, str) for key in fields):
                 raise WorkflowError("审核版本或允许字段有误")
             reason = require_text(data, "reason")
+            if task['review_policy']==2:
+                stage=1 if state=='QA_REVIEW' else 2
+                if data.get('stage',1)!=stage:raise WorkflowError('审核阶段已变化，请刷新后按当前阶段提交')
+                current=workspace._latest(conn,issue)
+                if not current or version!=current['version']:raise WorkflowError('只能审核当前提交版本')
+                if decision not in ('APPROVE','REWORK'):raise WorkflowError('审核决定无效')
+                if stage==2 and not conn.execute("SELECT 1 FROM task_review_stage WHERE task_id=? AND version=? AND stage=1 AND decision='APPROVE'",(key,version)).fetchone():
+                    raise WorkflowError('当前版本必须先通过一审')
+                if decision=='APPROVE' and fields:raise WorkflowError('通过时不能填写返修字段')
+                if decision=='REWORK':workspace.review(issue,version,decision,user['username'],reason,fields)
+                elif stage==2:workspace.review(issue,version,decision,user['username'],reason,[])
+                conn.execute('INSERT INTO task_review_stage VALUES (?,?,?,?,?,?,?,?)',
+                    (key,version,stage,actor,decision,reason,canonical(fields),now()))
+                target='REWORK' if decision=='REWORK' else 'APPROVED' if stage==1 else 'COMPLETED'
+                return _transition(conn,task,actor,'review-stage-'+str(stage),target,
+                    {'completed_at':now()} if target=='COMPLETED' else {},{'version':version,'stage':stage,'reason':reason,'fields':fields})
             workspace.review(issue, version, decision, user["username"], reason, fields)
             return _transition(conn, task, actor, name, "APPROVED" if decision == "APPROVE" else "REWORK",
                                detail={"version": version, "reason": reason, "fields": fields})
-        if name == "complete" and state == "APPROVED":
+        if name == "complete" and state == "APPROVED" and task['review_policy']==1:
             return _transition(conn, task, actor, name, "COMPLETED", {"completed_at": now()})
     raise WorkflowError(f"不能在 {state} 执行此操作")
 
@@ -183,6 +209,9 @@ def require_publishable(conn, iteration):
     if any(item["group_name"] in corrections and not item["corrected_fact"] for item in items):
         raise WorkflowError("先完成批次内参考答案更正，再发布")
     for item in (item for item in items if item["group_name"] in production):
-        row = conn.execute("SELECT state,blocked FROM collab_task WHERE issue_id=?", (item["issue_id"],)).fetchone()
+        row = conn.execute("SELECT id,state,blocked,review_policy FROM collab_task WHERE issue_id=?", (item["issue_id"],)).fetchone()
         if not row or row["state"] != "COMPLETED" or row["blocked"]:
             raise WorkflowError("生产任务尚未完成独立质检，不能发布")
+        if row['review_policy']==2:
+            count=conn.execute("SELECT COUNT(*) FROM task_review_stage WHERE task_id=? AND version=? AND decision='APPROVE'",(row['id'],item['version'])).fetchone()[0]
+            if count!=2:raise WorkflowError('当前版本尚未完成两级审核')

@@ -1,0 +1,129 @@
+{
+  "scope": "controlled workflow experience, NOT gold or model failures",
+  "used": 5,
+  "downloaded": 6,
+  "excluded": [
+    {
+      "id": "bicycles",
+      "reason": "Visible severe blur; unsuitable for current labeling requirements"
+    }
+  ],
+  "external_model_transmission": "NOT_AUTHORIZED",
+  "sources": [
+    {
+      "id": "kitchen",
+      "filename": "kitchen.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kitchen_utensils.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Kitchen_utensils.jpg/1280px-Kitchen_utensils.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Kitchen_utensils.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Darren Lewis",
+      "source_metadata": "kitchen.source.json",
+      "source_metadata_sha256": "556b51d7c008cd3f34643e29b8f17979d63b4ed4066740dd823ffd5bcaeb77ea",
+      "sha256": "230214168c680d23abec9520207ab5a3d9b8f2296450f2eab0c88b652ffefa54",
+      "bytes": 266931,
+      "dimensions": [
+        1280,
+        853
+      ],
+      "changes": "Wikimedia 1280px thumbnail; no local crop, mirror or content edit",
+      "family": "commons:20722841",
+      "use": "local controlled workflow experience",
+      "external_model_transmission": "NOT_AUTHORIZED",
+      "gold_status": "NOT_HUMAN_CONFIRMED"
+    },
+    {
+      "id": "fruit",
+      "filename": "fruit.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bowl_of_Fruit.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Bowl_of_Fruit.jpg/1280px-Bowl_of_Fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Bowl_of_Fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Alabama Extension",
+      "source_metadata": "fruit.source.json",
+      "source_metadata_sha256": "4ef30b54f1b47b141e12cbf8c5ed870784a1dbc555d65d2288abe544ca2fb893",
+      "sha256": "24e8a9136d854c40253642a093f91437f0c254baab053f3944afdb15b7236ceb",
+      "bytes": 135925,
+      "dimensions": [
+        1280,
+        853
+      ],
+      "changes": "Wikimedia 1280px thumbnail; no local crop, mirror or content edit",
+      "family": "commons:102661044",
+      "use": "local controlled workflow experience",
+      "external_model_transmission": "NOT_AUTHORIZED",
+      "gold_status": "NOT_HUMAN_CONFIRMED"
+    },
+    {
+      "id": "chair",
+      "filename": "chair.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chair.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Chair.JPG/1280px-Chair.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Chair.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Antonio Borrillo",
+      "source_metadata": "chair.source.json",
+      "source_metadata_sha256": "a302f064005ba0d219c5fcf2896e979420dd68de4d86918eac15056e83d2fe60",
+      "sha256": "43f9c40bb1de914a386180f6e5fd06f88889c4d5cb1a4003f35310bc51ca52dc",
+      "bytes": 317914,
+      "dimensions": [
+        1280,
+        1920
+      ],
+      "changes": "Wikimedia 1280px thumbnail; no local crop, mirror or content edit",
+      "family": "commons:13346446",
+      "use": "local controlled workflow experience",
+      "external_model_transmission": "NOT_AUTHORIZED",
+      "gold_status": "NOT_HUMAN_CONFIRMED"
+    },
+    {
+      "id": "bicycle",
+      "filename": "bicycle.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Parked_bicycle.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Parked_bicycle.JPG/1280px-Parked_bicycle.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Parked_bicycle.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "author": "Koustav2007",
+      "source_metadata": "bicycle.source.json",
+      "source_metadata_sha256": "a5463912a232d4a7efe8a1ca8976ef1ae884f5f0b6031d2ce9977f34055cfbef",
+      "sha256": "06da6c2d43af12d137c7040809eeb634d41ed3257b773429e5fa91564ca52ce1",
+      "bytes": 279729,
+      "dimensions": [
+        1280,
+        960
+      ],
+      "changes": "Wikimedia 1280px thumbnail; no local crop, mirror or content edit",
+      "family": "commons:9739166",
+      "use": "local controlled workflow experience",
+      "external_model_transmission": "NOT_AUTHORIZED",
+      "gold_status": "NOT_HUMAN_CONFIRMED"
+    },
+    {
+      "id": "chairs",
+      "filename": "chairs.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pair_of_chairs_-_Golden_Gate_Park.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Pair_of_chairs_-_Golden_Gate_Park.jpg/1280px-Pair_of_chairs_-_Golden_Gate_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Pair_of_chairs_-_Golden_Gate_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Daderot",
+      "source_metadata": "chairs.source.json",
+      "source_metadata_sha256": "54359e7696be03d1455133ab9b89d8bd9ce1003e9d2149e8925047c88ae8cd33",
+      "sha256": "b691894b0fe38cf1a5e46cd9908fc1b7fcc6d6a7deb36450900dd5f4e7c00bb4",
+      "bytes": 418825,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "changes": "Wikimedia 1280px thumbnail; no local crop, mirror or content edit",
+      "family": "commons:197479376",
+      "use": "local controlled workflow experience",
+      "external_model_transmission": "NOT_AUTHORIZED",
+      "gold_status": "NOT_HUMAN_CONFIRMED"
+    }
+  ]
+}

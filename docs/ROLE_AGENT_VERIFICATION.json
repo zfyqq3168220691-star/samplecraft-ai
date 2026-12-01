@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-01",
+  "engineering_tests": {
+    "distinct_checks": 6,
+    "initial_run_passed": 5,
+    "initial_cleanup_error": 1,
+    "fixed_cleanup_recheck": "PASS",
+    "human_reference_confirmation_recheck": "PASS (incomplete fixture correctly rejected; complete fixture accepted)",
+    "full_suite": "NOT_RUN"
+  },
+  "browser": {
+    "status": "PASS",
+    "cards": {
+      "operations": [
+        3,
+        1,
+        1
+      ],
+      "production": [
+        6,
+        2,
+        5
+      ],
+      "qa": [
+        3,
+        2,
+        40
+      ],
+      "model": [
+        1,
+        1
+      ]
+    },
+    "allCardsNonzero": true,
+    "batchFilterRows": 12,
+    "roleAgentPanel": true,
+    "humanResumeSameRun": true,
+    "copilotAgentEntry": true,
+    "realModelRequests": 0,
+    "mockRequests": 2
+  },
+  "live": {
+    "port": 8064,
+    "pid": 89208,
+    "counts": {
+      "account": 6,
+      "iteration": 8,
+      "issue": 77,
+      "collab_task": 55,
+      "task_review_stage": 79
+    },
+    "old_rows_unchanged": true,
+    "served_sha256": {
+      "team.js": "b4af5a4e0b6480fc3cc70ad926fc7353b7f27dde18667a68d31dfbfcbe3e7260",
+      "role-agent.js": "6004ac431871a57a5d522aef459d973d0512a63cd590f7d88e0c56f0ae24b410",
+      "assistant-ui.js": "983eb8c23432049fe649318aed7abbee7640cd9d65fbe3dc40d8c03086cd581d",
+      "modern.css": "0448c52f8ddf8d7647cdedb0829a93ec37ddd2659ca4c924de538ec939690a9d"
+    }
+  },
+  "real_integration": {
+    "v1": [
+      {
+        "id": "ba0bd259b7404ca494d6436a0ea1935b",
+        "state": "FAILED_OR_UNKNOWN",
+        "calls": 5,
+        "case_id": "OPS-01"
+      },
+      {
+        "id": "f769e7d3e0dc4511b60ba2c9527ae940",
+        "state": "AWAITING_ADOPTION",
+        "calls": 3,
+        "case_id": "PROD-01"
+      },
+      {
+        "id": "26031ec5113646d9bf4fab8b650f4c06",
+        "state": "WAITING_HUMAN",
+        "calls": 3,
+        "case_id": "QA-01"
+      },
+      {
+        "id": "40354397160e4c7887b114e2fc255aef",
+        "state": "DONE",
+        "calls": 3,
+        "case_id": "MODEL-01"
+      },
+      {
+        "id": "843a3a3c715440f8bd2589eb176d900b",
+        "state": "AWAITING_ADOPTION",
+        "calls": 4,
+        "case_id": "PROD-02"
+      },
+      {
+        "id": "ad2ccb86c9944557871aa74ddb4c2a68",
+        "state": "WAITING_HUMAN",
+        "calls": 6,
+        "case_id": "OPS-02"
+      },
+      {
+        "id": "800c9af3772649ada0a166fc91007c72",
+        "state": "WAITING_HUMAN",
+        "calls": 4,
+        "case_id": "QA-02"
+      },
+      {
+        "id": "c5f1f84c792843a1bcd23261fad36bab",
+        "state": "DONE",
+        "calls": 4,
+        "case_id": "MODEL-02"
+      },
+      {
+        "id": "741e8ac4f6f2455094a80a99ed9dfd61",
+        "state": "WAITING_HUMAN",
+        "calls": 3,
+        "case_id": "OPS-03"
+      },
+      {
+        "id": "c3ab8c69210c45129269c60197f4bb3f",
+        "state": "AWAITING_ADOPTION",
+        "calls": 3,
+        "case_id": "PROD-03"
+      },
+      {
+        "id": "869ac7a744c14641b30f7d5b118eba50",
+        "state": "WAITING_HUMAN",
+        "calls": 4,
+        "case_id": "QA-03"
+      },
+      {
+        "id": "dcd558ca783047b4bdd6851a93c6bbab",
+        "state": "DONE",
+        "calls": 3,
+        "case_id": "MODEL-03"
+      }
+    ],
+    "v2": [
+      {
+        "id": "e875ee35c3da4edcbc1ecd614011b5ba",
+        "state": "INTERRUPTED_UNKNOWN",
+        "calls": 0,
+        "case_id": "OPS-01"
+      },
+      {
+        "id": "e85248f1bf9640e2a4c8a4556174988c",
+        "state": "DONE",
+        "calls": 5,
+        "case_id": "QA-01"
+      },
+      {
+        "id": "6f2403800e1047d29ab00d381debac23",
+        "state": "AWAITING_ADOPTION",
+        "calls": 4,
+        "case_id": "PROD-02"
+      }
+    ],
+    "calls": 54,
+    "by_provider": {
+      "Qwen official Beijing": {
+        "calls": 11,
+        "input_tokens": 14472,
+        "output_tokens": 4210,
+        "estimated_cost_micros": 56572,
+        "unknown_usage_calls": 0
+      },
+      "DeepSeek official": {
+        "calls": 43,
+        "input_tokens": 285745,
+        "output_tokens": 5374,
+        "estimated_cost_micros": 614482,
+        "unknown_usage_calls": 0
+      }
+    },
+    "response_model_identifiers": [
+      "deepseek-flash",
+      "qwen3-vl-plus"
+    ],
+    "actions": [
+      {
+        "run_id": "ba0bd259b7404ca494d6436a0ea1935b",
+        "action": "route_problem",
+        "object_id": "d57d7e846dd745088221286a5cb1dadb"
+      },
+      {
+        "run_id": "ad2ccb86c9944557871aa74ddb4c2a68",
+        "action": "route_problem",
+        "object_id": "09edaa4f313e4326a5a35df5d7026ee4"
+      },
+      {
+        "run_id": "e85248f1bf9640e2a4c8a4556174988c",
+        "action": "first_review",
+        "object_id": "7c3805022ce64298bbcd11c17ad7bd28"
+      }
+    ],
+    "actual_fee": "UNKNOWN",
+    "estimated_cost_micros": 671054,
+    "reserved_cost_micros": 2862322,
+    "remaining_calls": 6,
+    "human_confirmed_gold": false,
+    "agent_increment": "NOT_RUN"
+  },
+  "formal_experiment": {
+    "real_dev": 0,
+    "required_dev": 12,
+    "real_holdout": 0,
+    "required_holdout": 4,
+    "S3": "BLOCKED",
+    "S4": "NOT_RUN",
+    "S5": "NOT_RUN"
+  },
+  "git_push": "NOT_RUN"
+}

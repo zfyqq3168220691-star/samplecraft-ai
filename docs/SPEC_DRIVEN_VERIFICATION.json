@@ -1,0 +1,70 @@
+{
+  "recorded_at": "2026-12-01",
+  "status": "PASS_TARGETED_CHECKS",
+  "python": {
+    "command": "python -B -X utf8 -m unittest discover -s tests -p test_workbench.py -q",
+    "passed": 10,
+    "failed": 0
+  },
+  "node_syntax": [
+    "samplecraft/static/workbench.js",
+    "samplecraft/static/team.js"
+  ],
+  "browser": {
+    "status": "PASS",
+    "scenarioImages": 5,
+    "standards": 2,
+    "homeActionableCounts": [
+      0,
+      0,
+      1
+    ],
+    "waitingBatchExplained": true,
+    "earlyPublishHidden": true,
+    "normalIntake": true,
+    "noFakeBadcases": true,
+    "realModelRequests": 0
+  },
+  "browser_artifacts": ".local/qa/scenario-xf6d40be",
+  "full_suite": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "live_counts": {
+    "account": 6,
+    "iteration": 2,
+    "issue": 5,
+    "asset": 5,
+    "collab_task": 5,
+    "knowledge_document": 2,
+    "batch_delivery": 0,
+    "assistant_request": 0
+  },
+  "account_rows_identical_to_backup": true,
+  "foreign_key_errors": 0,
+  "guideline_characters": [
+    3033,
+    3016
+  ],
+  "live_actionable_queues": {
+    "triage": 0,
+    "planning": 0,
+    "delivery": 1
+  },
+  "waiting_batches": 1,
+  "static_served_hashes": {
+    "workbench.js": "3befd602465ee285609eec6131ea4d6198c772275662b7990fe3cdd8dc881410",
+    "team.js": "7bd90522506dd7a5664035fc6ffe10e4d5ba856039d4570c22c43a4541493ee4",
+    "modern.css": "ed549383dd746b6279e9ec6b3406f1ec4b6d69b2ee2554d58685b960a726acfe"
+  },
+  "url": "http://127.0.0.1:8062/",
+  "backup": "D:\\axm2\\samplecraft-ai\\.local\\scenario-20261130\\live-replacement\\before-replacement.sqlite3",
+  "real_dev": "0/12",
+  "real_holdout": "0/4",
+  "S3": "BLOCKED",
+  "S4": "NOT_RUN",
+  "S5": "NOT_RUN",
+  "model_calls": 0,
+  "cost": 0,
+  "real_ai_effect": "NOT_RUN",
+  "commit": "NOT_PERFORMED",
+  "push": "NOT_PERFORMED"
+}

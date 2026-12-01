@@ -83,6 +83,61 @@ MIGRATIONS = (
     CREATE TABLE conversation_attachment(id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES ai_conversation(id),
         owner TEXT NOT NULL REFERENCES account(id), sha256 TEXT NOT NULL, media_type TEXT NOT NULL, content BLOB NOT NULL);
     """,
+    """
+    CREATE TABLE document_revision(document_id TEXT NOT NULL REFERENCES knowledge_document(id), version INTEGER NOT NULL,
+        title TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL,
+        PRIMARY KEY(document_id,version));
+    INSERT INTO document_revision SELECT id,version,title,body,status,updated_at FROM knowledge_document;
+    CREATE TABLE knowledge_passage(document_id TEXT NOT NULL REFERENCES knowledge_document(id), version INTEGER NOT NULL,
+        ordinal INTEGER NOT NULL, heading TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(document_id,version,ordinal));
+    CREATE TABLE batch_guideline(iteration_id TEXT PRIMARY KEY REFERENCES iteration(id),
+        document_id TEXT NOT NULL REFERENCES knowledge_document(id), version INTEGER NOT NULL,
+        bound_by TEXT NOT NULL REFERENCES account(id), created_at TEXT NOT NULL);
+    CREATE TABLE assistant_request(id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES account(id),
+        conversation_id TEXT NOT NULL REFERENCES ai_conversation(id), state TEXT NOT NULL,
+        reservation INTEGER NOT NULL, currency TEXT NOT NULL, created_at TEXT NOT NULL);
+    ALTER TABLE ai_conversation ADD COLUMN mode TEXT NOT NULL DEFAULT 'assistant';
+    """,
+    """
+    ALTER TABLE collab_task ADD COLUMN review_policy INTEGER NOT NULL DEFAULT 1 CHECK(review_policy IN (1,2));
+    CREATE TABLE task_review_stage(task_id TEXT NOT NULL REFERENCES collab_task(id),
+        version INTEGER NOT NULL, stage INTEGER NOT NULL CHECK(stage IN (1,2)),
+        actor TEXT NOT NULL REFERENCES account(id), decision TEXT NOT NULL CHECK(decision IN ('APPROVE','REWORK')),
+        reason TEXT NOT NULL, fields TEXT NOT NULL, created_at TEXT NOT NULL,
+        PRIMARY KEY(task_id,version,stage));
+    """,
+    """
+    CREATE TABLE agent_run(id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES account(id),
+        project_id TEXT NOT NULL, role TEXT NOT NULL, resource_type TEXT NOT NULL, resource_id TEXT NOT NULL,
+        state TEXT NOT NULL, goal TEXT NOT NULL, snapshot TEXT NOT NULL, policy TEXT NOT NULL,
+        context TEXT NOT NULL, result TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE agent_event(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL REFERENCES agent_run(id),
+        kind TEXT NOT NULL, detail TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE agent_call(id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES agent_run(id),
+        session_id TEXT NOT NULL, state TEXT NOT NULL, reservation INTEGER NOT NULL,
+        input_bound INTEGER NOT NULL, output_bound INTEGER NOT NULL, usage TEXT, created_at TEXT NOT NULL);
+    CREATE TABLE agent_action(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL REFERENCES agent_run(id),
+        actor TEXT NOT NULL, action TEXT NOT NULL, object_id TEXT NOT NULL, detail TEXT NOT NULL, created_at TEXT NOT NULL);
+    """,
+    """
+    CREATE TABLE agent_batch(id TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES account(id),
+        project_id TEXT NOT NULL,mode TEXT NOT NULL,state TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+    CREATE TABLE agent_batch_item(batch_id TEXT NOT NULL REFERENCES agent_batch(id),ordinal INTEGER NOT NULL,
+        resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,title TEXT NOT NULL,state TEXT NOT NULL,
+        run_id TEXT REFERENCES agent_run(id),error TEXT,PRIMARY KEY(batch_id,ordinal));
+    """,
+    """
+    CREATE TABLE issue_routing(issue_id TEXT PRIMARY KEY REFERENCES issue(id),original_group TEXT NOT NULL,
+        decision TEXT NOT NULL,reason TEXT NOT NULL,run_id TEXT,actor TEXT NOT NULL,evidence_sha256 TEXT NOT NULL,updated_at TEXT NOT NULL);
+    CREATE TABLE help_thread(id TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES account(id),project_id TEXT NOT NULL,
+        resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,resource_version INTEGER,created_at TEXT NOT NULL);
+    CREATE TABLE help_message(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL REFERENCES help_thread(id),role TEXT NOT NULL,
+        text TEXT NOT NULL,state TEXT NOT NULL,citations TEXT NOT NULL,context_hash TEXT,usage TEXT,created_at TEXT NOT NULL);
+    """,
+    """
+    CREATE TABLE agent_confirmation_draft(run_id TEXT PRIMARY KEY REFERENCES agent_run(id),owner TEXT NOT NULL REFERENCES account(id),
+        response TEXT NOT NULL,confirmation_version TEXT NOT NULL,revision INTEGER NOT NULL,updated_at TEXT NOT NULL);
+    """,
 )
 
 

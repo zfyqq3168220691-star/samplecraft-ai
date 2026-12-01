@@ -1,0 +1,100 @@
+{
+  "recorded_at": "2026-12-01",
+  "status": "PASS_TARGETED",
+  "url": "http://127.0.0.1:8064/",
+  "python_unique_tests": 16,
+  "additional_focused_rechecks": 2,
+  "test_logs": [
+    ".local/production-workflow-tests.log",
+    ".local/production-workbench-tests.log",
+    ".local/production-xlsx-final.log",
+    ".local/production-gate-final.log"
+  ],
+  "edge": {
+    "status": "PASS",
+    "roles": 3,
+    "duplicateEntrancesRemoved": true,
+    "progressOwnerVisible": true,
+    "bulkDraftImport": true,
+    "submitCancelPreservedDraft": true,
+    "sameQaTwoStages": true,
+    "secondStageRework": true,
+    "restartsAtFirstStage": true,
+    "finalVersions": 2,
+    "reviewRecords": 4,
+    "unchangedCaptionPreserved": true,
+    "realModelRequests": 0
+  },
+  "edge_artifacts": ".local/qa/production-3mot0436",
+  "earlier_script_diagnostics": [
+    ".local/production-browser.log",
+    ".local/production-browser-final.log",
+    ".local/production-browser-final2.log"
+  ],
+  "full_regression": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "migration": {
+    "created_at": "2026-12-01T00:35:12.869748+00:00",
+    "schema": 7,
+    "backup": "D:\\axm2\\samplecraft-ai\\.local\\experience-demo\\backups\\workspace-8175e23bf7534dbda33616f26fc149cd.sqlite3",
+    "active_tasks_upgraded": 3,
+    "legacy_tasks_preserved": 2,
+    "no_review_backfill": true,
+    "account_and_content_counts_preserved": {
+      "account": 6,
+      "issue": 5,
+      "sample_version": 4,
+      "review": 3,
+      "batch_delivery": 0,
+      "private_draft": 0,
+      "ai_conversation": 0,
+      "conversation_attachment": 0
+    },
+    "real_model_calls": 0
+  },
+  "live_counts": {
+    "account": 6,
+    "iteration": 2,
+    "issue": 5,
+    "collab_task": 5,
+    "task_review_stage": 0,
+    "assistant_request": 0
+  },
+  "policies": [
+    [
+      1,
+      "COMPLETED",
+      2
+    ],
+    [
+      2,
+      "PENDING",
+      1
+    ],
+    [
+      2,
+      "QA_REVIEW",
+      1
+    ],
+    [
+      2,
+      "REWORK",
+      1
+    ]
+  ],
+  "static_hashes": {
+    "team.html": "df03dc3cb9c43dbbed4d577006f34458ae95e47e6c4f20d78e1e8cfeeca75b09",
+    "workbench.js": "552c1ac32ef0c4d10baec90d4af9871c64d835be41cc340d69757499622ce5d4",
+    "team.js": "343fcdc55a289f2dfe6729117efdaa95b16bb32bf59caa54b2ca43de7ff52ced",
+    "workspace-shell.js": "4e8860c4a6c0b99898e8e749d2d5321a654d9c488386de84815c1c90e7558b83",
+    "modern.css": "9ca63e2b4101afa65288b5c6bafd4eb196069c48b06f5496a8cfb0b51914fffd"
+  },
+  "model_calls": 0,
+  "cost": 0,
+  "git_commit": "NOT_PERFORMED",
+  "git_push": "NOT_PERFORMED",
+  "real_dev": "0/12",
+  "real_holdout": "0/4",
+  "AI_effect": "NOT_RUN",
+  "two_stages_are_two_independent_people": false
+}

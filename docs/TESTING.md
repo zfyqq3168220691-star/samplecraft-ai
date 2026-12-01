@@ -1,4 +1,93 @@
 # 自动测试与人工试用
+
+## 2026-12-02：公开发布检查
+
+新增OpenSourceSetupTest四项，验证离线完整展示、随机账号、拒绝覆盖和限制私有输出目录。初轮tools/test_all.py运行141项，139通过、2个旧断言失败；已修订为现行两级审核、按钮命名和返修分类，协作6项及Node列表定向复查通过。完整Edge四岗21模块和ZIP内容验证通过；公开导览与合并总览使用单独的本机专项命令检查。Git暂存导出的干净源码初始化及六账号登录通过；发现并修复许可证据换行哈希及宽屏预览可见性。真实模型0调用，Mock仅用于隔离测试。最终远端结果见[发布记录](OPEN_SOURCE_RELEASE.md)。
+
+## 2026-12-02：引导页操作验证
+
+`node tests/tour-tools.mjs`通过15项规则检查；`tools/test_tour.py --actions-only`通过9组新Edge，实际验证CSV下载与文件选择预览、草稿保存、错误拦截、Agent候选／采纳／一审／冻结核验、刷新续看及390px两主题；`tools/test_tour.py`通过19项原封面Edge及原Node状态检查。使用独立临时库，公开操作API仅/api/session。未全量Python或CI。3份实际服务资源一致。[核验](GUIDE_WORKSPACE_ACTIONS_VERIFICATION.json)。
+
+## 2026-12-02：三岗位总览合并的定向检查
+
+`tools/test_release_showcase.py --unified-only`：独立临时库9组Edge通过；`tools/test_tour.py`：19项封面Edge与两份Node状态检查通过；`node tests/workspace-navigation.mjs`通过。覆盖分类条件动作、旧入口与越权负例、详情返回及列表状态恢复、Agent选择范围、分页、两主题390px布局和公开导览返回。
+
+实机8份资源回读一致、48张表及59条预算预留未变。没有运行全量Python/全量回归/CI，没有真实或Mock模型调用。[证据](UNIFIED_ROLE_WORKSPACE_VERIFICATION.json)。首次分页测试因待处理实际仅8条而失败，改用48项全部记录完成非空翻页；截图发现并修复手机筛选框挤窄后最终检查通过。历史导航断言按既有Agent命名及管理员菜单同步。
+
+## 展示收尾批次实际检查
+
+`python -B -X utf8 -m unittest discover -s tests -p test_release_showcase.py -v`：9项通过；原test_agent_task_center.py：3项通过；两份Node状态检查通过。`tools/test_release_showcase.py`使用独立生成账号与临时库，关闭模型；本轮19项封面场景、四岗20模块访问及专项详情检查通过。实际服务额外核对24张静态图哈希和登录三特点。未全量回归或CI。[核验](RELEASE_SHOWCASE_VERIFICATION.json)。
+
+## 本轮：岗位导向封面
+
+保留纯状态机检查，新增`tests/tour-roles.mjs`覆盖9条快照、11个初始非空队列和岗位动作限制；重写`tests/tour-browser.mjs`的导览场景，`tools/test_tour.py`一次运行两份Node检查及19项Edge场景。本轮实际通过，另在8064匿名检查最终资源、岗位总览和920px详情宽度。未全量/CI，模型调用0。[核验](ROLE_LED_COVER_VERIFICATION.json)。
+
+## 本轮针对性检查：交互封面
+
+新增`node tests/tour-state.mjs`与`D:/conda/python.exe -B -X utf8 tools/test_tour.py`。后者使用临时独立库、关闭所有模型开关；没有Edge时明确未运行。本轮18项Edge行为、纯状态机检查通过，另在实际8064做匿名布局与资源检查；截图抽查完成。全量回归及CI未运行，历史成绩不计为本轮结果。[证据](INTERACTIVE_COVER_VERIFICATION.json)。
+
+## 2026-12-01最新：产品引导与登录
+
+本轮最终一轮隔离Edge检查14项行为通过，覆盖首次封面、流程岗位解释、放大预览、公共页API边界、密码显隐、错误登录/Enter加载态、四岗登录、深链恢复、清理工作弹窗和375px两主题等。实际8064匿名短检查验证最终CSS排版，无真实账号登录。Node四份脚本语法通过；未全量/CI，模型请求0。原始Enter模拟/转义脚本中断记录保留。
+
+[本轮说明](PRODUCT_ENTRANCE.md) · [核验](PRODUCT_ENTRANCE_VERIFICATION.json)
+
+
+## 2026-12-01最新：默认与Linear风格
+
+本轮视觉变化仅做Node三份脚本语法检查、隔离Edge四岗位12页面及短存储失败可见提示检查。覆盖键盘切换、刷新保留、默认卡片属性恢复、原图无滤镜、减少动态效果、390px无整页横向溢出和登录清理。最终结果PASS，真实/Mock调用0。初轮白背景及导航/登录脚本时序中断记录保留；未跑Python全量或CI，未推送Git。
+
+[本轮说明](UI_STYLES.md) · [核验](UI_STYLES_VERIFICATION.json)
+
+
+## 2026-12-01最新：Agent任务与确认续办
+
+本轮4项不同Python检查通过（新3项、既有续办保护1项），一轮Edge验证6项行为，包括刷新恢复、同run继续和跨账号隔离，2次Mock，真实调用0。7份服务资源与磁盘一致，迁移前后6张原表数量/内容哈希一致。没有全量回归或GitHub CI。
+
+[本轮说明](AGENT_TASK_CENTER.md) · [核验](AGENT_TASK_CENTER_VERIFICATION.json)
+
+
+## 最新有限检查：上下文协作
+
+本轮29项不同定向Python检查通过：既有21项及新增8项；组合26项后针对新增门禁和引用撤权单独检查，不累计重复项。四岗位精简Edge验证7项行为（2次Mock、0真实调用），最后侧栏补查无null及术语答复（0模型调用）。本机schema10、业务数和账号哈希未变，7份在线资源与磁盘逐字节一致。未跑全量或GitHub CI。
+
+真实诊断新增8请求：首次分流与解释语义错误、第二次分流结构失败、最后一次解释纠错探针可指出阶段问题。7份DONE响应不等于7项业务正确。原失败均保留，新增恢复路径只经工程回归，不冒充真实语义验收。
+
+[本轮说明](CONTEXTUAL_COLLABORATION.md) · [核验](CONTEXTUAL_COLLABORATION_VERIFICATION.json)
+
+以下为此前轮次记录，数量、端口及额度以本节和实时账本为准。
+
+
+## 2026-12-01：列表批量岗位 Agent
+
+列表已提供：标注预标注/返修建议、质检批量一审、运营分流/生产计划、评测交付核验；详情通用Agent输入面板移除。返修直接编辑获准字段，标注导入导出保留；评测直接开始、可报告阻碍，图片只开放本人获派交付的冻结成员。
+
+当前入口 **http://127.0.0.1:8064/**，账号密码不变。6账号、8批次、77图文、55任务保留，体验库迁移v9。新预算独立账本为`.local/batch-agent-20261201/live-config.budget.sqlite3`，不得重置旧60次账本。
+
+21项不同定向Python检查、四岗位精简Edge流程通过，必要修复复查记录保留；未跑全量/CI、未推送Git。真实10条运行/34次请求（DeepSeek24、千问10），已知Usage估算¥0.702358、保守预留¥2.670711、账单UNKNOWN。原始请求、输出和失败在`.local/batch-agent-20261201/`。
+
+预标注、返修草稿、一审及运营动作有真实运行记录；完整评测长任务尚未稳定通过。503、权限缺口、上下文超限和收尾格式异常均留档；修复与离线格式重放不改写旧成绩。不能声称语义全对、Agent净增或业务收益。新额度最高¥8/120次/输入240万/输出30万，共享账本最多余86次，另受Token/费用限制。
+
+真实dev0/12、holdout0/4，S3 BLOCKED，S4/S5 NOT_RUN。独立聊天自由推理本轮未开启；目标模型效果需独立数据、人工金标准与冻结真实对照。
+
+详见 [岗位使用与局限](BATCH_ROLE_AGENTS.md) 和 [核验](BATCH_AGENT_VERIFICATION.json)。旧条目为历史状态，以本节为当前。
+
+
+2026-12-01最新：RAG/视觉V3覆盖14项不同定向检查，首次因导入类重复执行20次均通过，随后3次必要复查通过；JS语法通过。未重复Edge、全量或CI，未调用真实模型。具体分母、文件哈希及本轮状态见 [核验](RAG_VISION_V3_VERIFICATION.json)。
+
+2026-12-01本轮列表与案例：两项后端定向测试通过，三岗位Edge最终验证通过；实际CSV下载12行，检查本期2批/全部4批、29任务和右上角按钮对齐。没有跑全量回归或CI。[验证范围](SHOWCASE_AND_TABLE_LAYOUT.md) · [结构化结果](SHOWCASE_VERIFICATION.json)。
+
+2026-12-01最新：6项新生产审核/导入导出测试、10项工作台测试通过，最终中文Excel模板/返修和两审门禁各复查1项通过；三个岗位精简Edge闭环最终通过。未跑全量回归/CI，模型调用0。详细命令、失败脚本记录及本机证据见[TWO_STAGE_REVIEW_AND_EXCHANGE](TWO_STAGE_REVIEW_AND_EXCHANGE.md)。
+
+2026-12-01收尾：本轮实际执行`python -B -X utf8 -m unittest discover -s tests -p test_workbench.py -q`，10项通过（含2项新增的正常入口/原门槛保护、任务完成前不得验收测试）；Node语法检查通过。独立临时库的精简Edge验证通过：待办计数0/0/1、等待角色可见、未齐套无发布按钮、两份长规范、实际新建标注入口及正常图片不进入坏例列表。未跑全量回归/CI。 [范围](SPEC_DRIVEN_PRODUCTION.md) · [记录](SPEC_DRIVEN_VERIFICATION.json)
+
+## 最新界面修正的有限检查
+
+本轮3个针对性后端用例及2个Node逻辑脚本通过，精简Edge最终检查通过。首页卡片空白宽度约0.016px，AI入口与账号区实际间距8px；标题/批次链接、图片预览及头像保存已核对。没有跑完整回归或CI，不沿用前轮成绩。 [本轮详情](UI_POLISH_AND_NAVIGATION.md)
+
+## 最新本地更新的有限验证
+
+2026-11-30按用户节省额度要求，只跑 `test_workbench.py` 的7项针对性测试、修改文件语法与导航逻辑检查，以及一次精简Edge界面检查，均通过。原始记录见 `.local/qa/workbench-focused.log` 和 `.local/qa/workbench-ui.log`。没有运行完整 `tools/test_all.py` 或CI，下面80项等成绩均属于前轮版本，不代表当前完整回归通过。模型请求0；普通生成与视觉生成均NOT_RUN。 [本轮说明](WORKFLOW_AND_KNOWLEDGE_UPDATE.md)
 ## 岗位待办、模块归并与版本分页（2026-11-30）
 
 实跑 `python -B -X utf8 tools/test_all.py`：80 项 Python、0失败、0错误；Edge PASS，4业务身份共21次菜单访问。原6类流程和列表场景保留，新增首页切换/直达完整列表、常用与历史筛选切换、20条项目数据后端10/10分页、3份发布清单、两版四字段对比及质检复审队列。390/1280/1600px检查沿用。 [原始摘要副本](ROLE_WORKFLOW_VERIFICATION.json)
@@ -98,3 +187,10 @@ Web 原型历史结果见 [自动测试基线](qa-baseline.json)。原始报告�
 - 预测 JSON 必须含 `baseline_config`、`candidate_config`、`mode`、`baseline`、`candidate`。后两个字段按用例 ID 提供预测。合成用 `synthetic_demo`，真实外部输出用 `external_predictions` 并保留原始来源。缺失预测会计入缺失和错误。
 - 运行 `python -X utf8 -m samplecraft.evaluation --db <工作区数据库> <运行ID> <冻结集.json> <预测.json>`。评分只写聚合结果和输入哈希，网页不接收金标准。家族和字节哈希重叠会拦截，同族或近重复关系仍需人工确认。此版采纳门槛为至少改善 1 题、零退化、零缺失。
 - 本机视觉建议通过后台环境配置 `SAMPLECRAFT_LOCAL_MODEL` 及可选本机端口 `SAMPLECRAFT_MODEL_PORT`。接口使用 LM Studio 的 Chat Completions。当前运行默认显示规则模板，真实模型和动态 Agent 效果仍待实验。[LM Studio 接口文档](https://lmstudio.ai/docs/developer/openai-compat/chat-completions)
+# 2026-12-01 岗位 Agent 定向检查
+
+新增 `tests/test_role_agents.py`，本批次6项检查：首跑5项通过、1项SQLite连接未关闭引发Windows清理失败，修复后该项复查通过。实际四岗位Edge检查通过：非零卡片、服务端批次筛选12条、岗位Agent入口、Mock等待人工及同运行继续。没有运行全量回归/CI，不沿用历史总数。本轮54次真实接口联调的坏例另记，不能算成自动化测试或效果成功率。[结果](ROLE_AGENT_VERIFICATION.json)。
+
+# 2026-12-01 RAG／视觉 V3 定向检查
+
+14项不同检查覆盖规则与例外、绑定旧版本、权限/金标准隔离、全图与裁切坐标/像素、EXIF/静态格式、逐条事实及跨图引用、缺证交接、缓存限次和原岗位门禁。首次命令导入类重复，实际执行20次全通过；去重后检查集合14项，后续只对两个改动点及原文行范围复查。原始日志`.local/rag-vision-v3-check.log`与对应recheck文件保留。JS语法通过；本轮Edge、全量和CI NOT_RUN。真实模型新增0，不能据此报告视觉准确率提升。[说明](RAG_VISION_V3.md)。

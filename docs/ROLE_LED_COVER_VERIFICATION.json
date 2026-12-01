@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-01",
+  "status": "VERIFIED_WITHIN_SCOPE",
+  "preview": "http://127.0.0.1:8064/#welcome",
+  "server_restarted": false,
+  "changed_files": [
+    "samplecraft/static/tour-state.js",
+    "samplecraft/static/tour-ui.js",
+    "samplecraft/static/tour.css",
+    "samplecraft/static/entrance.js",
+    "tests/tour-browser.mjs",
+    "tests/tour-roles.mjs",
+    "tools/test_tour.py",
+    "AGENTS.md"
+  ],
+  "browser": {
+    "status": "PASS",
+    "checks": {
+      "duplicateRoleSectionRemoved": true,
+      "operationsMatchesRealOverview": true,
+      "cardsFilterOwnQueueOnly": true,
+      "planningWithoutRoleSwitch": true,
+      "allRolesHaveOwnHomeAndPopulatedQueues": true,
+      "annotatorReworkAndSubmitStayInRole": true,
+      "crossRoleStateHandoffAndTwoReviews": true,
+      "qaPresetEvidenceAndHumanConfirmation": true,
+      "readyDeliveryAndHonestDownload": true,
+      "evaluatorUsesFrozenMaterialsOnly": true,
+      "qaRejectionAppearsForAnnotator": true,
+      "refreshKeepsRoleAndQueue": true,
+      "fiveStagesNeverRequireEarlierDemoSteps": true,
+      "enlargedViewKeepsCurrentRole": true,
+      "bothThemesAndMobileLayout": true,
+      "motionPreferencePreserved": true,
+      "publicHasNoBusinessOrModelCalls": true,
+      "resetRestoresPopulatedExamples": true,
+      "realLoginUnaffected": true
+    },
+    "checkCount": 19,
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "live_browser": {
+    "status": "PASS",
+    "removedRoleSection": true,
+    "operationsQueuesMatch": true,
+    "annotatorKeepsOverview": true,
+    "annotationStagePopulated": true,
+    "detailWidth": 920,
+    "modelCalls": 0,
+    "authAttempts": 0
+  },
+  "preservation": {
+    "status": "PASS",
+    "unchanged_tables": {
+      "account": 6,
+      "iteration": 8,
+      "issue": 77,
+      "collab_task": 55,
+      "agent_run": 6,
+      "agent_event": 67,
+      "agent_confirmation_draft": 0,
+      "knowledge_document": 2
+    },
+    "budget_reservations_unchanged": 59,
+    "config_unchanged": true,
+    "matching_assets": {
+      "entrance.js": "6972b52da70fa1edd27821bb5fdbc7044a180eac203db37678ed0ed6566cd119",
+      "tour-state.js": "fc116099d046caf5fb75fcddd96e9774ceeed172c0c6a191b7dc5c0ae2f3ef89",
+      "tour-ui.js": "9819f5b1a2b081d669f2244a480e64b09ed633a8b0db12eefc964f68e21ad698",
+      "tour.css": "fbaaeb3b8e369c33575a9f3d0c958a50fffabe41c204cf07554673f2deca07a0"
+    }
+  },
+  "node_state": "PASS",
+  "node_roles": "PASS",
+  "preset_records": 9,
+  "unique_images": 1,
+  "initial_populated_role_buckets": 11,
+  "evidence": {
+    "isolated": "D:\\axm2\\samplecraft-ai\\.local\\qa\\tour-jvzqn9uj",
+    "live": "D:\\axm2\\samplecraft-ai\\.local\\role-tour-20261201\\live-final",
+    "screenshots_reviewed": [
+      "live-role-cover.png",
+      "live-annotation-stage.png",
+      "role-mobile-linear.png"
+    ]
+  },
+  "scope_notes": [
+    "19 browser scenarios ran against final functional JS. Afterwards a preset provenance flag and a detail-width CSS fix received Node/live targeted checks.",
+    "Earlier capture during page reload was blurred; test now waits for new timeOrigin and visible cover. Failed/early captures are retained.",
+    "Initial reviews and deliveries are preset examples. They are not real enterprise or model records.",
+    "Evaluation demo checks delivered data completeness, not model performance."
+  ],
+  "real_model_calls": 0,
+  "mock_model_calls": 0,
+  "model_fees": 0,
+  "full_regression": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "git_push": false
+}

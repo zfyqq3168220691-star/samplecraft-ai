@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01",
+  "retrieval": "rule-retrieval-v2",
+  "vision": "visual-evidence-v3",
+  "status": "ENGINEERING_VERIFIED_EFFECT_NOT_RUN",
+  "checks": {
+    "distinct_selected": 14,
+    "initial_actual_executions": 20,
+    "initial_import_duplicates": 6,
+    "focused_rechecks": 3,
+    "result": "PASS",
+    "javascript_syntax": "PASS",
+    "browser": "NOT_RUN",
+    "full_suite": "NOT_RUN",
+    "CI": "NOT_RUN"
+  },
+  "preview": {
+    "url": "http://127.0.0.1:8064/",
+    "pid": 122888,
+    "served_javascript_matches": true
+  },
+  "business_counts": {
+    "account": 6,
+    "iteration": 8,
+    "issue": 77,
+    "collab_task": 55,
+    "task_review_stage": 79
+  },
+  "main_database_agent_calls": 0,
+  "prior_round_ledger": {
+    "calls": 54,
+    "reserved_cost_micros": 2862322,
+    "remaining_calls": 6
+  },
+  "this_update": {
+    "model_calls": 0,
+    "cost_CNY": 0,
+    "credentials_read": false,
+    "new_dependencies": 0,
+    "database_migrations": 0,
+    "git_push": "NOT_RUN"
+  },
+  "diagnostic_preparation": {
+    "frozen_inputs": 4,
+    "programmatic_controls": 2,
+    "natural_development_inputs": 2,
+    "input_and_evaluation_separate": true,
+    "hashes_verified": true,
+    "human_business_gold": false,
+    "real_execution": "NOT_RUN",
+    "authorization": "PENDING"
+  },
+  "limitations": [
+    "Region validity does not prove semantic truth",
+    "Model observations remain unverified by humans",
+    "No independent accuracy gain, user benefit, or Agent increment measured"
+  ],
+  "source_sha256": {
+    "samplecraft/retrieval.py": "92a85223cc5e3454ffe9fe177b27832c11c9979819898d7adff6ecb519bb5cf1",
+    "samplecraft/visual_evidence.py": "d3a249c9c3cb8e8425c018f82d7d67ebae0d17852ed0987fcee88182cee66eb2",
+    "samplecraft/agents.py": "338973ac50c304fcf5a4c86b76ab69f2bd246f579d703dd0ccbfa9f9e95f3167",
+    "samplecraft/workbench.py": "f58525e6f7c26f2cc5e368f5a758d209de11d3f81a03d42b80c55c852b8be295",
+    "samplecraft/static/role-agent.js": "f08ed25dfdc9b9d3f14caa9a5acbc5d3a090c06fbcf7cffcc595a6d5dcd9badd",
+    "tests/test_evidence_tools.py": "f81bb3ce35ca1ed565cb96c97ba62318625a4d06cca66601b63b51f51c81ecc2",
+    "tests/test_role_agents.py": "ecb990a4a841575dcc442117633fe5eb5f6249a99b00898e24ee6c795addbcbe",
+    "tools/prepare_evidence_diagnostic.py": "31dc87f6a5fb6b9c06161ebed1bf92979f8b69587d49585973962a1440fe8ce6"
+  }
+}

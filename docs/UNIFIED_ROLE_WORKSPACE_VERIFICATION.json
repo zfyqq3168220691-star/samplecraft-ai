@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-02",
+  "status": "PASS",
+  "browser": {
+    "status": "PASS",
+    "checks": {
+      "productionUnifiedNavigationContextualActionsAndLegacyLinks": true,
+      "agentPickerInheritsScopeWithoutStarting": true,
+      "fullSearchBatchSortPaginationAndReturnPersistence": true,
+      "bothThemesAnd390px": true,
+      "unauthorizedLegacyRouteStillDenied": true,
+      "qaUnifiedNavigationContextualActionsAndLegacyLinks": true,
+      "modelUnifiedNavigationContextualActionsAndLegacyLinks": true,
+      "operationsModulesRetained": true,
+      "publicTourUsesUnifiedRoleHome": true
+    },
+    "checkCount": 9,
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "public_tour": {
+    "status": "PASS",
+    "checks": {
+      "duplicateRoleSectionRemoved": true,
+      "operationsMatchesRealOverview": true,
+      "cardsFilterOwnQueueOnly": true,
+      "planningWithoutRoleSwitch": true,
+      "allRolesHaveOwnHomeAndPopulatedQueues": true,
+      "annotatorReworkAndSubmitStayInRole": true,
+      "crossRoleStateHandoffAndTwoReviews": true,
+      "qaPresetEvidenceAndHumanConfirmation": true,
+      "readyDeliveryAndHonestDownload": true,
+      "evaluatorUsesFrozenMaterialsOnly": true,
+      "qaRejectionAppearsForAnnotator": true,
+      "refreshKeepsRoleAndQueue": true,
+      "fiveStagesNeverRequireEarlierDemoSteps": true,
+      "enlargedViewKeepsCurrentRole": true,
+      "bothThemesAndMobileLayout": true,
+      "motionPreferencePreserved": true,
+      "publicHasNoBusinessOrModelCalls": true,
+      "resetRestoresPopulatedExamples": true,
+      "realLoginUnaffected": true
+    },
+    "checkCount": 19,
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "node_navigation": "PASS",
+  "node_tour_state_and_roles": "PASS via tools/test_tour.py",
+  "live": {
+    "url": "http://127.0.0.1:8064/",
+    "pid": 110832,
+    "http_status": 200,
+    "static": {
+      "team.js": {
+        "matches": true,
+        "sha256": "93314d48ea38f26f7e571975ce2fd7a57ba88c0b7379f2703ed28f94efc474ca"
+      },
+      "workspace-shell.js": {
+        "matches": true,
+        "sha256": "edaf40e90f8f516aeb4f0d272f8b81d3bdf66edd4ff63c5d349c35e5d9dbd3e9"
+      },
+      "batch-agent.js": {
+        "matches": true,
+        "sha256": "0f4b401a332f7f5e997c2d6b2c265fdea5277a7fbd841a27d05f3e1d14ad2e34"
+      },
+      "team.css": {
+        "matches": true,
+        "sha256": "986b6f706d52e514c9ece1e5ab9e80854de1b5b7a764439f2ca19e1162db87f2"
+      },
+      "modern.css": {
+        "matches": true,
+        "sha256": "6adff9fcbf82cfb27322bb6087a381351d5a916f6e07fe39ea48b8d1f580ac57"
+      },
+      "themes.css": {
+        "matches": true,
+        "sha256": "982699dc015298fefd435ba66f5b7f712348c408dd8a21b97ae98bdc2363b859"
+      },
+      "tour-state.js": {
+        "matches": true,
+        "sha256": "1fcac1a0e1012f58ec0eb01dd0f6bdedf49b9f7aa7198a59eb47c146b0ddb612"
+      },
+      "tour-ui.js": {
+        "matches": true,
+        "sha256": "d452364d0577bccb0099764ccbf3cf35d93edf36feb8ca06ec67336dcb598584"
+      }
+    },
+    "workspace_tables_checked": 48,
+    "changed_tables": [],
+    "same_table_set": true,
+    "budget_unchanged": true,
+    "reservations": 59,
+    "config_unchanged": true
+  },
+  "artifacts": [
+    ".local/qa/release-d6qqoumo/unified-overview/",
+    ".local/qa/tour-xt70nvj9/",
+    ".local/qa/unified-live-before.json"
+  ],
+  "real_model_calls": 0,
+  "mock_calls": 0,
+  "full_suite": "NOT_RUN",
+  "CI": "NOT_RUN",
+  "git_upload": "NOT_RUN",
+  "limitations": [
+    "未运行真实Agent推理；本轮验证入口、范围继承与权限跳转。",
+    "已有历史导航测试包含过期的Agent名称字数和管理员菜单断言，已更新。",
+    "首次分页验证因待处理仅8项而失败；改用48项全部记录完成真实翻页验证。",
+    "Windows PowerShell 5直接-File读取无BOM的UTF-8启动脚本解析失败；显式UTF-8读取并执行原脚本成功。"
+  ]
+}

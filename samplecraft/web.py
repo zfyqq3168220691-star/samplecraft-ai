@@ -121,13 +121,36 @@ def server_for(workspace, port=8042, *, collaboration=False):
             if path == "/favicon.ico":
                 self.send(204, b"", "image/x-icon")
                 return
+            public_image = re.fullmatch(r'/release-images/(WM-[0-9]+\.(?:jpg|png|webp))', path)
+            if public_image:
+                image = STATIC / 'release-images' / public_image[1]
+                if not image.is_file():raise UnknownRoute()
+                self.send(200, image.read_bytes(), {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'}[image.suffix])
+                return
             static = {
                 "/": ("batch.html", "text/html"), "/single": ("index.html", "text/html"),
                 "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
                 "/batch.js": ("batch.js", "text/javascript"), "/batch.css": ("batch.css", "text/css"),
                 "/auth-client.js": ("auth-client.js", "text/javascript"),
                 "/workspace-shell.js": ("workspace-shell.js", "text/javascript"),
+                "/workbench.js": ("workbench.js", "text/javascript"),
+                "/assistant-ui.js": ("assistant-ui.js", "text/javascript"),
+                "/role-agent.js": ("role-agent.js", "text/javascript"),
+                "/batch-agent.js": ("batch-agent.js", "text/javascript"),
+                "/context-help.js": ("context-help.js", "text/javascript"),
                 "/team.css": ("team.css", "text/css"),
+                "/modern.css": ("modern.css", "text/css"),
+                "/theme.js": ("theme.js", "text/javascript"),
+                "/themes.css": ("themes.css", "text/css"),
+                "/entrance.js": ("entrance.js", "text/javascript"),
+                "/release-catalog.js": ("release-catalog.js", "text/javascript"),
+                "/entrance.css": ("entrance.css", "text/css"),
+                "/tour-state.js": ("tour-state.js", "text/javascript"),
+                "/tour-ui.js": ("tour-ui.js", "text/javascript"),
+                "/tour.css": ("tour.css", "text/css"),
+                "/guide-scene.jpg": ("guide-scene.jpg", "image/jpeg"),
+                "/preview-default.png": ("preview-default.png", "image/png"),
+                "/preview-linear.png": ("preview-linear.png", "image/png"),
             }
             if secured:
                 static.update({"/": ("team.html", "text/html"), "/operations": ("batch.html", "text/html"),

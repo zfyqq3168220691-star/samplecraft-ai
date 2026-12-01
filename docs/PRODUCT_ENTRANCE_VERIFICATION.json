@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-01",
+  "scope": "PRODUCT_COVER_AND_EXISTING_LOGIN_REDESIGN",
+  "preview_pid": 79236,
+  "schema": 11,
+  "business_counts": {
+    "account": 6,
+    "iteration": 8,
+    "issue": 77,
+    "collab_task": 55,
+    "agent_run": 6,
+    "agent_event": 67,
+    "agent_confirmation_draft": 0,
+    "knowledge_document": 2
+  },
+  "old_rows_exactly_unchanged": true,
+  "backup": "D:\\axm2\\samplecraft-ai\\.local\\entrance-20261201\\before.sqlite3",
+  "browser": {
+    "status": "PASS",
+    "checks": {
+      "anonymousRootShowsCover": true,
+      "workflowAndRoleExplanations": true,
+      "realProductPreview": true,
+      "publicDoesNotFetchBusiness": true,
+      "passwordVisibility": true,
+      "authFailureInline": true,
+      "enterSubmitAndLoading": true,
+      "loginUsesActualRole": true,
+      "publicEntryClosesWorkDialogs": true,
+      "authenticatedCoverReturn": true,
+      "loginReturnsToDeepTask": true,
+      "fourRolesReachWorkspaces": true,
+      "reducedMotion": true,
+      "mobileBothThemes": true
+    },
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "browser_evidence": ".local/qa/entrance-qwlxxzaw/",
+  "actual_preview_check": {
+    "status": "PASS",
+    "layout": {
+      "page": 375,
+      "width": 375,
+      "headlineLine": "block",
+      "toggleColor": "rgb(117, 170, 255)"
+    },
+    "realModelRequests": 0,
+    "authAttempts": 0
+  },
+  "actual_preview_evidence": ".local/entrance-live-final-20261201/",
+  "competitor_observations": ".local/entrance-research-20261201/research.json",
+  "served_assets": {
+    "team.html": {
+      "bytes": 1334,
+      "sha256": "f764da81c5395f05e5735af09ce75766d3bb638ac4b1e3e5e2d923085959453f"
+    },
+    "entrance.js": {
+      "bytes": 15320,
+      "sha256": "3f1d8eb96e3489ee7616d6139ad93f205b3a87906349c3a532cda32f6d9c4228"
+    },
+    "entrance.css": {
+      "bytes": 15562,
+      "sha256": "2cb5419db63baebf3114149de5efeb508f45935ff86331cdd3ac7665327cdc28"
+    },
+    "team.js": {
+      "bytes": 61403,
+      "sha256": "e84caa9ddd20b872bd7c1a7c39bb4625935f93b0e143bc9dc657872cbd245e7b"
+    },
+    "workspace-shell.js": {
+      "bytes": 11050,
+      "sha256": "5b9da31b3f36aa79d81d64380c2cd4ce4087e9d2f1d8e40fdea9ddd59a711440"
+    },
+    "preview-default.png": {
+      "bytes": 86575,
+      "sha256": "9d3f6897e15ba24881a5bc3e6510ede9e8fc2623a29166ec269f08c76f00cdcf"
+    },
+    "preview-linear.png": {
+      "bytes": 76940,
+      "sha256": "e77af4c236fe17cf3ebb29d3552a5a92a14c9cc74788f0dd55819682fbc63d2b"
+    }
+  },
+  "syntax_checks": [
+    "entrance.js",
+    "team.js",
+    "workspace-shell.js",
+    "tests/browser.mjs"
+  ],
+  "real_model_requests": 0,
+  "mock_requests": 0,
+  "new_model_fee": 0,
+  "dependency_installs": 0,
+  "full_suite": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "git_push": "NOT_RUN_USER_REQUEST"
+}

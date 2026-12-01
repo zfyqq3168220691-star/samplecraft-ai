@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-01",
+  "status": "SHOWCASE_READY_WITHIN_SCOPE",
+  "server": {
+    "url": "http://127.0.0.1:8064/",
+    "pid": 96728,
+    "database": "D:\\axm2\\samplecraft-ai\\.local\\samplecraft-showcase-v1\\workspace.sqlite3"
+  },
+  "dataset": {
+    "account": 6,
+    "iteration": 10,
+    "issue": 120,
+    "collab_task": 99,
+    "sample_version": 103,
+    "task_review_stage": 135,
+    "batch_delivery": 3,
+    "agent_run": 12,
+    "knowledge_document": 2
+  },
+  "task_states": {
+    "APPROVED": 12,
+    "COMPLETED": 49,
+    "IN_PROGRESS": 4,
+    "PENDING": 6,
+    "QA_REVIEW": 6,
+    "REWORK": 12,
+    "SUBMITTED": 10
+  },
+  "unique_photos": 24,
+  "per_batch_records": 12,
+  "batch_records_total": 120,
+  "public_guide_cases": 24,
+  "guideline_revisions": 4,
+  "readonly_agent_replays": 12,
+  "tests": {
+    "python_release": {
+      "passed": 9,
+      "evidence": ".local/release-unit-final-verified.log"
+    },
+    "python_existing_agent_center": {
+      "passed": 3
+    },
+    "node_state": "PASS",
+    "node_roles": "PASS",
+    "cover_browser": {
+      "status": "PASS",
+      "checks": {
+        "duplicateRoleSectionRemoved": true,
+        "operationsMatchesRealOverview": true,
+        "cardsFilterOwnQueueOnly": true,
+        "planningWithoutRoleSwitch": true,
+        "allRolesHaveOwnHomeAndPopulatedQueues": true,
+        "annotatorReworkAndSubmitStayInRole": true,
+        "crossRoleStateHandoffAndTwoReviews": true,
+        "qaPresetEvidenceAndHumanConfirmation": true,
+        "readyDeliveryAndHonestDownload": true,
+        "evaluatorUsesFrozenMaterialsOnly": true,
+        "qaRejectionAppearsForAnnotator": true,
+        "refreshKeepsRoleAndQueue": true,
+        "fiveStagesNeverRequireEarlierDemoSteps": true,
+        "enlargedViewKeepsCurrentRole": true,
+        "bothThemesAndMobileLayout": true,
+        "motionPreferencePreserved": true,
+        "publicHasNoBusinessOrModelCalls": true,
+        "resetRestoresPopulatedExamples": true,
+        "realLoginUnaffected": true
+      },
+      "checkCount": 19,
+      "realModelRequests": 0,
+      "mockRequests": 0
+    },
+    "platform_browser": {
+      "status": "PASS",
+      "checks": {
+        "reworkOnlyAllowedFieldEditable": true,
+        "twoStageReviewVisible": true,
+        "frozenDeliveryAndMetricsVisible": true,
+        "fourRoleQueuesPopulated": true,
+        "twentyRoleModuleVisits": true,
+        "replaysAreReadOnlyForAllRoles": true,
+        "threePillarsOnLogin": true,
+        "mobileLoginNoOverflow": true
+      },
+      "visited": [
+        "operations/overview",
+        "operations/triage",
+        "operations/planning",
+        "operations/delivery",
+        "operations/assets",
+        "operations/standards",
+        "operations/agent-tasks",
+        "production/overview",
+        "production/annotation",
+        "production/standards",
+        "production/agent-tasks",
+        "qa/overview",
+        "qa/qa-tasks",
+        "qa/standards",
+        "qa/agent-tasks",
+        "model/overview",
+        "model/evaluation",
+        "model/deliveries",
+        "model/standards",
+        "model/agent-tasks"
+      ],
+      "moduleVisits": 20,
+      "realModelRequests": 0,
+      "mockRequests": 0
+    },
+    "live_browser": {
+      "status": "PASS",
+      "catalog_cases": 24,
+      "image_hashes_matched": 24,
+      "three_pillars": true,
+      "model_calls": 0,
+      "auth_attempts": 0
+    }
+  },
+  "preservation": {
+    "original_tables_unchanged": {
+      "account": {
+        "count": 6,
+        "hash": "632c79e906a5ebe35db9bb034ab11605b60cb3467668b357e6914cbdc5a816a0"
+      },
+      "iteration": {
+        "count": 8,
+        "hash": "a23767d276fb6de3925a995512cbf5870723c349b2e93914a8b916023a75216e"
+      },
+      "issue": {
+        "count": 77,
+        "hash": "809d961b9637c64ca28dab7528088004f8429ad4e3bf17fe3023cff3a33ea4ea"
+      },
+      "collab_task": {
+        "count": 55,
+        "hash": "b72eb375303eb06300da81b96103dcdc28b80a8a53d428eda053638f35fd3fd2"
+      },
+      "agent_run": {
+        "count": 6,
+        "hash": "95729da502099c21a986b432cf790bf3519f4d228d056a420dddc935515356f3"
+      },
+      "agent_event": {
+        "count": 67,
+        "hash": "7b8f9f039991bba26b21737a49d4840e72c1645511a78757e20296b3af260721"
+      },
+      "agent_confirmation_draft": {
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "knowledge_document": {
+        "count": 2,
+        "hash": "46b247f7b54c59a7790d7322f944d3f81e9ff3629a16980fa043a796acc1ed60"
+      }
+    },
+    "login_hashes_unchanged": 6,
+    "shared_budget_reservations_unchanged": 59,
+    "model_config_unchanged": true,
+    "matching_online_assets": {
+      "team.html": "cde9bc9ed85821c182a41472598017bd368ca40f978f0af755f565f14d9426ca",
+      "entrance.js": "39228342973235315f504748b08dfc99f4db2c804cbc3938942e572821cb2da2",
+      "release-catalog.js": "c282badd9c2886413add19b66404c5666f9b873dc0d681b1f7277a1dd86107c0",
+      "tour-state.js": "b4a61c9a4a18d6185b1eca06ae3e4af618b927c29f07402d199193d3622d9e81",
+      "tour-ui.js": "7756a834bad6fa88dd8a382f048dea487229a37d5f185a689b5459f1a8c741e8",
+      "tour.css": "ec25116e7a061b8cd197d66d84b8c79b8e8af8a0825f1c0456ebe53ba80b0e79",
+      "batch-agent.js": "501513041be4563ebb1155c47c108f2142d55eb5ca37272a54c441ca389d9fbe",
+      "role-agent.js": "57b8efcf75c6a980277499214f2eb09d4b37521b61c4436751f17bf028e6f30e"
+    }
+  },
+  "snapshot": {
+    "sha256": "afec5bd7de5476266581b6071b86b0971561f72e5c5992860603dc44b6fef642",
+    "restore_to_new_directory_verified": true,
+    "original_database_not_replaced": true
+  },
+  "real_model_calls": 0,
+  "mock_model_calls_in_release_demo": 0,
+  "new_paid_fees": 0,
+  "new_image_downloads": 0,
+  "dependency_installs": 0,
+  "git_upload": false,
+  "full_regression": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "limitations": [
+    "The 120 rows reuse 24 photo families across workflow stages, not 120 independent images.",
+    "Draft references and preset reviews are not human-confirmed gold. Agent replays are read-only, not live inference.",
+    "Real model quality, agent incremental value, independent users, business benefit and S3-S5 were not revalidated.",
+    "The completed evaluation task is data quality archiving, not a model effectiveness result."
+  ],
+  "corrected_findings": [
+    "Builder initially used a wrong demo admin name; account lookup corrected without changing any source account.",
+    "Fixture revision had to use base_version and only rejected fields; ordinary business gates were retained.",
+    "Model detail uses delivery-summary rather than task-layout; browser locator corrected.",
+    "All-asset check found one PNG excluded by the first route; JPG/PNG/WebP are now explicitly supported, all 24 hashes and a negative route tested.",
+    "Core input normalization drops custom scenario tags; fixture metadata is now explicitly recorded after validated intake, and coverage tested."
+  ]
+}

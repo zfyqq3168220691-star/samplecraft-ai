@@ -40,6 +40,7 @@ try {
   ws.addEventListener("message",({data})=>{
     const msg=JSON.parse(data);
     if (msg.method==="Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.text);
+    if (msg.method==="Page.javascriptDialogOpening") send('Page.handleJavaScriptDialog',{accept:true}).catch(e=>errors.push(e.message));
     if (!pending.has(msg.id)) return;
     const cb=pending.get(msg.id); pending.delete(msg.id);
     if(msg.error) cb.reject(Error(msg.error.message)); else cb.resolve(msg.result);
@@ -58,6 +59,7 @@ try {
     "(()=>{const x=document.querySelector("+JSON.stringify(sel)+");x.value="+JSON.stringify(value)+
     ";x.dispatchEvent(new Event('change',{bubbles:true}));})()");};
   const submit=async(id)=>click("#"+id+" button[type=submit]");
+  const allTaskRecords=async()=>{await click('.task-scope-menu summary');await click('.task-scope-options [data-scope=""]');};
   const setFiles=async(selector, names)=>{
     await has(selector);
     const doc=await send("DOM.getDocument");
@@ -286,14 +288,14 @@ try {
   let moduleVisits=0;
   const navigationCheck=async(role)=>{
     if (checkedNavigation.has(role)) return;
-    const expected={operations:["工作总览","坏例分流","生产管理","交付管理","项目数据","项目规范","AI空间"],
-      production:["工作总览","标注任务","项目规范","AI空间"],qa:["工作总览","质检任务","项目规范","AI空间"],
-      model:["工作总览","评测任务","交付数据","项目规范","AI空间","模型配置"]};
+    const expected={operations:["工作总览","问题分流","生产管理","交付管理","项目数据","项目规范","Agent任务","SampleCraft AI"],
+      production:["工作总览","项目规范","Agent任务","SampleCraft AI"],qa:["工作总览","项目规范","Agent任务","SampleCraft AI"],
+      model:["工作总览","交付数据","项目规范","Agent任务","SampleCraft AI"]};
     const identity={operations:"数据运营负责人",production:"数据标注专员",qa:"数据质检专员",model:"模型评测人员"};
     await shows("#current-role",identity[role]);
     const links=await evaluate("Array.from(document.querySelectorAll('#team-nav a'),a=>({key:a.dataset.module,label:a.textContent}))");
     assert.deepEqual(links.map(x=>x.label),expected[role]);
-    assert(links.every(x=>x.label.length===4));
+    assert(links.every(x=>['ai-space','agent-tasks'].includes(x.key) || x.label.length===4));
     assert(!links.some(x=>x.label.includes("合成演示") || x.label==="项目与管理"));
     assert.equal(await evaluate("document.querySelector('#project-switcher').value"),team.project);
     for (const item of links) {
@@ -313,6 +315,7 @@ try {
     checkedNavigation.add(role);
   };
   const login = async(role) => {
+    if(!await evaluate("!!document.querySelector('#login')"))await evaluate("location.hash='login'");
     await fill("#login [name=username]",roster[role].username);
     await fill("#login [name=password]",roster[role].password);
     await submit("login");
@@ -324,12 +327,11 @@ try {
     await click("#logout");
     await has("#login [name=username]");
   };
-  const teamFetch = (api)=>evaluate(`SampleCraftSession.send(${JSON.stringify(api)})`);
+  const teamFetch = (api,data)=>evaluate(`SampleCraftSession.send(${JSON.stringify(api)},${JSON.stringify(data)})`);
   const openTask = async(task)=>{
     const detail=await teamFetch('/api/tasks/'+task.id);
-    const module=detail.kind==='evaluation'?'evaluation':detail.grants.review?'qa-tasks':'annotation';
-    await click(`#team-nav [data-module='${module}']`);
-    await has('#task-list-history');await fill('#task-list-history','all');
+    await click('#team-nav [data-module=overview]');
+    await has('.task-scope-menu');await allTaskRecords();
     return until(async()=>{
     const expected = `[data-task-id="${task.id}"]`;
     if (!await evaluate(`!!document.querySelector(${JSON.stringify(expected)})`)) return false;
@@ -339,8 +341,11 @@ try {
   };
   await send("Page.navigate",{url:home});
   await login("operations");
+  const standard=await teamFetch('/api/projects/'+team.project+'/standards',{title:'图文空间关系规范',body:'# 图文空间关系规范\n\n## 保持不变\n原图、对象和未被驳回字段。\n\n## 审核\n每个版本完成一审和二审。',source:'本测试原创规范'});
+  await teamFetch('/api/documents/'+standard.id+'/standard-publish',{version:1,confirm:true});
   await click("#operations");
-  await click("#demo");
+  const synthetic=await teamFetch('/api/iteration-demo?project='+team.project,{});
+  await send('Page.navigate',{url:teamUrl+'operations?project='+team.project+'#/iteration/'+synthetic.id+'/diagnosis'});
   await has("#diagnose-0");
   const teamBatchId=await evaluate("location.hash.split('/')[2]");
   const teamBatchApi="/api/iterations/"+teamBatchId;
@@ -381,7 +386,10 @@ try {
   await until(()=>evaluate("document.querySelectorAll('.catalog-table tbody tr').length===3"),'项目数据3条');
   await click("#team-nav [data-module=standards]");
   await shows("h1","项目规范");
-  await shows("#team-view","保持不变");
+  await shows("#team-view","图文空间关系规范");
+  await evaluate("Array.from(document.querySelectorAll('#team-view button')).find(b=>b.textContent==='查阅 V1').click()");
+  await shows('.markdown-document','保持不变');
+  await evaluate("document.querySelector('dialog[open]').close()");
   await click("#team-nav [data-module=overview]");
   await shows("h1","工作总览");
   const otherProject={id:team.other_project};
@@ -404,22 +412,21 @@ try {
   assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=assets]')"),false);
   assert.equal((await teamFetch(tasksApi)).length,2);
   assert.equal(await evaluate(`fetch('/api/projects/${team.project}/catalog/assets').then(r=>r.status)`),403);
-  await click("#team-nav [data-module=annotation]");
-  await shows("h1","标注任务");
+  await click("#team-nav [data-module=overview]");
+  await shows("h1","工作总览");
   await openTask(sampleTasks[0]);
   await click(".heading a");
-  await shows("h1","标注任务");
+  await shows("h1","工作总览");
   await click("#team-nav [data-module=overview]");
   await shows("h1","工作总览");
   assert.equal(await evaluate(`fetch('${teamBatchApi}').then(r=>r.status)`),403);
   for(const [index, task] of sampleTasks.entries()) {
     await openTask(task);
-    await click("#accept");
-    await click("#start");
+    await has("#submit-sample");
     await fill("#submit-sample [name=caption]",index===0 ? "方块在圆形的右侧" : "方块在圆形的左侧");
     await fill("#submit-sample [name=contrast]","方块在圆形旁边");
     await submit("submit-sample");
-    await shows(".heading","已提交");
+    await shows(".heading","待一审");
     await send("Page.navigate",{url:home});
     await shows("h1","工作总览");
   }
@@ -430,12 +437,11 @@ try {
   await fill("#rework-sample [name=scope]","contrast");
   await fill("#rework-sample [name=reason]","反例需改变明确的左右关系");
   await submit("rework-sample");
-  await shows(".heading","已退回");
+  await shows(".heading","待返修");
   await logout();
   await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await login("production");
   await openTask(sampleTasks[0]);
-  await click("#start");
   await has("#submit-sample [name=contrast]");
   assert.equal(await evaluate("!!document.querySelector('#submit-sample [name=caption]')"),false);
   assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"),true);
@@ -443,7 +449,7 @@ try {
   await screenshot("team-rework-mobile.png");
   await fill("#submit-sample [name=contrast]","方块在圆形左侧");
   await submit("submit-sample");
-  await shows(".heading","已提交");
+  await shows(".heading","待一审");
   await logout();
   await send("Emulation.setDeviceMetricsOverride",{width:1280,height:1050,deviceScaleFactor:1,mobile:false});
   await login("qa");
@@ -452,7 +458,9 @@ try {
     await click("#begin-review");
     await fill("#approve-sample [name=reason]","已人工对照原图与对照说明");
     await submit("approve-sample");
-    await click("#complete");
+    await shows(".heading","待二审");
+    await fill("#approve-sample [name=reason]","人工二审确认当前版本与一审依据一致");
+    await submit("approve-sample");
     await shows(".heading","已完成");
     await send("Page.navigate",{url:home});
     await shows("h1","工作总览");
@@ -471,7 +479,6 @@ try {
   await logout();
   await login("model");
   await openTask(handoff);
-  await click("#accept");
   await click("#start");
   const exampleSuite=await readFile(path.join(directory,"suite.json"));
   const evaluationSetup={dataset_sha256:createHash("sha256").update(exampleSuite).digest("hex"),experiment_id:"Edge 合成复测",
@@ -516,6 +523,8 @@ try {
   const experienceHome=experienceUrl+'?project='+experience.record.project_id;
   const experienceLogin=async(role)=>{
     await send('Page.navigate',{url:experienceHome});
+    await until(()=>evaluate("!!document.querySelector('.cover-page') || !!document.querySelector('#login')"),'体验入口');
+    if(!await evaluate("!!document.querySelector('#login')"))await evaluate("location.hash='login'");
     await fill('#login [name=username]',experiencePeople[role].username);
     await fill('#login [name=password]',experiencePeople[role].password);
     await submit('login'); await shows('h1','工作总览');
@@ -545,24 +554,24 @@ try {
   await has('.queue-choice[data-home-queue=returned]');
   await click('.queue-choice[data-home-queue=returned]');
   assert.equal(await evaluate("document.querySelector('.queue-choice[aria-pressed=true]').dataset.homeQueue"),'returned');
-  assert.equal(await evaluate("document.querySelectorAll('.home-tasks .list-toolbar[hidden]').length"),1);
-  assert.equal(await evaluate("document.querySelectorAll('.home-tasks .list-toolbar:not([hidden])').length"),0);
+  assert.equal(await evaluate("document.querySelectorAll('.unified-role-home .list-toolbar[hidden]').length"),0);
+  assert.equal(await evaluate("document.querySelectorAll('.unified-role-home .list-toolbar:not([hidden])').length"),1);
   await screenshot('home-action-cards.png');
-  await click('.view-all-tasks'); await shows('h1','标注任务');
-  assert.equal(await evaluate("document.querySelector('.status-tabs [aria-pressed=true]').dataset.status"),'returned');
+  assert.equal(await evaluate("!!document.querySelector('#team-nav [data-module=annotation]')"),false);await shows('h1','工作总览');
+  assert.equal(await evaluate("document.querySelector('.unified-task-cards [aria-pressed=true]').dataset.status"),'returned');
   await has('.data-table tbody [data-task-id]');
-  assert.equal(await evaluate("document.querySelectorAll('.status-tabs button').length"),3);
-  await fill('#task-list-history','all');
+  assert.equal(await evaluate("document.querySelectorAll('.unified-task-cards button').length"),3);
+  await allTaskRecords();
   assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),10);
-  await fill('#task-list-history','');
-  assert.equal(await evaluate("document.querySelector('.status-tabs [aria-pressed=true]').dataset.status"),'todo');
-  await fill('#task-list-history','all');
+  await click('.unified-task-cards [data-status=todo]');
+  assert.equal(await evaluate("document.querySelector('.unified-task-cards [aria-pressed=true]').dataset.status"),'todo');
+  await allTaskRecords();
   await fill('#task-list-search','IMPOSSIBLE_TASK_NEGATIVE_CONTROL');
   await shows('.list-empty','没有匹配');
   assert.equal(await evaluate("document.querySelectorAll('.data-table tbody [data-task-id]').length"),0);
   await fill('#task-list-search','');
   const reworkTask=Object.entries(experience.record.tasks).find(([key,state])=>state==='REWORK')[0];
-  await click('.status-tabs [data-status=returned]');
+  await click('.unified-task-cards [data-status=returned]');
   await fill('#task-list-search',reworkTask);
   assert.equal(await evaluate("document.querySelectorAll('.data-table tbody [data-task-id]').length"),1);
   const beforePreview=await teamFetch('/api/tasks/'+reworkTask);
@@ -573,13 +582,14 @@ try {
   const afterPreview=await teamFetch('/api/tasks/'+reworkTask);
   assert.equal(afterPreview.state,beforePreview.state);assert.equal(afterPreview.history.length,beforePreview.history.length);
   await screenshot('task-list-preview.png');
-  await click(`[data-task-id='${reworkTask}']`);await shows('h1',beforePreview.sample.evidence.title);
-  await click('.heading a'); await shows('h1','标注任务');
+  await click(`[data-task-id='${reworkTask}']`);await has('#submit-sample');
+  assert.equal(await evaluate('location.hash'),'#task/'+reworkTask);
+  await click('.heading a'); await shows('h1','工作总览');
   assert.equal(await evaluate("document.querySelector('#task-list-search').value"),reworkTask);
-  assert.equal(await evaluate("document.querySelector('.status-tabs [aria-pressed=true]').dataset.status"),'returned');
+  assert.equal(await evaluate("document.querySelector('.unified-task-cards [aria-pressed=true]').dataset.status"),'returned');
   await has('.preview-close'); await click('.preview-close');
   assert.equal(await evaluate("document.querySelector('.task-preview').hidden"),true);
-  await fill('#task-list-search','');await fill('#task-list-history','all');
+  await fill('#task-list-search','');await allTaskRecords();
   await click('.list-pagination button:last-child');
   assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),5);
   await fill('.list-pagination select','20');
@@ -588,12 +598,12 @@ try {
   assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"),true);
   await screenshot('task-list-mobile.png');
   await send('Emulation.setDeviceMetricsOverride',{width:1600,height:1050,deviceScaleFactor:1,mobile:false});
-  await click('.status-tabs [data-status=returned]');
+  await click('.unified-task-cards [data-status=returned]');
   await click(`[data-preview-id='${reworkTask}']`);await shows('.preview-content','本次返工要求');
   assert.equal(await evaluate("document.querySelector('.task-preview').getBoundingClientRect().left >= document.querySelector('.data-panel').getBoundingClientRect().right"),true);
   assert.equal(await evaluate("document.querySelector('.preview-footer').getBoundingClientRect().bottom <= window.innerHeight"),true);
   await screenshot('task-list-wide.png');await click('.preview-close');
-  await fill('#task-list-history','all');
+  await allTaskRecords();
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:1050,deviceScaleFactor:1,mobile:false});
   const revisedTask=Object.entries(experience.record.tasks).find(([key,state])=>state==='RESUBMITTED')[0];
   await click(`[data-task-id='${revisedTask}']`);await has('.version-table tbody tr');
@@ -602,7 +612,7 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.diff-table tbody tr').length"),4);
   await evaluate("document.querySelector('.version-compare-controls').scrollIntoView({block:'center'})");
   await screenshot('sample-version-diff.png');
-  await click('.heading a');await shows('h1','标注任务');
+  await click('.heading a');await shows('h1','工作总览');
   const editableTask=Object.entries(experience.record.tasks).find(([key,state])=>state==='IN_PROGRESS')[0];
   await click(`[data-task-id='${editableTask}']`); await has('#submit-sample');
   await fill('#submit-sample [name=caption]','PRIVATE_EDGE_DRAFT'); await click('#save-private-draft');
@@ -615,14 +625,16 @@ try {
   await logout(); await experienceLogin('production'); await shows('#account','测试标注昵称');
   await screenshot('account-profile.png'); await logout();
   await experienceLogin('qa');
-  await click('#team-nav [data-module=qa-tasks]'); await shows('h1','质检任务');
+  await click('#team-nav [data-module=overview]'); await shows('h1','工作总览');
   assert((await evaluate("document.querySelectorAll('[data-task-id]').length"))>0);
-  await click('.status-tabs [data-status=recheck]');
+  await click('.unified-task-cards [data-status=recheck]');
+  assert.equal(await evaluate(`!!document.querySelector('[data-task-id="${revisedTask}"]')`),false);
+  await click('.unified-task-cards [data-status=todo]');
   assert.equal(await evaluate(`!!document.querySelector('[data-task-id="${revisedTask}"]')`),true);
   await screenshot('experience-qa.png'); await logout();
   await experienceLogin('model');
-  await click('#team-nav [data-module=evaluation]'); await shows('h1','评测任务');
-  await click('.status-tabs [data-status=done]');
+  await click('#team-nav [data-module=overview]'); await shows('h1','工作总览');
+  await click('.unified-task-cards [data-status=done]');
   assert.equal(await evaluate("document.querySelectorAll('.data-table tbody tr[data-row-id]').length"),1);
   await screenshot('experience-model.png'); await logout();
   await experienceLogin('project_admin');
@@ -652,7 +664,7 @@ try {
     accountCenter:{nicknamePersisted:true,avatarLoaded:true,privateDraftSaved:true,platformAdminSeparated:true},
     taskLists:{authorizedTasks:15,firstPage:10,secondPage:5,filtered:1,emptyNegativeControl:true,
       previewReadOnly:true,previewImageLoaded:true,returnPreservesFilters:true,wideSplitView:true,mobileNoPageOverflow:true},
-    roleWorkflow:{clickableHome:true,compactHome:true,productionTabs:3,qaRecheckSeparated:true,
+    roleWorkflow:{clickableHome:true,unifiedFullTaskHome:true,productionTabs:3,qaRecheckSeparated:true,
       assetPagination:[10,10],releaseRecords:3,versionRows:2,comparedFields:4,removedDuplicateMenus:true}}));
 } finally {
   if (ws) ws.close();

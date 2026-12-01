@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-01",
+  "scope": "CONTEXTUAL_COLLABORATION_ENGINEERING",
+  "head": "e9004f9b33698f6fb7a61c858aeacfd1df2908cd",
+  "python_distinct_passed": 29,
+  "python_new_distinct_passed": 8,
+  "python_evidence": [
+    ".local/context-focused-final.log",
+    ".local/context-contract-final.log",
+    ".local/context-stage-final-recheck.log",
+    ".local/context-final-rechecks.log",
+    ".local/context-citation-recheck.log"
+  ],
+  "edge_four_role": {
+    "status": "PASS",
+    "checks": {
+      "modalBeforeSelection": true,
+      "onlyEligibleRepair": true,
+      "liveProgressRefresh": true,
+      "contextGlossary": true,
+      "groundedQuestion": true,
+      "onlyFirstReview": true,
+      "evaluationEntry": true
+    },
+    "realModelRequests": 0,
+    "mockRequests": 2
+  },
+  "edge_sidebar_final": {
+    "status": "PASS",
+    "checks": {
+      "noLiteralNull": true,
+      "glossaryReply": true
+    },
+    "realModelRequests": 0,
+    "mockRequests": 0
+  },
+  "preview": {
+    "status": "PASS",
+    "business_counts": {
+      "account": 6,
+      "iteration": 8,
+      "issue": 77,
+      "collab_task": 55
+    },
+    "accounts_exactly_unchanged": true,
+    "schema": 10,
+    "preupdate_backup_exists": true,
+    "served_assets": {
+      "team.js": {
+        "bytes": 60563,
+        "sha256": "75d514e75809d83eff164d168ae036d57eefdb6b2e841ae3e96a3a0e9612180b"
+      },
+      "batch-agent.js": {
+        "bytes": 12969,
+        "sha256": "c0ac7200460547b8804fdc9affd30175692355db8d118658597fbd8c6a30c0ff"
+      },
+      "context-help.js": {
+        "bytes": 4999,
+        "sha256": "4147bad90cafc3fb01e308e68cdbda31e1a039e477ca4717788d6d3cc91caa49"
+      },
+      "workbench.js": {
+        "bytes": 34527,
+        "sha256": "e1e316955ffafcd7b795380b3b9d3b63e7319edb17554bef9c09f71b24a74d18"
+      },
+      "assistant-ui.js": {
+        "bytes": 15706,
+        "sha256": "7d9fc48ba02163b136928072075f57352462a7ee2a2d9c62faf46ac5970787a5"
+      },
+      "workspace-shell.js": {
+        "bytes": 10537,
+        "sha256": "44ecaa8690ef4bcca046f680bdc7a95b76f522ef1e60dbbc8d2a044fb32e3bcc"
+      },
+      "modern.css": {
+        "bytes": 25281,
+        "sha256": "d9db71f3f9af2c7257526363d321689191946aac289af59b8be48ad911aa21b4"
+      }
+    },
+    "shared_budget_reserved": [
+      51,
+      3618278,
+      1280703,
+      136900
+    ],
+    "remaining_request_ceiling": 69,
+    "actual_fee": "UNKNOWN"
+  },
+  "live_diagnostic": {
+    "requests": 8,
+    "deepseek_text": 6,
+    "qwen_static_vision": 2,
+    "usage_available": 8,
+    "usage_rate_estimate_yuan": 0.095501,
+    "actual_fee": "UNKNOWN",
+    "parsed_done_responses": 7,
+    "failed_response": 1,
+    "semantic_success_rate": "NOT_EVALUATED",
+    "first_triage": "WRONG_STAGE_REASON",
+    "first_explanation": "REPEATED_WRONG_REASON",
+    "second_triage": "STRUCTURED_RESPONSE_FAILED",
+    "last_explanation": "ONE_QUALITATIVE_STAGE_CORRECTION_PROBE",
+    "automated_triage_stability": "NOT_VERIFIED",
+    "new_handoff_live_retest": "NOT_RUN",
+    "source_directories": [
+      ".local/context-collaboration-20261201/",
+      ".local/context-collaboration-v2-20261201/"
+    ]
+  },
+  "formal_dev": 0,
+  "required_dev": 12,
+  "formal_holdout": 0,
+  "required_holdout": 4,
+  "S3": "BLOCKED",
+  "S4": "NOT_RUN",
+  "S5": "NOT_RUN",
+  "full_suite": "NOT_RUN",
+  "github_ci": "NOT_RUN",
+  "git_push": "NOT_RUN_USER_REQUEST",
+  "file_sha256": {
+    "samplecraft/context_help.py": "2959ffe895974acea76d01386547e8fb11eff761d8dfc34bc13b2c2af90ce1dc",
+    "samplecraft/agents.py": "d59b5f0facea188d86f284c0dd31705698827a772e57287ae1c41334372d4ab2",
+    "samplecraft/agent_batches.py": "8046f6713616b84e8c52483f14d7b9b3121b82400a08eca77dd0906dadc680d0",
+    "samplecraft/batches.py": "df7c0ac1f0d161e9617aa70c84a33d430b93b6a414efee36d63cb4cbb9c5912f",
+    "samplecraft/store.py": "72300934887538dc515ebf184fecc9e249674ca38e81c771890f4a33362fd0e0",
+    "samplecraft/static/context-help.js": "4147bad90cafc3fb01e308e68cdbda31e1a039e477ca4717788d6d3cc91caa49",
+    "samplecraft/static/batch-agent.js": "c0ac7200460547b8804fdc9affd30175692355db8d118658597fbd8c6a30c0ff",
+    "samplecraft/static/workbench.js": "e1e316955ffafcd7b795380b3b9d3b63e7319edb17554bef9c09f71b24a74d18",
+    "samplecraft/static/team.js": "75d514e75809d83eff164d168ae036d57eefdb6b2e841ae3e96a3a0e9612180b",
+    "samplecraft/static/assistant-ui.js": "7d9fc48ba02163b136928072075f57352462a7ee2a2d9c62faf46ac5970787a5",
+    "samplecraft/static/modern.css": "d9db71f3f9af2c7257526363d321689191946aac289af59b8be48ad911aa21b4",
+    "tests/test_context_collaboration.py": "3621730dd52e1ff41ec6c545ffa93d8ce7ec1364fd3d8b4478bce7ce8411af10"
+  }
+}

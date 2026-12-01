@@ -30,7 +30,10 @@ def project_page(conn,actor,project,kind,params):
         fields=f'''s.id,{title} AS title,s.created_at,b.id AS batch_id,b.title AS batch,
             json_extract(s.evidence,'$.source') AS source,json_extract(s.evidence,'$.license') AS license,
             json_extract(s.evidence,'$.observation_kind') AS observation_kind,
-            t.id AS task_id,t.state,t.blocked,
+            json_extract(s.evidence,'$.accepted_fact') AS display_fact,
+            t.id AS task_id,t.state,t.blocked,t.review_policy,
+            (SELECT username FROM account WHERE id=t.assignee) AS assignee_name,
+            (SELECT username FROM account WHERE id=t.reviewer) AS reviewer_name,
             COALESCE((SELECT MAX(version) FROM sample_version v WHERE v.issue_id=s.id),0) AS version,
             CASE WHEN EXISTS(SELECT 1 FROM json_each(d.manifest,'$.members') m
                 WHERE json_extract(m.value,'$.issue_id')=s.id) THEN d.id ELSE NULL END AS delivery_id'''
@@ -48,6 +51,16 @@ def project_page(conn,actor,project,kind,params):
             json_array_length(d.manifest,'$.members') AS members'''
     else:
         raise WorkflowError('未知资料类型')
+    batch_options=[]
+    if kind=='assets':
+        batch_options=[dict(r) for r in conn.execute('''SELECT b.id,b.title,COUNT(s.id) AS count
+            FROM iteration b JOIN project_iteration p ON p.iteration_id=b.id
+            LEFT JOIN iteration_item x ON x.iteration_id=b.id LEFT JOIN issue s ON s.id=x.issue_id
+            WHERE p.project_id=? GROUP BY b.id ORDER BY b.created_at DESC''',(project,))]
+        chosen=params.get('batch','')
+        if chosen:
+            if chosen not in {b['id'] for b in batch_options}:raise WorkflowError('批次不属于当前项目')
+            where+=' AND b.id=?';args.append(chosen)
     query=params.get('q','').strip()
     if len(query)>200: raise WorkflowError('搜索内容过长')
     if query:
@@ -57,7 +70,7 @@ def project_page(conn,actor,project,kind,params):
     page=bounds(params,total)
     rows=[dict(row) for row in conn.execute(f'SELECT {fields} {source} WHERE {where} ORDER BY {date} DESC,{key} LIMIT ? OFFSET ?',
         (*args,page['size'],(page['page']-1)*page['size']))]
-    return page | {'rows':rows,'kind':kind}
+    return page | {'rows':rows,'kind':kind,'batches':batch_options}
 
 
 def versions(conn,actor,issue,params):

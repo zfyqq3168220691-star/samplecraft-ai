@@ -1,13 +1,21 @@
 # 完整业务体验数据
 
-所有材料及状态均为 `synthetic_demo`，原模型错误答复、评价预测和人工动作记录都由程序构造，真实模型请求 0。它们用于体验业务和检查工程，不计入真实 dev/holdout，不证明模型改善或团队收益。
+## 当前体验（2026-12-01）
+
+入口 http://127.0.0.1:8062/ ，项目“视觉语言数据生产”，账号密码不变。2份规范对应2批5张真实公开照片：生活场景描述批含待接收、质检中、返工任务；空间关系对照批留作运营验收。参考稿及岗位状态为`synthetic_control`，图片来源与许可单独登记，不是假称真实模型坏例。真实调用0。[具体范围与备份](SPEC_DRIVEN_PRODUCTION.md)。
+
+现有库直接使用 `python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8062`。**不要对当前已更新库执行下方旧experience/reset命令**。旧演示登记已移除，恢复按钮不再提供；全库原件保存在本机备份，不能自动覆盖当前工作。
+
+## 以下为旧版登记演示说明（历史）
+
+旧版所有材料及状态为`synthetic_demo`，用于工程体验，不计入真实dev/holdout。
 
 ## 初始化与恢复
 
 ```powershell
 Set-Location D:/axm2/samplecraft-ai
 python -B -X utf8 -m samplecraft.admin --db .local/experience-demo/workspace.sqlite3 experience --confirm SYNTHETIC_DEMO
-python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8048
+python -B -X utf8 -m samplecraft.start --db .local/experience-demo/workspace.sqlite3 --port 8050
 ```
 
 第一次需要独立新库，输出六个随机账号口令，请仅保存在本机。已有普通项目不会自动注入资料。重复 experience 命令返回同一轮清单，不重复生产或重置账号。

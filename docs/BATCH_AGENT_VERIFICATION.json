@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-01",
+  "scope": "BOUNDED_RUNTIME_INTEGRATION_NOT_EFFECTIVENESS_BENCHMARK",
+  "preview": "http://127.0.0.1:8064/",
+  "python": {
+    "distinct_tests": 21,
+    "passed": 21,
+    "log": ".local/batch-all-focused-final.log",
+    "full_suite": "NOT_RUN",
+    "final_finish_rechecks": {
+      "checks": 3,
+      "passed": 3,
+      "log": ".local/batch-finish-final-recheck.log"
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "checks": {
+      "operationsList": true,
+      "reworkEditable": true,
+      "importExport": true,
+      "qaConfirmation": true,
+      "evaluationSummary": true,
+      "frozenImageLoaded": true
+    },
+    "realModelRequests": 0,
+    "mockRequests": 2
+  },
+  "browser_artifacts": ".local\\qa\\batch-agent-gdwem1c6",
+  "real_execution": {
+    "runs": 10,
+    "requests": 34,
+    "providers": {
+      "DeepSeek official": 24,
+      "Qwen official Beijing": 10
+    },
+    "known_usage_calls": 33,
+    "unknown_usage_calls": 1,
+    "known_usage": {
+      "input_tokens": 279028,
+      "output_tokens": 18811
+    },
+    "estimated_cost_cny_known_usage": 0.702358,
+    "actual_fee": "UNKNOWN",
+    "reserved_cost_cny": 2.670711,
+    "reserved_input_tokens": 985679,
+    "reserved_output_tokens": 92600,
+    "remaining_request_ceiling": 86,
+    "cases": [
+      {
+        "case": "execution-0",
+        "mode": "prelabel",
+        "state": "FAILED_OR_UNKNOWN",
+        "calls": 1,
+        "error": "供应商 HTTP 503",
+        "reference": ".local\\batch-agent-20261201\\execution-0.json"
+      },
+      {
+        "case": "execution-1",
+        "mode": "prelabel",
+        "state": "AWAITING_ADOPTION",
+        "calls": 3,
+        "error": null,
+        "reference": ".local\\batch-agent-20261201\\execution-1.json"
+      },
+      {
+        "case": "execution-2",
+        "mode": "repair",
+        "state": "AWAITING_ADOPTION",
+        "calls": 3,
+        "error": null,
+        "reference": ".local\\batch-agent-20261201\\execution-2.json"
+      },
+      {
+        "case": "execution-3",
+        "mode": "qa",
+        "state": "DONE",
+        "calls": 3,
+        "error": null,
+        "reference": ".local\\batch-agent-20261201\\execution-3.json"
+      },
+      {
+        "case": "execution-4",
+        "mode": "evaluation",
+        "state": "DONE",
+        "calls": 3,
+        "error": null,
+        "reference": ".local\\batch-agent-20261201\\execution-4.json"
+      },
+      {
+        "case": "execution-5",
+        "mode": "planning",
+        "state": "DONE",
+        "calls": 3,
+        "error": null,
+        "reference": ".local\\batch-agent-20261201\\execution-5.json"
+      },
+      {
+        "case": "execution-6",
+        "mode": "triage",
+        "state": "DONE",
+        "calls": 3,
+        "error": null,
+        "reference": ".local\\batch-agent-20261201\\execution-6.json"
+      },
+      {
+        "case": "evaluation-acl-recheck-output",
+        "mode": "evaluation",
+        "state": "FAILED_OR_UNKNOWN",
+        "calls": 3,
+        "error": "上下文超出单次预算，停止而不截断关键证据",
+        "reference": ".local\\batch-agent-20261201\\evaluation-acl-recheck-output.json"
+      },
+      {
+        "case": "evaluation-context-recheck-output",
+        "mode": "evaluation",
+        "state": "FAILED_OR_UNKNOWN",
+        "calls": 8,
+        "error": "模型响应格式或契约无效",
+        "reference": ".local\\batch-agent-20261201\\evaluation-context-recheck-output.json"
+      },
+      {
+        "case": "evaluation-final-recheck-output",
+        "mode": "evaluation",
+        "state": "FAILED_OR_UNKNOWN",
+        "calls": 4,
+        "error": "模型选择了无权工具或参数无效",
+        "reference": ".local\\batch-agent-20261201\\evaluation-final-recheck-output.json"
+      }
+    ]
+  },
+  "offline_finish_replays": [
+    {
+      "source": ".local\\batch-agent-20261201\\agent-runs\\c0981c01bd584856ba33348daa2710f1\\3161be4b79384c888729b1be8b56b25b\\response\\0\\response.txt",
+      "raw_sha256": "19b97565e03d1e9c3bd58ae1179fc6f87d4297b29ddb50799a7cc15b8a19c253",
+      "recovery": "READONLY_FINISH_EXTRA_CLAIMS",
+      "tool": "finish",
+      "summary": "evaluate_delivery 显示冻结交付共12名成员、12张独立图片、12条审核记录、0重复、0返修，覆盖达标（12/12），但该结果仅限交付质量，语义复核需人工或另行视觉核查；target_effect 为 NOT_RUN，阻塞项为独立评测数据及人工金标准、冻结基线与候选干预协议、两组真实运行和逐题独立评分，因此不得声称模型效果已评测。规范 V1.0 要求：对象指代唯一、观看者视角、左右按可见主体横向中心比较、对照只反转一个关系、evidence 需可定位。对4张获准图片的视觉观察（均为 MODEL_OBSERVATION_NOT_HUMAN_VERIFIED）显示：椅子图前景三矮凳左红中黄右红轮胎，右侧另有一把红色弧形靠背椅；两杯图左深蓝右白底粉花；花园图左前景木椅与右侧紫花丛；黄桌图桌在下、粉白花团在上。contrast 均为单变量反转且与图像相反，属合格负向对照。语义待核项：椅子图中“黄色座面椅子”与“红色弧形靠背椅”是否同排、是否可作左右比较存在分歧（多次视觉观察对深度与归类不一致），evidence 将红色靠背椅归入“三把椅子”可能不准确；其余三图 caption/fact/evidence 与观察一致。上述均为模型观察，未经人工核实，不能作为金标准。",
+      "mode": "OFFLINE_PARSER_REPLAY",
+      "business_actions_executed": 0,
+      "additional_requests": 0
+    },
+    {
+      "source": ".local\\batch-agent-20261201\\agent-runs\\4cea2d4f55104f3b901fabd04795b535\\6932f2ee9ec74c4e8ea2f1ac98a0f1b1\\response\\0\\response.txt",
+      "raw_sha256": "3648216540e8787c5ca1f976b9f8587c4aee7f26651b7c7aba5a6ebc885341ea",
+      "recovery": "READONLY_FLAT_FINISH",
+      "tool": "finish",
+      "summary": "已完成冻结交付清单的工程与生产质量核验：12名成员、12次导入、12条审核记录、0重复图片、0返修，覆盖组“图文标注”12/12达标；但该结果仅限交付质量，语义正确性需人工或另行视觉核查。目标效果评测为NOT_RUN，阻塞项为缺少独立评测数据及人工金标准、冻结的基线和候选干预协议、两组真实运行和逐题独立评分；现有target_effect记录为synthetic_control、model=NOT_RUN、eligible=false、valid_pairs=1，不能作为模型效果证据。视觉调查发现第1张图（彩色座面椅子）四字段均与图像矛盾：图中前景为左红座面木腿凳、中黄编织座面绿腿凳、右红轮胎座面黑腿凳，不存在“红色弧形靠背椅子”，caption/fact/evidence/contrast均不成立，属语义待核与返修项。第2、3、4张图的caption/fact/evidence与图像一致，contrast为单变量反转且确实不符，contrast_check=valid_conflict。所有视觉事实状态为MODEL_OBSERVATION_NOT_HUMAN_VERIFIED，未经人工核实。",
+      "mode": "OFFLINE_PARSER_REPLAY",
+      "business_actions_executed": 0,
+      "additional_requests": 0
+    }
+  ],
+  "formal_data": {
+    "real_dev": 0,
+    "real_dev_required": 12,
+    "real_holdout": 0,
+    "real_holdout_required": 4,
+    "S3": "BLOCKED",
+    "S4": "NOT_RUN",
+    "S5": "NOT_RUN"
+  },
+  "model_effect": "NOT_VERIFIED",
+  "agent_increment": "NOT_VERIFIED",
+  "git_push": "NOT_RUN",
+  "preview_pid": 81860,
+  "live_schema": 9,
+  "live_business_unchanged": true,
+  "live_counts": {
+    "account": 6,
+    "iteration": 8,
+    "issue": 77,
+    "collab_task": 55
+  },
+  "served_hash_checks": {
+    "team.js": true,
+    "batch-agent.js": true,
+    "workbench.js": true,
+    "assistant-ui.js": true,
+    "modern.css": true
+  },
+  "browser_hub_recheck": {
+    "status": "PASS",
+    "panelWidth": 1047,
+    "noDuplicatedPrompt": true,
+    "realRequests": 0,
+    "mockRequests": 0
+  },
+  "browser_hub_artifacts": ".local/qa/batch-agent-g3ml2dp9"
+}

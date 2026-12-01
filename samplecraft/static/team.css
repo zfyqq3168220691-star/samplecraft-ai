@@ -1,4 +1,38 @@
 .team-queue { list-style: none; padding: 0; margin: 0; }
+#team-nav a[data-module=ai-space] { margin-top:22px; }
+.work-drawer { box-sizing:border-box; margin:0 0 0 auto; height:100dvh; max-height:100dvh; width:min(1080px,86vw); max-width:100vw; padding:0; border:0; border-left:1px solid #dfe5ee; color:#1e293b; background:#f7f9fc; box-shadow:-15px 0 50px #13213d22; }
+.work-drawer::backdrop { background:#182a4544; }
+.drawer-heading { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid #e2e8f0; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.drawer-heading h2 { font-size:1.12rem; margin:0; }
+.drawer-body { padding:22px 26px 40px; }
+.drawer-body>select,.drawer-body>textarea { margin-bottom:14px; }
+.drawer-body .task-image { display:block; max-height:280px; margin:16px auto; }
+.drawer-body .detail-meta { display:flex; justify-content:space-between; gap:18px; margin-bottom:18px; }
+.drawer-error { color:#a02f2f; background:#fff1f1; border:1px solid #edbaba; padding:12px; border-radius:6px; }
+.assignment-row { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #e1e7ef; padding:12px 0; }
+.history-toggle { display:flex; gap:8px; align-items:center; margin-bottom:14px; font-size:.88rem; }
+.history-toggle input,.assistant-composer input[type=checkbox] { width:auto; }
+.markdown-editor { min-height:400px; font-family:Consolas,monospace; line-height:1.65; }
+.markdown-document { display:grid; grid-template-columns:175px minmax(0,1fr); gap:24px; margin-top:20px; }
+.document-toc { position:sticky; top:85px; align-self:start; max-height:70vh; overflow:auto; border-right:1px solid #dfe5ee; padding-right:12px; }
+.document-toc a { display:block; font-size:.82rem; line-height:1.5; padding:6px 0; color:#53627a; text-decoration:none; }
+.document-content { min-width:0; line-height:1.85; overflow-wrap:anywhere; }
+.document-content h1 { font-size:1.5rem; }.document-content h2 { font-size:1.15rem; margin-top:26px; }.document-content h3 { font-size:1rem; }
+.document-content blockquote { border-left:3px solid #88a6d3; padding:8px 14px; margin:12px 0; background:#eef3fa; }
+.md-bullet { margin:6px 0; }.md-table-line { white-space:pre-wrap; font-family:monospace; font-size:.86rem; }
+.assistant-tabs { display:flex; gap:8px; margin:14px 0; }.assistant-tabs button[aria-pressed=true] { background:#245db7; border-color:#245db7; color:#fff; }
+.assistant-workspace { display:grid; grid-template-columns:160px minmax(0,1fr) 255px; gap:16px; align-items:start; }
+.conversation-list { display:grid; gap:8px; }.conversation-list button { text-align:left; overflow-wrap:anywhere; }
+.assistant-workspace>div { min-width:0; background:#fff; padding:18px; border:1px solid #e0e6ee; border-radius:10px; }
+.assistant-thread-header h2 { margin-top:0; font-size:1rem; }.assistant-thread-header .actions { font-size:.8rem; }
+.assistant-messages { min-height:180px; max-height:55vh; overflow:auto; margin:16px 0; }
+.assistant-message { padding:14px; border:1px solid #e0e7f1; border-radius:9px; margin-bottom:12px; background:#f7f9fc; white-space:pre-wrap; overflow-wrap:anywhere; }
+.model-message { background:#eff5ff; }.assistant-message strong { font-size:.85rem; }.assistant-message button { font-size:.76rem; padding:5px 8px; }
+.assistant-composer textarea { min-height:110px; }.assistant-composer label { font-size:.8rem; display:flex; align-items:flex-start; gap:8px; font-weight:400; }.assistant-composer input[type=checkbox] { margin-top:4px; flex-shrink:0; }.assistant-context label { font-size:.85rem; }
+.assistant-sources { min-width:0; }.assistant-sources h3 { font-size:.95rem; }.source-card { background:#fff; border:1px solid #e0e6ee; border-radius:8px; padding:12px; margin-bottom:10px; font-size:.82rem; overflow-wrap:anywhere; }
+.source-card p { max-height:190px; overflow:auto; white-space:pre-wrap; }.chat-attachments { display:flex; gap:12px; flex-wrap:wrap; }.chat-attachments img { max-width:160px; max-height:130px; display:block; }
+@media(max-width:1250px) { .assistant-workspace { grid-template-columns:150px minmax(0,1fr); }.assistant-sources { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.assistant-sources h3 { grid-column:1/-1; } }
+@media(max-width:760px) { .work-drawer { width:100vw; }.drawer-body { padding:16px; }.markdown-document { grid-template-columns:minmax(0,1fr); }.document-toc { position:static; max-height:180px; }.assistant-workspace { grid-template-columns:minmax(0,1fr); }.conversation-list { display:flex; overflow:auto; }.conversation-list button { min-width:100px; }.assistant-sources { display:block; } }
 .team-queue li { display: flex; align-items: start; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #e3e9f1; }
 .team-queue li:last-child { border-bottom: 0; }
 .task-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 16px; align-items: start; }
@@ -84,6 +118,37 @@ h1 { font-size:1.8rem; }
 .home-list-heading h2 { margin:0; }
 .home-list-heading a { font-size:.86rem; }
 .home-workspace .list-workspace { margin-bottom:10px; }
+/* One workspace per role: categories, file tools and full task controls. */
+.unified-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.unified-header-actions:empty { display:none; }
+.unified-header-actions select { max-width:190px; }
+.unified-role-home .module-topline { align-items:flex-start; }
+.unified-role-home .heading { margin-bottom:0; }
+.unified-role-home .list-workspace { gap:20px; }
+.unified-task-cards { grid-column:1/-1; margin:0; }
+.unified-role-home[data-work-mode=evaluation] .unified-task-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.unified-role-home .data-panel { overflow:visible; }
+.unified-role-home .data-table-scroll { border-radius:0 0 10px 10px; }
+.unified-role-home .list-toolbar input { min-width:160px; flex:1 1 180px; }
+.unified-role-home .list-toolbar select { max-width:190px; }
+.unified-agent-actions { margin-left:auto; }
+.unified-agent-actions:empty { display:none; }
+.unified-agent-actions .batch-agent-toolbar.is-inline { padding:0; border:0; background:transparent; margin:0; }
+.task-scope-menu { position:relative; margin:0; flex-shrink:0; }
+.task-scope-menu summary { list-style:none; cursor:pointer; border:1px solid #c4d5f1; background:#f5f8ff; color:#2457ac; border-radius:8px; padding:10px 12px; font-size:.84rem; white-space:nowrap; }
+.task-scope-menu summary::-webkit-details-marker { display:none; }
+.task-scope-menu summary::after { content:'⌄'; margin-left:8px; }
+.task-scope-options { position:absolute; z-index:15; top:calc(100% + 6px); right:0; min-width:150px; padding:6px; background:#fff; border:1px solid #dce3ed; border-radius:10px; box-shadow:0 10px 30px #172c4820; }
+.task-scope-options button { display:block; width:100%; text-align:left; white-space:nowrap; border:0; background:transparent; padding:10px; }
+.task-scope-options button:hover { background:#edf3ff; }
+@media(max-width:760px) {
+  .unified-header-actions { justify-content:flex-start; }
+  .unified-agent-actions { width:100%; margin-left:0; }
+  .unified-role-home .unified-task-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .unified-task-cards .queue-choice { padding:14px 10px; min-width:0; }
+  .unified-task-cards .queue-choice[aria-pressed=true] { padding:13px 9px; }
+  .unified-task-cards .queue-choice small { display:none; }
+}
 .attention-link { display:block; color:#96590a; margin-top:14px; }
 .summary-page { background:#fff; border:1px solid #e1e7ef; border-radius:9px; overflow:hidden; margin-bottom:18px; }
 .summary-scroll { overflow:auto; max-width:100%; }
@@ -151,6 +216,7 @@ h1 { font-size:1.8rem; }
 @media(min-width:1500px) {
   .list-workspace.has-preview { grid-template-columns:minmax(0,1fr) 350px; }
   .task-preview { position:sticky; top:18px; right:auto; bottom:auto; width:auto; height:calc(100vh - 220px); max-height:900px; box-shadow:none; }
+  .unified-role-home .task-preview { position:fixed; top:18px; right:18px; bottom:18px; width:350px; height:auto; max-height:none; }
 }
 @media(max-width:760px) {
   .queue-counts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
