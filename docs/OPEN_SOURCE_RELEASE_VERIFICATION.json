@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-02",
+  "status": "PUBLIC_RELEASE_VERIFIED",
+  "repository": "https://github.com/zfyqq3168220691-star/samplecraft-ai",
+  "visibility": "PUBLIC",
+  "license": "MIT",
+  "source_commit": "294e9283c2ba5f2b6249f65f91761b2a0b6aaca5",
+  "ci": {
+    "conclusion": "success",
+    "headSha": "294e9283c2ba5f2b6249f65f91761b2a0b6aaca5",
+    "status": "completed",
+    "url": "https://github.com/zfyqq3168220691-star/samplecraft-ai/actions/runs/46699576240"
+  },
+  "ci_report": {
+    "layers": {
+      "AccessControlTest": 8,
+      "PermissionMigrationTest": 1,
+      "AgentTaskCenterTest": 3,
+      "BatchAgentTest": 6,
+      "FinishFormatTest": 2,
+      "BatchWorkflowTest": 3,
+      "CatalogTest": 4,
+      "CollaborationTest": 14,
+      "EvidenceToolsTest": 4,
+      "ScopedEvidenceTest": 3,
+      "ExperienceTest": 2,
+      "EvaluationIntegration": 3,
+      "HTTPIntegration": 2,
+      "QueueIntegration": 6,
+      "ModelExecutionTest": 4,
+      "NavigationTest": 2,
+      "OpenSourceSetupTest": 4,
+      "ProductionWorkflowTest": 6,
+      "ReleaseShowcaseTest": 9,
+      "RoleAgentTest": 6,
+      "S23Test": 7,
+      "TaskListTest": 2,
+      "WorkbenchTest": 10,
+      "WorkflowTest": 5,
+      "CollectionAndGateTest": 10,
+      "RoutingPilotTest": 15
+    },
+    "tests_run": 141,
+    "test_failures": 0,
+    "test_errors": 0,
+    "browser": {
+      "status": "PASS",
+      "browser": "Edge",
+      "uploaded": 1,
+      "reworked": 1,
+      "released": 1,
+      "offlineCompared": 2,
+      "adopted": 1,
+      "viewportChecks": [
+        1280,
+        390
+      ],
+      "batch": {
+        "imported": 3,
+        "missingRetried": 1,
+        "diagnosed": 2,
+        "corrected": 1,
+        "reworked": 1,
+        "blockedEarlyRelease": true,
+        "draftResumed": true,
+        "releasedMembers": 2,
+        "handoff": "等待复测",
+        "viewportChecks": [
+          1280,
+          390
+        ],
+        "recovery": {
+          "allGroupsRoutedWithoutProduction": true,
+          "changedDispositionReachedPlan": true,
+          "singleWorkspaceReturn": [
+            "home",
+            "diagnosis",
+            "quality"
+          ]
+        },
+        "zip_assets_and_versions_verified": true
+      },
+      "navigation": {
+        "roleIdentities": 4,
+        "moduleVisits": 21,
+        "scopedAssets": 2,
+        "operationsAssets": 3,
+        "projectSwitchIsolated": true,
+        "taskReturn": true,
+        "forbiddenModulesDenied": 3
+      },
+      "collaboration": {
+        "roleAccounts": 4,
+        "assignedSamples": 2,
+        "scopedRework": 1,
+        "directPermissionDenied": true,
+        "evaluatedCases": 2,
+        "decision": "DECLINE",
+        "viewportChecks": [
+          1280,
+          390
+        ]
+      },
+      "candidateReview": {
+        "devVisible": 2,
+        "holdoutDenied": 1,
+        "draftPersisted": true,
+        "noAutoConfirm": true,
+        "unrunConfirmationDenied": true
+      },
+      "experience": {
+        "accounts": 6,
+        "assets": 20,
+        "nonEmptyWorkflowStates": true,
+        "modelReportVisible": true,
+        "projectManagerDataDenied": true
+      },
+      "accountCenter": {
+        "nicknamePersisted": true,
+        "avatarLoaded": true,
+        "privateDraftSaved": true,
+        "platformAdminSeparated": true
+      },
+      "taskLists": {
+        "authorizedTasks": 15,
+        "firstPage": 10,
+        "secondPage": 5,
+        "filtered": 1,
+        "emptyNegativeControl": true,
+        "previewReadOnly": true,
+        "previewImageLoaded": true,
+        "returnPreservesFilters": true,
+        "wideSplitView": true,
+        "mobileNoPageOverflow": true
+      },
+      "roleWorkflow": {
+        "clickableHome": true,
+        "unifiedFullTaskHome": true,
+        "productionTabs": 3,
+        "qaRecheckSeparated": true,
+        "assetPagination": [
+          10,
+          10
+        ],
+        "releaseRecords": 3,
+        "versionRows": 2,
+        "comparedFields": 4,
+        "removedDuplicateMenus": true
+      },
+      "zip_asset_and_version_verified": true
+    },
+    "paid_model_requests": 0,
+    "real_model_effect": "NOT_RUN",
+    "status": "PASS"
+  },
+  "source_audit": {
+    "files_scanned": 282,
+    "unique_contents": 281,
+    "bytes": 9336526,
+    "secret_hits": [],
+    "forbidden_paths": [],
+    "controls": "positive and negative passed",
+    "status": "PASS"
+  },
+  "images": {
+    "unique": 24,
+    "license": "CC0",
+    "image_and_provenance_hashes_checked": 24,
+    "mismatches": 0
+  },
+  "anonymous_access": true,
+  "anonymous_clone": {
+    "status": "PASS",
+    "commit": "7346eb0d8ddbf83733ea05237faabbc98b1323d0",
+    "anonymous_clone": true,
+    "offline_setup": true,
+    "batches": 10,
+    "records": 120,
+    "unique_images": 24,
+    "fresh_accounts": 6,
+    "model_calls": 0
+  },
+  "fresh_account_login_check": {
+    "passed": 6,
+    "source": "independent staged-source export"
+  },
+  "limits": [
+    "当前OAuth授权缺少workflow权限，保留仓库原CI；原工作流的141项与主Edge流程已实际通过。",
+    "CI使用隔离Mock与受控数据，不代表真实Agent或模型效果通过。",
+    "本文件及最终交接补记为文档提交，使用skip ci避免重复执行同一源码测试；源码以source_commit及其CI为准。"
+  ],
+  "real_model_calls_during_publication": 0
+}

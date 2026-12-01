@@ -1,5 +1,9 @@
 # SampleCraft AI 项目交接
 
+## 2026-12-02最新：开源发布完成
+
+GitHub仓库已公开，MIT许可证与匿名访问核验通过。源码294e928的CI 46699576240 SUCCESS：141项及主Edge四岗21模块通过。首次使用按README安装Pillow/openpyxl后运行tools/setup_showcase.py，不依赖作者私有数据；生成账号只留.local。最终文档补记skip ci，已验证源码不变。现有工作流保留，导览/统一总览专项另有本机核验。真实实验与模型效果状态不变。[发布结果](OPEN_SOURCE_RELEASE_VERIFICATION.json)。
+
 ## 2026-12-02：MIT开源发布准备
 
 仓库已整理为可首次克隆运行的本地原型：README、MIT、第三方来源、安全说明及tools/setup_showcase.py。新工具仅写.local全新目录并生成新随机账号，无模型调用。Git换行规则保护许可证据原始哈希。完整Edge链路21模块及干净源码六账号登录通过；初轮Python141项中的两个旧断言已修订并定向通过。远端及CI待实际核对。[发布记录](OPEN_SOURCE_RELEASE.md)。

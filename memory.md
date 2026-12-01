@@ -1,5 +1,9 @@
 # 项目上下文记忆
 
+## 2026-12-02最新：MIT开源发布完成
+
+仓库https://github.com/zfyqq3168220691-star/samplecraft-ai已Public，GitHub识别MIT，匿名访问/克隆/独立展示初始化通过。源码294e928的GitHub CI 46699576240 SUCCESS：141项0失败/0错误，主Edge四岗21模块通过。补齐openpyxl==3.1.5，声明第三方许可；初始化生成新随机账号，不发布本机库、密码或原始日志。最终补记为文档提交[skip ci]，源码不变；未来仍不自动上传Git。原8064预览未重启，真实模型0调用。工作流修改受OAuth缺workflow范围限制，保留原CI且已通过。[完整核验](docs/OPEN_SOURCE_RELEASE_VERIFICATION.json)。
+
 ## 2026-12-02：MIT开源发布批次
 
 用户明确批准本轮MIT许可证、提交推送main并转Public；此前“不自动上传Git”偏好仅本轮按新授权执行，后续仍需明确要求。已补README、LICENSE、第三方/安全说明、离线setup_showcase，沿用现有CI。首次导出干净源码可生成10批120条/24图/6新账号，六账号登录通过。初轮141项中2个旧断言失败，相关6项及Node定向复查通过；完整Edge四岗21模块通过。新增Git换行规则保留原始许可哈希，修复宽屏预览底部可见性。尚待核对远端公开状态和CI，详见[发布记录](docs/OPEN_SOURCE_RELEASE.md)。
