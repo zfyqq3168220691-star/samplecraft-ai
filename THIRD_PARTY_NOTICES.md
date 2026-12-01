@@ -22,6 +22,7 @@ Linear主题参考[StyleKit的Linear风格规范](https://www.stylekit.top/api/d
 
 - Python标准库与运行时：[Python许可证](https://docs.python.org/3/license.html)。
 - Pillow为声明安装的图片处理依赖，不在仓库中内置：[Pillow许可证](https://github.com/python-pillow/Pillow/blob/main/LICENSE)。
+- openpyxl 3.1.5用于Excel文件读写，按其MIT许可证使用，不在仓库中内置：[openpyxl项目与许可](https://openpyxl.readthedocs.io/)。
 - Node.js及Microsoft Edge仅用于可选的本地浏览器检查，不随项目分发。
 - GitHub Actions组件按各自仓库许可证使用，版本在`.github/workflows/checks.yml`声明。
 

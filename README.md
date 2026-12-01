@@ -25,7 +25,7 @@
 
 ## 快速开始
 
-推荐Python 3.12，运行依赖为Pillow。Node.js 22+与Microsoft Edge用于可选自动化测试，不是运行网页的必要条件。
+推荐Python 3.12，运行依赖为Pillow及用于Excel读写的openpyxl。Node.js 22+与Microsoft Edge用于可选自动化测试，不是运行网页的必要条件。
 
 ```bash
 git clone https://github.com/zfyqq3168220691-star/samplecraft-ai.git
